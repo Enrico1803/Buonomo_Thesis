@@ -1,0 +1,62 @@
+$ MSC.Nastran input file - SOL 103 (Normal Modes) per estrazione Kaa/Maa
+$ Riusa esattamente lo stesso modello FE di Cant_Beam_Static.bdf
+$ (stessi GRID, MAT1, PBARL, CBAR, SPC1 - generati da Patran 2024.2)
+$
+$ Differenza chiave rispetto al file statico:
+$  - SOL 103 invece di SOL 101 (richiede un metodo di estrazione autovalori)
+$  - PARAM,EXTOUT,DMIGPCH -> scrive le matrici K e M condensate sull'a-set
+$    (tutti i gradi di liberta' non vincolati, qui = tutti tranne il nodo 1)
+$    in un file .pch con record DMIG, che FENIAX legge direttamente.
+$
+SOL 103
+CEND
+TITLE = Cantilever beam - normal modes + Kaa/Maa extraction for FENIAX
+ECHO = NONE
+SPC = 1
+METHOD = 100
+DISPLACEMENT(SORT1,REAL) = ALL
+BEGIN BULK
+$ Estrazione automatica delle matrici condensate (a-set) in formato punch/DMIG
+PARAM,EXTOUT,DMIGPCH
+$ Metodo di estrazione autovalori richiesto da SOL 103 (anche se qui ci interessano
+$ soprattutto le matrici, non i modi: Nastran richiede comunque un metodo attivo)
+EIGRL,100,,,20
+$ Elements and Element Properties for region : beam_prop
+PBARL    1       1               BAR
+         20.     10.
+CBAR     1       1       1       2       0.      0.      1.
+CBAR     2       1       2       3       0.      0.      1.
+CBAR     3       1       3       4       0.      0.      1.
+CBAR     4       1       4       5       0.      0.      1.
+CBAR     5       1       5       6       0.      0.      1.
+CBAR     6       1       6       7       0.      0.      1.
+CBAR     7       1       7       8       0.      0.      1.
+CBAR     8       1       8       9       0.      0.      1.
+CBAR     9       1       9       10      0.      0.      1.
+CBAR     10      1       10      11      0.      0.      1.
+$ Referenced Material Records
+MAT1*    1               210000.                         .3
+*        7.8499998-9
+$ Nodes of the Entire Model
+GRID     1               0.      0.      0.
+GRID*    2                              100.000007629395 0.
+*        0.
+GRID*    3                              200.000015258789 0.
+*        0.
+GRID*    4                              300.000030517578 0.
+*        0.
+GRID*    5                              400.000030517578 0.
+*        0.
+GRID     6               500.    0.      0.
+GRID*    7                              600.000061035156 0.
+*        0.
+GRID*    8                              700.000061035156 0.
+*        0.
+GRID*    9                              800.000061035156 0.
+*        0.
+GRID*    10                             900.000122070312 0.
+*        0.
+GRID     11              1000.   0.      0.
+$ Displacement Constraints of Load Set : fixed
+SPC1     1       123456  1
+ENDDATA

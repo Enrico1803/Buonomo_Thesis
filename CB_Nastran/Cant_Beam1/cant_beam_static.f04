@@ -1,0 +1,608 @@
+1
+ MACHINE                          MODEL                 OPERATING SYSTEM       MSC Nastran       BUILD DATE         RUN DATE
+ Intel                            Xeon/7723 (DMSM-BUON  Windows 10 Enterprise      i8 V2024.2    NOV 21, 2024       SEP 21, 2026
+
+ 
+                               ===    M S C   N a s t r a n           E X E C U T I O N   S U M M A R Y    ===
+
+ Day_Time  Elapsed     I/O_Mb      Del_Mb     CPU_Sec    Del_CPU    Subroutine
+ 
+ 10:15:21     0:00        0.0         0.0        -0.0       -0.0    SEMTRN   BGN
+ 10:15:21     0:00        0.0         0.0        -0.0        0.0    SEMTRN   END
+ 10:15:21     0:00        0.0         0.0        -0.0        0.0    DBINIT   BGN
+      ** CURRENT PROJECT ID = ' "BLANK" '  ** CURRENT VERSION ID =          1
+
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   P R I M A R Y   D A T A B A S E     ( DBSNO   1, V2024.2 )
+
+    ASSIGNED PHYSICAL FILE NAME (/ORIGINAL)      LOGICAL NAME     DBSET        STATUS    BUFFSIZE     CLUSTER SIZE      TIME STAMP
+    ---------------------------------------      ------------     -----        ------    --------     ------------     ------------
+    c:/.../cant_beam_static.T16840_13.MASTER     MASTER           MASTER       NEW          65537           1          260921101521
+    c:/.../cant_beam_static.T16840_13.DBALL      DBALL            DBALL        NEW          65537           1          260921101522
+    c:/.../cant_beam_static.T16840_13.OBJSCR     OBJSCR           OBJSCR       NEW           8193           1          260921101523
+               **** MEM FILE ****                * N/A *          SCRATCH 
+    .../cant_beam_static.T16840_13.SCRATCH       SCRATCH          SCRATCH      NEW          65537           1          260921101524
+    c:/.../cant_beam_static.T16840_13.SCR300     SCR300           SCRATCH      NEW          65537           1          260921101525
+ 10:15:21     0:00        9.0         9.0         0.0        0.0    DBINIT   END
+ 10:15:21     0:00        9.0         0.0         0.0        0.0    XCSA     BGN
+
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   D E L I V E R Y   D A T A B A S E   ( DBSNO   2, V2024.2 )
+
+    ASSIGNED PHYSICAL FILE NAME (/ORIGINAL)      LOGICAL NAME     DBSET        STATUS    BUFFSIZE     CLUSTER SIZE      TIME STAMP
+    ---------------------------------------      ------------     -----        ------    --------     ------------     ------------
+    c:/program files/.../win64i8/sss.MASTERA     MASTERA          MASTER       OLD           8193           1          241121152317
+   /./sss.MASTERA                           
+    c:/program files/.../win64i8/sss.MSCOBJ      MSCOBJ           MSCOBJ       OLD           8193           1          241121152322
+   /./sss.MSCOBJ                            
+    c:/program files/.../win64i8/sss.MSCSOU      MSCSOU           MSCSOU       OLD           8193           1          241121152323
+   /./sss.MSCSOU                            
+ 10:15:21     0:00       62.0        53.0         0.0        0.0    XCSA     END
+ 10:15:21     0:00       62.0         0.0         0.0        0.0    CGPI     BGN
+ 10:15:21     0:00       62.0         0.0         0.0        0.0    CGPI     END
+ 10:15:21     0:00       62.0         0.0         0.0        0.0    LINKER   BGN
+ 10:15:21     0:00      300.0       238.0         0.0        0.0    LINKER   END
+ 
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   I F P   D A T A B A S E S
+ 
+    ASSIGNED PHYSICAL FILE NAME                                   LOGICAL   DBSNO  STATUS   ACCESS   RECL     FORM    MODE        
+    ------------------------------------------------------------  --------  -----  -------  ------  -------  ------  -----       
+    c:/scratch/cant_beam_static.T16840_13.IFPDAT                  IFPDAT        1   NEW      DIRECT    4096   UNFMTD   R/W            
+    c:/program files/.../2024.2/msc20242/win64i8/sss.IFPSDL       IFPSDL      N/A   OLD      DIRECT    1024   UNFMTD   R/O            
+    c:/program files/.../2024.2/msc20242/win64i8/sss.IFPDML       IFPDML      N/A   OLD      SEQ        N/A   FMTD     R/O            
+
+                    S U M M A R Y   O F   P H Y S I C A L   F I L E   I N F O R M A T I O N
+
+    ASSIGNED PHYSICAL FILE NAME                                   RECL (BYTES)  MODE  FLAGS  WSIZE  (WNUM)
+    ------------------------------------------------------------  ------------  ----  -----  -------------
+    c:/scratch/cant_beam_static.T16840_13.SCRATCH                       524288   R/W  M           2MB ( 4)
+    c:/scratch/cant_beam_static.T16840_13.OBJSCR                         65536   R/W  M         256KB ( 4)
+    c:/scratch/cant_beam_static.T16840_13.MASTER                        524288   R/W  M           2MB ( 4)
+    c:/scratch/cant_beam_static.T16840_13.DBALL                         524288   R/W  M           2MB ( 4)
+    c:/scratch/cant_beam_static.T16840_13.SCR300                        524288   R/W  M           2MB ( 4)
+    c:/program files/.../2024.2/msc20242/win64i8/sss.MASTERA             65536   R/O           N/A        
+    c:/program files/.../2024.2/msc20242/win64i8/sss.MSCOBJ              65536   R/O           N/A        
+
+    FLAG VALUES ARE --
+      A   ASYNCHRONOUS I/O USED TO PROCESS FILE
+      B   BUFFERED I/O USED TO PROCESS FILE
+      M   FILE MAPPING USED TO PROCESS FILE
+      R   FILE BEING ACCESSED IN 'RAW' MODE
+ 
+    ASSIGNED PHYSICAL FILE NAME                                   LOGICAL   UNIT  STATUS   ACCESS   RECL  FORM    FLAGS
+    ------------------------------------------------------------  --------  ----  -------  ------  -----  ------  -----
+    ./cant_beam_static.f04                                        LOGFL        4  NEW      SEQ      N/A   FMTD         
+    ./cant_beam_static.f06                                        PRINT        6  NEW      SEQ      N/A   FMTD         
+    c:/program files/msc.software/.../msc20242/nast/news.txt      INCLD1       9  OLD      SEQ      N/A   FMTD      R N
+    ./cant_beam_static.plt                                        PLOT        14  NEW      SEQ      N/A   UNFMTD   Z   
+    ./cant_beam_static.op2                                        OP2         12  NEW      SEQ      N/A   LTLEND   Z   
+    ./cant_beam_static                                            OPCASE      22  UNKNOWN  SEQ      N/A   FMTD        N
+    ./cant_beam_static                                            OUTPUT2F    19           SEQ      N/A   LTLEND      P
+    ./cant_beam_static.des                                        TOPDES      21  UNKNOWN  SEQ      N/A   FMTD        N
+    ./cant_beam_static.mnf                                        MNF             NEW      SEQ      N/A   UNFMTD       
+    ./cant_beam_static.pch                                        PUNCH        7  NEW      SEQ      N/A   FMTD     Z   
+    ./cant_beam_static.xdb                                        DBC         40  NEW      DIRECT   1024  LTLEND       
+    ./cant_beam_static.asm                                        ASM         16  NEW      SEQ      N/A   FMTD     Z   
+    ./cant_beam_static.becho                                      BULKECHO    18  NEW      SEQ      N/A   FMTD     Z   
+    ./cant_beam_static.aeso                                       AESO        23  NEW      SEQ      N/A   FMTD     Z   
+    ./cant_beam_static.carve                                      CARVE       24  NEW      SEQ      N/A   FMTD     Z   
+
+    FLAG VALUES ARE --
+      A   FILE HAS BEEN DEFINED BY AN 'ASSIGN' STATEMENT
+      D   FILE IS TO BE DELETED BEFORE RUN, IF IT EXISTS
+      N   'DEFER' SPECIFIED ON 'ASSIGN' STATEMENT OR FORCED FOR 'CHILD' PROCESSES
+      P   PREFIX FILE NAME FOR OUTPUT2F FILE(S)
+      R   FILE IS READ-ONLY
+      T   FILE IS TEMPORARY AND WILL BE DELETED AT END OF RUN
+      Z   FILE WILL BE DELETED AT END OF RUN IF ZERO-LENGTH
+
+    ** THE NATIVE MODE FOR SEQUENTIAL UNFORMATTED FILES ON THIS PLATFORM IS LITTLE-ENDIAN (64-BIT) (LTLE64)
+ 
+0    ** MASTER DIRECTORIES ARE LOADED IN MEMORY.
+        USER OPENCORE (HICORE)         =        1123  MB
+        EXECUTIVE SYSTEM WORK AREA     =           8  MB
+        MASTER(RAM)                    =           1  MB
+        SCRATCH(MEM) AREA              =          50  MB (     100 BUFFERS)
+        BUFFER POOL AREA (BPOOL4)      =       14919  MB (   29838 BUFFERS)
+        PERSISTENT MEMORY WORK AREA    =           0  MB
+
+        TOTAL MSC NASTRAN MEMORY LIMIT =       16105  MB
+
+
+ Day_Time  Elapsed     I/O_Mb      Del_Mb     CPU_Sec    Del_CPU    SubDMAP Line (S)SubDMAP/Module
+ 
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    XSEMDR   BGN
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC PROCESS STARTED
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PROCESS INPUT DATA STARTED  
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC71   (S)IFPL    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPL    8    (S)IFPLIMPLBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL120     IFP1    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL277  (S)IFPSTAR BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 49      DBDELETEBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 50      NEWIFP  BEGN    
+ *** USER INFORMATION MESSAGE 200 (SCA.MDSolver.System.MemoryManager:MemoryManager::addPartition)
+A memory pool is provided by the application.
+Information: the application provided memory pool NastranMainPool will be used by the MDSolver service partition MDS00000.
+ *** SYSTEM INFORMATION MESSAGE 108 (SCA.MDSolver.Io.AccessAccess:AccessAccess)
+     The service SCA.MDSolver.Io.AccessAccess:AccessAccess has a partition name MDS00000 of size 1,200,000 bytes
+ *** USER INFORMATION MESSAGE 217 (SCA.MDSolver.Io.AccessAccess:AccessAccess::initPagingPool)
+     Static  working area for sdl : 100,000 INTEGER words, 800,000 bytes.
+ Dynamic working area for dbio: 548,816 INTEGER words, 4,390,528 bytes.
+ *** USER INFORMATION MESSAGE 218 (SCA.MDSolver.Io.AccessAccess:AccessAccess::initPagingPool)
+     AccessAccess service dbio paging pool initialized with maxbuf=4096 and maxddl=127604713
+ *** USER INFORMATION MESSAGE 207 (SCA.MDSolver.Io.AccessAccess:AccessAccess::StreamToBinary)
+     The stream input file: C:\Users\e.buonomo\Desktop\Cantilever_Beam\cant_beam_static.bdf 
+with include files path: . 
+was converted to its binary form in: c:/scratch/cant_beam_static.T16840_13.IFPDAT 
+using the schema contained in: c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/sss.IFPSDL for product: NASTRAN, version: 2024.2
+ *** USER INFORMATION MESSAGE 200 (SCA.MDSolver.System.MemoryManager:MemoryManager::addPartition)
+A memory pool is provided by the application.
+Information: the application provided memory pool NastranMainPool will be used by the MDSolver service partition MDS00001.
+ *** SYSTEM INFORMATION MESSAGE 205 (SCA.MDSolver.Util.QueryAccess:QueryAccess)
+The service SCA.MDSolver.Util.QueryAccess:QueryAccess has a partition name MDS00001 of size 65,536 bytes
+ *       COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY   *
+ *          10:CBAR               1:FORCE             11:GRID               1:HDF5OUT            1:LOAD               1:MAT1    
+ *           1:PARAM              1:PBARL              1:SPC1               1:SPCADD  
+ 10:15:21     0:00      300.0         0.0         0.1        0.1    IFPSTAR 66      IFPDR   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 82      IFPEXTRABEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 109     XSORT   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 119     IFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFP     
+ *       COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY     *
+ *           1:PARAM              1:PBARL   
+ *    PARAM:  PRTMAXIM                                                                                                            *
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 120     APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 121     APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 122     APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 123     APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 125     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 126     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 127     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 128     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 129     SORTBULKBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 130     SORTBULKBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 131     SORTBULKBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 132     SORTBULKBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 171     MATGEN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 187     NLSFLOW BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 192     IFPEXTRABEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 213     DBEQUIV BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPSTAR 246     SEPR1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL278     DBEQUIV BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL388  (S)IFPMODGMBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM282  (S)IFPS    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    128  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    185     ODSCASE BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    221     IFPLC   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    223     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    332     IFP9    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    393     GP1     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    398     GP2     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    601     TA0SP   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    735     IFP9    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    890     SLDSKIN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    905     EIGNEFF BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    927     MODGM2  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1153    M3DCONT1BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1271    DSGRDM  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1287 (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1288 (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1301    GP1     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1395 (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS    1527    DBEQUIV BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM297     SEPR1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM337     PROJVER BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM342     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM383     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM394  (S)IFPS1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS1   17      SOLVIT  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPS1   52      DSGRDM  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM397  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM503     DTIIN   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM602  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM697     SERECHK BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPMODGM792     MATGEN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL402  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL403  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    IFPLIMPL414     MATMOD  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PROPORTION PROGRESS BAR TIMES   
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC101  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC104  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC107  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC117     HADAPARMBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC167  (S)PRECRV  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PREPARING MODEL TOPOLOGY DATA   
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    SESTATIC170  (S)PHASE0  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  154  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  157  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  158  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  212  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  217     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  219     PROJVER BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  221     PROJVER BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  248     DTIIN   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  250  (S)INITPOSTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  251     TRMUTIL BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  261  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  262  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  263  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  264  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  265  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  301     SEPR1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  496     FMI3DR  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  557     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  558  (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  560     SEP1X   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  616     CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  630     GP1     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  636     GP2     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  733     TA1     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  735     TASNP2  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  744     SEP1    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  751     CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  879     TABPRT  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  880     SEP3    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  1093    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  1182    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  1184    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  1847 (S)DMPGROUPBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    DMPGROUP37   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2080 (S)SETQ    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2088 (S)PHASE0R BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 213     MRGCSTM BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 245     GP2     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 578     GP3     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 583     LCGEN   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 607  (S)BLDSETMTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    BLDSETMT5       MATGEN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 608  (S)BLDSETMTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 609  (S)BLDSETMTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 610  (S)BLDSETMTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0R 611  (S)BLDSETMTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2110 (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2134    VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2270    BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2275    CASE    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2277    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2481    GP4     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2664    MATGEN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2665    APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2713 (S)CHKNOLINBEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2755    BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2818 (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2820    UPARTN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.1        0.0    PHASE0  2946    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  2947    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  2957    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  2958    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  2959    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  2961    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3138    DBDELETEBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3258    MKCSTMA BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3338 (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3395    CRDB_IN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3399 (S)MODLOOP BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE0  3401    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC206  (S)SETQ    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC217     SORTCASEBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC235  (S)PHASE1DRBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR236     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR245     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR347  (S)SETQ    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR382  (S)DBSETOFFBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR385  (S)PHASE1A BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 106     SEPR1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 144  (S)XMTRXIN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 354     TA1     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 355     FEMCHECKBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 450     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 453  (S)SEMG    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    126     ELTPRT  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    134     MDENZO  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    136     MDENZO  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    GENERATING MODEL MATRICES   
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    155     EMG     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    ASSEMBLING SYSTEM MATRICES  
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    434     EMA     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    ASSEMBLING SYSTEM MATRICES  
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    481     EMA     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    547     MDENZO  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    549  (S)XMTRXIN BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    715     MGEN    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    746  (S)SEMG1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG1   49   (S)SEDAMP  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEMG    800     PROJVER BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 473     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 474     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 475  (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PROCESSING EXTERNAL LOADINGS
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 625     VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 760  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 838     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 855  (S)SELG    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SELG    47      SSG1    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SELG    165     VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 885     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 886  (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 910  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1A 923  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR687     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR716     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR726  (S)PMLUSET BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR848     MATMOD  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR878  (S)PHASE1B BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    APPLYING RB CONSTRAINTS 
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 94   (S)SEKR0   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR0   156     VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR0   169     GPSP    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR0   189     TABPRT  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 164  (S)SEKMR   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   25   (S)PMLUSET BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   42   (S)SEKR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR    22   (S)PMLUSET BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    APPLYING BOUNDARY CONSTRAINTS   
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR    35      UPARTN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR    40      VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKR    174  (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   43   (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   172  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   173  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKMR   174  (S)SELA1   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 211  (S)PMLUSET BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 216     UPARTN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 710  (S)SEGOA   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 756  (S)SELR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SELR    105     SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SELR    106     SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 760  (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1150    SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1151    SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1152    SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1279 (S)SEGOA   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1283    MATREDU BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1297    TRNSP   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1298    ADD5    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1299    UPARTN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1396 (S)SEGOA   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1B 1397    SSG2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1DR1269    BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC306     CASE    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SOLVING FOR UNKNOWNS
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC337     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC341     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC349  (S)PMLUSET BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC371  (S)XADD5   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC392  (S)PHASE1C BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1C 68   (S)SEKRRS  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKRRS  57   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKRRS  58   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKRRS  59   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEKRRS  168     DCMP    BEGN    
+ *** USER INFORMATION MESSAGE 4157 (DFMSYM)
+     PARAMETERS FOR SPARSE DECOMPOSITION OF DATA BLOCK  KLL     ( TYPE=RSP ) FOLLOW
+                      MATRIX SIZE =        60 ROWS             NUMBER OF NONZEROES =       168 TERMS
+           NUMBER OF ZERO COLUMNS =         0        NUMBER OF ZERO DIAGONAL TERMS =         0
+           ELIMINATION TREE DEPTH =        18
+                CPU TIME ESTIMATE =         0 SEC                I/O TIME ESTIMATE =         0 SEC
+       MINIMUM MEMORY REQUIREMENT =         0 MB                  MEMORY AVAILABLE =      1124 MB
+     MEMORY REQR'D TO AVOID SPILL =         2 MB              MEMORY USED BY BEND  =         0 MB
+    EST. INTEGER MEMORY IN FACTOR =         0 MB                EST. NONZERO TERMS =         1 K TERMS
+     ESTIMATED MAXIMUM FRONT SIZE =        11 TERMS                 RANK OF UPDATE =        64
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =         2 MB                MAXIMUM FRONT SIZE =        11 TERMS  
+         INTEGER MEMORY IN FACTOR =         0 MB           NONZERO TERMS IN FACTOR =         1 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =         2 MB
+ *** USER INFORMATION MESSAGE 4153 (DFNSB)
+     FBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ *** USER INFORMATION MESSAGE 4153 (DFNSB)
+     FBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ *** USER INFORMATION MESSAGE 4153 (DFNSB)
+     FBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ *** USER INFORMATION MESSAGE 4153 (DFNSB)
+     FBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1C 72   (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1C 81   (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1C 96   (S)SELRRS  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PHASE1C 97   (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC420  (S)STATRS  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    STATRS  49   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    STATRS  51   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    STATRS  153     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    STATRS  224     SSG3    BEGN    
+ *** USER INFORMATION MESSAGE 4153 (DFNSB)
+     FBS METHOD S2 TIME ESTIMATE TO FORM ULX      - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    STATRS  267     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC492     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC493     APPEND  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC494     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC496     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC541     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC550     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC551  (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    RECOVERING MODEL RESULTS DATA   
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC555  (S)SUPER3  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  171  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  345     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  374     SEP4    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  514     SEDRDR  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0                            
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  605     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  619     SEDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  735     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  843  (S)DBSETOFFBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  868     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  870     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  900     LCGEN   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  987     DTIIN   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1040 (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1041 (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1042 (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1043 (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1044 (S)PBULK   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1109 (S)SEDISP  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  206     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  213     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  214     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  410  (S)SEGOA   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  459     SDR1    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  664     BCDR    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  677     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  678     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  679     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  695     COPY    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDISP  1165 (S)SESUM   BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1157    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1818    SDR2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1847    MODCASE BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1895 (S)SEDRCVR BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 388     VECPLOT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 398     VECPLOT BEGN    
+ *24* Wrttrl  Warning - Trailer type of terms for indexed matrix   201 is incorrect:  0.
+                        The type of terms stored in the indexed matrix is 1
+. An automatic update has been made. *24*
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 406     VECPLOT BEGN    
+ *24* Wrttrl  Warning - Trailer type of terms for indexed matrix   201 is incorrect:  0.
+                        The type of terms stored in the indexed matrix is 1
+. An automatic update has been made. *24*
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 408     VECPLOT BEGN    
+ *24* Wrttrl  Warning - Trailer type of terms for indexed matrix   201 is incorrect:  0.
+                        The type of terms stored in the indexed matrix is 1
+. An automatic update has been made. *24*
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 511  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 545  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 555  (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 754     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 758     PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 839     SDR2    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 861     IMPFOUG BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 862     OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 863     CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 983  (S)XOFPINDXBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX4       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX5       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX6       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX7       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX8       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX9       OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX10      OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX11      OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX12      OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    XOFPINDX13      OFPINDX BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 993     OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 1001    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 1450    SDRX    BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2021    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2276    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2279    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2580    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2598    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2599    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2600    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2610    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2614    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2615    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2624    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2761    OFP     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2835    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SEDRCVR 2862    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1905    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1908    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1913    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1918    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1919    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  1921    CRDB_OUTBEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SUPER3  2040    PVT     BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC601  (S)PRTSUM  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  31   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  56   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  57   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  58   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  59   (S)TESTBIT BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  74      PROJVER BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  75      DBDICT  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    PRTSUM  76      PRTPARM BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC602     MSGHAN  BEGN    
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SHUT-DOWN AND RETURN
+ 10:15:21     0:00      300.0         0.0         0.2        0.0    SESTATIC605     EXIT    BEGN    
+
+
+ *** SUMMARY OF PHYSICAL FILE I/O ACTIVITY ***
+
+ ASSIGNED PHYSICAL FILE NAME                                   RECL (BYTES)  READ/WRITE COUNTS   WSIZE  (WNUM)  MAP-I/O CNT
+ ------------------------------------------------------------  -----------  -------------------  -------------  -----------
+ c:/scratch/cant_beam_static.T16840_13.SCRATCH                      524288          0/1               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.OBJSCR                        65536          2/4             256KB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.MASTER                       524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.DBALL                        524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.SCR300                       524288          0/1               2MB ( 4)            1 (M)
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MASTERA            65536         97/0            N/A            N/A          
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MSCOBJ             65536        485/0            N/A            N/A          
+ 
+
+*** SUMMARY OF COMPONENT SERVICES USAGE ACTIVITY ***
+
+           SERVICE                         LOAD  IMPLEMENTATION    GENERIC             COMPONENT  
+            NAME                           COUNT    LANGUAGE     LIBRARY NAME         LIBRARY NAME 
+
+SCA.Framework.ErrorPolicyManager             1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.Logger                         1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.MessageDispatcher              37      C++         SCA/...spatcher_30_0 c:/p...amework/MessageDispatcher_30_0.dll 
+SCA.Framework.ResourceManager                1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.SecurityManager                1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.ServiceManager                 17      C++         SCAKernel            SCAKernel                                 
+SCA.Framework.SharedLibraryManager           14      C++         SCAKernel            SCAKernel                                 
+SCA.Framework.TextTranslation                3       C++         SCAKernel            SCAKernel                                 
+SCA.MDSolver.Io.AccessAccess                 11      C++         SCA/...ssAccess_30_0 c:/p.../MDSolver/Io/AccessAccess_30_0.dll 
+SCA.MDSolver.Io.UtilAccess                   6       C++         SCA/...ilAccess_30_0 c:/p...CA/MDSolver/Io/UtilAccess_30_0.dll 
+SCA.MDSolver.Obj.DataAccess                  16      C++         SCA/...taAccess_30_0 c:/p...A/MDSolver/Obj/DataAccess_30_0.dll 
+SCA.MDSolver.Obj.FileAccess                  5       C++         SCA/...leAccess_30_0 c:/p...A/MDSolver/Obj/FileAccess_30_0.dll 
+SCA.MDSolver.Obj.InputFile                   1       C++         SCA/...nputFile_30_0 c:/p...CA/MDSolver/Obj/InputFile_30_0.dll 
+SCA.MDSolver.System.MemoryManager            2       C++         SCA/...yManager_30_0 c:/p...lver/System/MemoryManager_30_0.dll 
+SCA.MDSolver.System.PrintServer              14      C++         SCA/...ntServer_30_0 c:/p...Solver/System/PrintServer_30_0.dll 
+SCA.MDSolver.Util.DML                        1       C++         SCA/...Util/Dml_30_0 c:/p...lib/SCA/MDSolver/Util/Dml_30_0.dll 
+SCA.MDSolver.Util.QueryAccess                3       C++         SCA/...ryAccess_30_0 c:/p...MDSolver/Util/QueryAccess_30_0.dll 
+SCA.MXP.MXPDOMParser                         4       C++         SCA/MXP_30_0         c:/p...20242/win64i8/lib/SCA/MXP_30_0.dll 
+SCA.Util.SystemUtils                         6       C++         SCA/...temUtils_30_0 c:/p.../lib/SCA/Util/SystemUtils_30_0.dll 
+
+ *** TOTAL DISK USAGE STATISTICS ***
+
+ +------------- MAXIMUM DISK USAGE -------------+
+    HIWATER               SUB_DMAP        DMAP
+       (MB)   DAY_TIME      NAME         MODULE
+      4.250   10:15:21    PREFACE     0  PREFACE 
+
+
+ *** DATABASE USAGE STATISTICS ***
+ 
+ +---------------- LOGICAL DBSETS ----------------+   +------------------------------ DBSET FILES -----------------------------+
+  DBSET     ALLOCATED  BLOCKSIZE       USED   USED     FILE      ALLOCATED  ALLOCATED    HIWATER       HIWATER  I/O TRANSFERRED
+             (BLOCKS)    (WORDS)   (BLOCKS)      %                (BLOCKS)       (GB)   (BLOCKS)          (GB)             (GB)
+ 
+  MASTER        25000      65536         70   0.28     MASTER        25000      12.21         75         0.037            0.002
+  DBALL      20000000      65536         12   0.00     DBALL      20000000    9765.62         12         0.006            0.002
+  OBJSCR        25000       8192        493   1.97     OBJSCR        25000       1.53        493         0.030            0.000
+  SCRATCH    40000100      65536         29   0.00    (MEMFILE         100       0.05        100         0.049            0.000)
+                                                       SCRATCH    20000000    9765.62         19         0.009            0.000
+                                                       SCR300     20000000    9765.62         11         0.005            0.000
+                                                                                                                 ==============
+                                                                                                          TOTAL:          0.006
+ 
+ *** BUFFER POOL AND SCRATCH 300 USAGE STATISTICS ***
+ 
+ +----------------- BUFFER POOL -----------------+      +-------------------------- SCRATCH 300 --------------------------+ 
+   OPTION        BLOCKS      BLOCKS      BLOCKS           OPTION    HIWATER               SUB_DMAP        DMAP     OPN/CLS
+  SELECTED     ALLOCATED     REUSED     RELEASED         SELECTED  (BLOCKS)   DAY_TIME      NAME         MODULE    COUNTER
+   BPOOL4         29838       30750           0              2          11    10:15:21    SEDISP    459  SDR1          0
+
+
+ *** SUMMARY OF PHYSICAL FILE I/O ACTIVITY ***
+
+ ASSIGNED PHYSICAL FILE NAME                                   RECL (BYTES)  READ/WRITE COUNTS   WSIZE  (WNUM)  MAP-I/O CNT
+ ------------------------------------------------------------  -----------  -------------------  -------------  -----------
+ c:/scratch/cant_beam_static.T16840_13.SCRATCH                      524288          0/1               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.OBJSCR                        65536          2/4             256KB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.MASTER                       524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.DBALL                        524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/cant_beam_static.T16840_13.SCR300                       524288          0/1               2MB ( 4)            1 (M)
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MASTERA            65536         97/0            N/A            N/A          
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MSCOBJ             65536        485/0            N/A            N/A          
+ 

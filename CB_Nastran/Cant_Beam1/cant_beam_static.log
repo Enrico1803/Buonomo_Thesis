@@ -1,0 +1,270 @@
+MSC Nastran V2024.2 (Intel Windows 10 Enterprise 6.2 9200) Control File: 
+----------------------------------------------------------------- 
+$ sysfield=SCR*(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[2])
+$ sysfield=DBALL(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[3])
+Nastran BUFFSIZE=65537 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[6])
+JID='C:\Users\e.buonomo\Desktop\Cantilever_Beam\cant_beam_static.bdf'
+OUT='./cant_beam_static'
+MEM=16105MB      $ 
+PMEM=0+
+MACH='Intel'
+OPER='Windows 10 Enterprise'
+OSV='6.2 9200'
+MODEL='Xeon/7723 (DMSM-BUONOMO)'
+NPROC='20'
+CONFIG=6
+NPROC=20
+symbol=DELDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/del' $(program default)
+symbol=DEMODIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/demo' $(program default)
+symbol=LM_NO_SNMP=1 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[10])
+symbol=MKL_INTERFACE_LAYER=ILP64 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[1])
+symbol=SSSALTERDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/sssalter' $(program default)
+symbol=TPLDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/tpl' $(program default)
+SDIR='c:/scratch/cant_beam_static.T16840_13'
+DBS='c:/scratch/cant_beam_static.T16840_13'
+SCR='yes'
+SMEM=100
+BPOOL=14919.2MB
+DMPMEM=estimate
+NEWDEL='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/sss'
+DEL='MSCDEF'
+SPOTWELD=''
+EMENGPU=''
+UDR=''
+DML=MSCDEF
+SDL=MSCDEF
+AUTH='27000@licensec7.isae.fr'
+AUTHQUE=20
+MSGCAT='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/analysis.msg'
+MSGDEST='f06'
+NEWS='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/news.txt'
+----------------------------------------------------------------- 
+MSC_ISHELLPATH=c:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\actran\win64\Actran_2024.2\bin;c:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\nast; 
+MSC_JIDPATH= 
+PATH=c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\nvidia;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\intel\bin64;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\lib;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;C:\Program Files\MSC.Software\Patran_x64\20242\bin;C:\Program Files\MSC.Software\Patran_x64\20242\bin\exe;C:\Program Files\MSC.Software\Patran_x64\20242\Perl_msc\bin;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files\SCA\IFPStar;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files\SCA\AEMDB;C:\Program Files\MSC.Software\Patran_x64\20242\bin;C:\Program Files\MSC.Software\Patran_x64\20242\bin\exe;C:\Program Files\MSC.Software\Patran_x64\20242\Perl_msc\bin;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files\SCA\IFPStar;C:\Program Files\MSC.Software\Patran_x64\20242\scasystem_files\SCA\AEMDB;\\ad.isae-supaero.fr\SysVol\ad.isae-supaero.fr\Policies\{E6DC4838-436B-4E54-954E-C1AB9C279BBE}\User\Scripts\Logon;\\ad.isae-supaero.fr\sysvol\ad.isae-supaero.fr\Policies\{7E77CC20-E3FB-47EA-9A4C-03E56AFE0E85}\User\Scripts\Logon;C:\Program Files\MSC.Software\Patran_x64\20242\bin;C:\SIMULIA\Commands;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Semeru\jre-17.0.14.7-openj9\bin;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\wapt;C:\Program Files\7-Zip;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\e.buonomo\AppData\Local\Microsoft\WindowsApps;; 
+SCA_SERVICE_CATALOG=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res\SCAServiceCatalog.xml 
+SCA_RESOURCE_DIR=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res 
+Cmd Line:    c:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\win64i8\nastran.exe Cant_Beam_Static.bdf bat=no 
+Current Dir: C:\Users\e.buonomo\Desktop\Cantilever_Beam 
+Time Cmd:    c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\msctime 
+Executable:  c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\analysis.exe 
+Arch= Kywd:  [Not specified]  
+MSC_MSG:     stderr  
+FPE:         yes  
+----------------------------------------------------------------- 
+Current resource limits:
+ Physical memory:                    32210 MB
+ Physical memory available:          23560 MB
+ Paging file size:                   37074 MB
+ Paging file size available:         27810 MB
+ Virtual memory:                 134217727 MB
+ Virtual memory available:       134213504 MB
+----------------------------------------------------------------- 
+System configuration:
+ Hostname:         DMSM-BUONOMO.mshome.net
+ Architecture:     win64i8
+ Platform:         Intel Windows 10 Enterprise 6.2 9200 (Windows Compute Cluster)
+ Model:            Xeon/7733
+ Clock freq.:      7259 MHz
+ Number of CPUs:   20
+ Number of CPUs:   0 ( limited by PBS )
+ Executable:       standard
+ Raw model ID:     6
+ Config number:    6
+ Physical memory:  32210 MB
+ Virtual memory:   37074 MB
+ Numeric format:   64-bit little-endian IEEE.
+ Bytes per word:   8
+ Disk block size:  512 bytes (64 words)
+ Remote shell cmd: "c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/mscrmtcmd.exe" (Windows non-CCS nodes, UNIX)
+                   <ccs_cmd> (Windows CCS nodes)
+----------------------------------------------------------------- 
+MSC Nastran started  Mon Sep 21 10:15:18 PM(d 2026 
+ 10:15:21  Beginning Analysis
+SCA Kernel 30.0.943723 successfully initialized
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\libimalloc.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_core.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_intel_thread.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_rt.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\MSCblas.dll" has been loaded.
+
+ 10:15:21  MSC Authorization Information - System Attributes (1004, 0)
+ 10:15:21  -----------------------------------------------------------
+  Date:          Mon Sep 21 10:15:21 2026
+  MSC Id:        00155de1c810 (ethernet) (Intel)
+  Hostname:      DMSM-BUONOMO (user e.buonomo, display DMSM-BUONOMO)
+  License files: 27000@licensec7.isae.fr
+  CEID:          004FE72D-409197G8
+  User:          e.buonomo
+  Display:       DMSM-BUONOMO
+  LAPI Version:  LAPI 22.4.0 (CL df5c63aa) (FLEXlm 11.16.3.0)
+
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+  * *                                 * *
+  * *   MSC Customer Entitlement ID   * *
+  * *        004FE72D-409197G8        * *
+  * *                                 * *
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+
+ 10:15:21  MSC Authorization Information - Checkout Successful (1016, 0)
+ 10:15:21  -------------------------------------------------------------
+ 10:15:21  Acquired 13 licenses for Group MSCONE (MSC Nastran) from license server on host licensec7.isae.fr
+
+
+Beginning bulk data processing using the IFPStar component.
+For more information on IFPStar, please see KB article KB8019200
+on our support pages, at http://simcompanion.hexagon.com.
+
+ 10:15:21  71 records read from JID file "C:\Users\e.buonomo\Desktop\Cantilever_Beam\cant_beam_static.bdf"
+
+Processing of bulk data entries is complete.
+
+ 10:15:21  Finite element model generation started.
+ 10:15:21  Finite element model generated 66 degrees of freedom.
+ 10:15:21  Finite element model generation successfully completed.
+ 10:15:21  Application of Loads and Boundary Conditions to the finite element model started.
+ 10:15:21  Application of Loads and Boundary Conditions to the finite element model successfully completed.
+ 10:15:21  Solution of the system equations for linear statics started.
+ 10:15:21  Solution of the system equations for linear statics successfully completed.
+ 10:15:21  Linear static analysis completed.
+ ====================================================================================================================================
+
+ ================================== M O D E L  S O L U T I O N  S U M M A R Y  O U T P U T ==========================================
+
+ ====================================================================================================================================
+    Solution Summary: Input BDF Entry Summary Information:
+
+     INPUT BDF MODEL SUMMARY  (Totals for ALL BEGIN BULK sections)
+      ENTRY NAME        NUMBER OF ENTRIES
+      ----------        -----------------
+      CBAR                             10
+      FORCE                             1
+      GRID                             11
+      HDF5OUT                           1
+      LOAD                              1
+      MAT1                              1
+      PARAM                             1
+      PBARL                             1
+      SPC1                              1
+      SPCADD                            1
+
+ ====================================================================================================================================
+    Solution Summary: Solution Model Element Summary Information:
+
+       FEM summary: the solution model contains the following element types
+        10 BAR      (EST typeID: 34) elements
+        10 TOTAL    number of elements.
+
+ ====================================================================================================================================
+    Solution Summary: Displacement DOF Sets Summary Information:
+
+                                        **** U S E T   D E F I N I T I O N   T A B L E ****
+ DOF SET              SB       SG        L        A        F        N        G        R        O        S        M         
+ DOF SET TOTALS        6        0       60       60       60       66       66        0        0        6        0
+
+ ====================================================================================================================================
+    Solution Summary: Model Summary Information:
+     Number of Structure GRIDs              :          11
+     Number of Nonzero K-matrix terms       :         306
+     Number of Solution Equations           :          60
+
+ ====================================================================================================================================
+    Solution Summary: HPC Solver Statistics Summary Information:
+      Solver:MSCLDL   (called by DCMP     DMAP module in SEKRRS   subDMAP for data block name KLL     )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        Memory used                   :            2 MB
+        Memory estimate to avoid spill:            2 MB
+      Solver:MSCFBS   (called by DCMP     DMAP module in SEKRRS   subDMAP for data block name SCRATCH )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        FBS Method used               :           S2
+        FBS Number of RHS columns     :            1
+        FBS Number of passes needed   :            1
+      Solver:MSCFBS   (called by DCMP     DMAP module in SEKRRS   subDMAP for data block name SCRATCH )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        FBS Method used               :           S2
+        FBS Number of RHS columns     :            1
+        FBS Number of passes needed   :            1
+      Solver:MSCFBS   (called by DCMP     DMAP module in SEKRRS   subDMAP for data block name SCRATCH )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        FBS Method used               :           S2
+        FBS Number of RHS columns     :            1
+        FBS Number of passes needed   :            1
+      Solver:MSCFBS   (called by DCMP     DMAP module in SEKRRS   subDMAP for data block name SCRATCH )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        FBS Method used               :           S2
+        FBS Number of RHS columns     :            1
+        FBS Number of passes needed   :            1
+      Solver:MSCFBS   (called by SSG3     DMAP module in STATRS   subDMAP for data block name ULX     )
+        Type of matrix terms          : Real, Single Precision   
+        Matrix form                   : Symmetric   
+        Number of equations           :           60
+        Memory available              :         1123 MB
+        FBS Method used               :           S2
+        FBS Number of RHS columns     :            1
+        FBS Number of passes needed   :            1
+
+ ====================================================================================================================================
+    Solution Summary: Disk Utilization Information:
+
+ *** TOTAL DISK USAGE STATISTICS ***
+
+ +------------- MAXIMUM DISK USAGE -------------+
+    HIWATER               SUB_DMAP        DMAP
+       (MB)   DAY_TIME      NAME         MODULE
+      4.250   10:15:21    PREFACE     0  PREFACE 
+
+
+ *** DATABASE USAGE STATISTICS ***
+ 
+ +---------------- LOGICAL DBSETS ----------------+   +------------------------------ DBSET FILES -----------------------------+
+  DBSET     ALLOCATED  BLOCKSIZE       USED   USED     FILE      ALLOCATED  ALLOCATED    HIWATER       HIWATER  I/O TRANSFERRED
+             (BLOCKS)    (WORDS)   (BLOCKS)      %                (BLOCKS)       (GB)   (BLOCKS)          (GB)             (GB)
+ 
+  MASTER        25000      65536         70   0.28     MASTER        25000      12.21         75         0.037            0.002
+  DBALL      20000000      65536         12   0.00     DBALL      20000000    9765.62         12         0.006            0.002
+  OBJSCR        25000       8192        493   1.97     OBJSCR        25000       1.53        493         0.030            0.000
+  SCRATCH    40000100      65536         29   0.00    (MEMFILE         100       0.05        100         0.049            0.000)
+                                                       SCRATCH    20000000    9765.62         19         0.009            0.000
+                                                       SCR300     20000000    9765.62         11         0.005            0.000
+                                                                                                                 ==============
+                                                                                                          TOTAL:          0.006
+ 
+ *** BUFFER POOL AND SCRATCH 300 USAGE STATISTICS ***
+ 
+ +----------------- BUFFER POOL -----------------+      +-------------------------- SCRATCH 300 --------------------------+ 
+   OPTION        BLOCKS      BLOCKS      BLOCKS           OPTION    HIWATER               SUB_DMAP        DMAP     OPN/CLS
+  SELECTED     ALLOCATED     REUSED     RELEASED         SELECTED  (BLOCKS)   DAY_TIME      NAME         MODULE    COUNTER
+   BPOOL4         29838       30724           0              2          11    10:15:21    SEDISP    459  SDR1          0
+
+ ====================================================================================================================================
+    Solution Summary: Total Job Statistics Summary Information:
+ 
+      Total job I/O transferred in GB    :        0.293
+      Total job DB I/O transferred in GB :        0.006
+      Total job elapsed time             : 0hrs 0min 0sec
+ ====================================================================================================================================
+
+ 10:15:21  20 records read from JID file "C:\Users\e.buonomo\Desktop\Cantilever_Beam\cant_beam_static.bdf"
+ 10:15:21  NSEXIT: EXIT(0)
+ 10:15:21  Analysis complete  0
+Real:        2.794 seconds ( 0:00:02.794)
+User:        0.359 seconds ( 0:00:00.359)
+Sys:         0.250 seconds ( 0:00:00.250)
+MSC Nastran finished Mon Sep 21 10:15:22 PM(d 2026 

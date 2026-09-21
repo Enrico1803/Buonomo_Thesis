@@ -1,0 +1,135 @@
+MSC Nastran V2024.2 (Intel Windows 10 Enterprise 6.2 9200) Control File: 
+----------------------------------------------------------------- 
+$ sysfield=SCR*(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[2])
+$ sysfield=DBALL(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[3])
+Nastran BUFFSIZE=65537 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[6])
+JID='c:/users/e.buonomo/desktop/cantilever_beam/cant_beam2/cant_beam_modal103.bdf'
+OUT='./cant_beam_modal103'
+MEM=16105MB      $ 
+PMEM=0+
+MACH='Intel'
+OPER='Windows 10 Enterprise'
+OSV='6.2 9200'
+MODEL='Xeon/7582 (DMSM-BUONOMO)'
+NPROC='20'
+CONFIG=6
+NPROC=20
+symbol=DELDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/del' $(program default)
+symbol=DEMODIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/demo' $(program default)
+symbol=LM_NO_SNMP=1 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[10])
+symbol=MKL_INTERFACE_LAYER=ILP64 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[1])
+symbol=SSSALTERDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/sssalter' $(program default)
+symbol=TPLDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/tpl' $(program default)
+SDIR='c:/scratch/cant_beam_modal103.T9116_17'
+DBS='c:/scratch/cant_beam_modal103.T9116_17'
+SCR='yes'
+SMEM=100
+BPOOL=4026.2MB
+DMPMEM=estimate
+NEWDEL='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/sss'
+DEL='MSCDEF'
+SPOTWELD=''
+EMENGPU=''
+UDR=''
+DML=MSCDEF
+SDL=MSCDEF
+AUTH='27000@licensec7.isae.fr'
+AUTHQUE=20
+MSGCAT='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/analysis.msg'
+MSGDEST='f06'
+NEWS='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/news.txt'
+----------------------------------------------------------------- 
+MSC_ISHELLPATH=C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\actran\win64\Actran_2024.2\bin;C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\nast; 
+MSC_JIDPATH= 
+PATH=c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\nvidia;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\intel\bin64;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\lib;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;\\ad.isae-supaero.fr\SysVol\ad.isae-supaero.fr\Policies\{E6DC4838-436B-4E54-954E-C1AB9C279BBE}\User\Scripts\Logon;\\ad.isae-supaero.fr\sysvol\ad.isae-supaero.fr\Policies\{7E77CC20-E3FB-47EA-9A4C-03E56AFE0E85}\User\Scripts\Logon;C:\Program Files\MSC.Software\Patran_x64\20242\bin;C:\SIMULIA\Commands;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Semeru\jre-17.0.14.7-openj9\bin;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files (x86)\wapt;C:\Program Files\7-Zip;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Users\e.buonomo\AppData\Local\Microsoft\WindowsApps 
+SCA_SERVICE_CATALOG=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res\SCAServiceCatalog.xml 
+SCA_RESOURCE_DIR=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res 
+Cmd Line:    C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\win64i8\nastran.exe JID=C:\Users\e.buonomo\Desktop\Cantilever_Beam\Cant_Beam2\cant_beam_modal103.bdf 
+Current Dir: C:\Users\e.buonomo\Desktop\Cantilever_Beam\Cant_Beam2 
+Time Cmd:    c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\msctime 
+Executable:  c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\analysis.exe 
+Arch= Kywd:  [Not specified]  
+MSC_MSG:     stderr  
+FPE:         yes  
+----------------------------------------------------------------- 
+Current resource limits:
+ Physical memory:                    32210 MB
+ Physical memory available:          23177 MB
+ Paging file size:                   37074 MB
+ Paging file size available:         26837 MB
+ Virtual memory:                 134217727 MB
+ Virtual memory available:       134213504 MB
+----------------------------------------------------------------- 
+System configuration:
+ Hostname:         DMSM-BUONOMO.mshome.net
+ Architecture:     win64i8
+ Platform:         Intel Windows 10 Enterprise 6.2 9200 (Windows Compute Cluster)
+ Model:            Xeon/7723
+ Clock freq.:      7723 MHz
+ Number of CPUs:   20
+ Number of CPUs:   0 ( limited by PBS )
+ Executable:       standard
+ Raw model ID:     6
+ Config number:    6
+ Physical memory:  32210 MB
+ Virtual memory:   37074 MB
+ Numeric format:   64-bit little-endian IEEE.
+ Bytes per word:   8
+ Disk block size:  512 bytes (64 words)
+ Remote shell cmd: "c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/mscrmtcmd.exe" (Windows non-CCS nodes, UNIX)
+                   <ccs_cmd> (Windows CCS nodes)
+----------------------------------------------------------------- 
+MSC Nastran started  Mon Sep 21 11:03:17 PM(d 2026 
+ 11:03:19  Beginning Analysis
+SCA Kernel 30.0.943723 successfully initialized
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\libimalloc.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_core.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_intel_thread.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_rt.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\MSCblas.dll" has been loaded.
+
+ 11:03:19  MSC Authorization Information - System Attributes (1004, 0)
+ 11:03:19  -----------------------------------------------------------
+  Date:          Mon Sep 21 11:03:19 2026
+  MSC Id:        00155de1c810 (ethernet) (Intel)
+  Hostname:      DMSM-BUONOMO (user e.buonomo, display DMSM-BUONOMO)
+  License files: 27000@licensec7.isae.fr
+  CEID:          004FE72D-409197G8
+  User:          e.buonomo
+  Display:       DMSM-BUONOMO
+  LAPI Version:  LAPI 22.4.0 (CL df5c63aa) (FLEXlm 11.16.3.0)
+
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+  * *                                 * *
+  * *   MSC Customer Entitlement ID   * *
+  * *        004FE72D-409197G8        * *
+  * *                                 * *
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+
+ 11:03:19  MSC Authorization Information - Checkout Successful (1016, 0)
+ 11:03:19  -------------------------------------------------------------
+ 11:03:19  Acquired 13 licenses for Group MSCONE (MSC Nastran) from license server on host licensec7.isae.fr
+
+
+Beginning bulk data processing using the IFPStar component.
+For more information on IFPStar, please see KB article KB8019200
+on our support pages, at http://simcompanion.hexagon.com.
+
+ 11:03:19  62 records read from JID file "c:/users/e.buonomo/desktop/cantilever_beam/cant_beam2/cant_beam_modal103.bdf"
+
+Processing of bulk data entries is complete.
+
+ 11:03:19  Finite element model generation started.
+ 11:03:19  Finite element model generated 66 degrees of freedom.
+ 11:03:19  Finite element model generation successfully completed.
+ 11:03:19  Application of Loads and Boundary Conditions to the finite element model started.
+ 11:03:19  Application of Loads and Boundary Conditions to the finite element model successfully completed.
+ 11:03:19  18 records read from JID file "c:/users/e.buonomo/desktop/cantilever_beam/cant_beam2/cant_beam_modal103.bdf"
+ 11:03:19  NSEXIT: EXIT(0)
+ 11:03:19  Analysis complete  0
+Real:        0.712 seconds ( 0:00:00.712)
+User:        0.250 seconds ( 0:00:00.250)
+Sys:         0.265 seconds ( 0:00:00.265)
+MSC Nastran finished Mon Sep 21 11:03:19 PM(d 2026 
