@@ -43,7 +43,7 @@ Output (nella cartella OUTPUT_DIR / -o, default = cartella del file .pch):
 # passando un argomento (es. "python extract_KM.py modello.pch"), quello ha
 # la precedenza su quanto scritto qui.
 # ============================================================================
-PCH_FILE = r"C:\percorso\alla\cartella\del\modello\cant_beam_modal103.pch"
+PCH_FILE = r"/home/enrico_buonomo/thesis/feniax-mac-thesis/CB_Nastran/Cant_Beam3/cant_beam_modal3.pch"
 
 # Cartella dove salvare K.npy, M.npy, dof_order.npy.
 # None = stessa cartella di PCH_FILE. Altrimenti scrivi un percorso, es.:
