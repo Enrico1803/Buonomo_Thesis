@@ -1,12 +1,6 @@
 """
-
-Modello: 11 GRID lungo x (0 -> 1000 mm, passo 100), nodo 1 incastrato (SPC1 123456),
-a-set = nodi 2..11 -> Ka/Ma condensate 60x60.
-Unita': mm, t, s -> forze in N, E = 210000 MPa, rho = 7.85e-9 t/mm^3.
-
 Carico: forza verticale statica in punta, "dead" (direzione fissa nello spazio),
 per confronto con analisi statica lineare Nastran.
-
 """
 
 import datetime
@@ -31,7 +25,6 @@ inp.fem.connectivity = {"c1": None}
 inp.fem.folder = pathlib.Path(__file__).parent
 
 # 10 nodi liberi x 6 DoF = 60 -> al massimo 60 modi.
-# Con tutti i modi la soluzione intrinseca coincide con il modello condensato.
 inp.fem.num_modes = 60
 
 # FENIAX risolve Ka*phi = w^2*Ma*phi direttamente dalle matrici condensate:
