@@ -1,6 +1,4 @@
 """
-gradienti_goland.py
-
 Il problema ha:
     f(x)  : funzione obiettivo (1 valore)
     g(x)  : vincoli (N frequenze + 1 massa)
@@ -83,8 +81,8 @@ def crea_gradiente_ad(f_e_g_jax):
 # =============================================================================
 def gradiente_aggiunto(K, M, dK, dM, rif, dof_liberi, n_modi_rif, m_modi, r_massa, abbinamento_unico=False):
     """
-    K, M     : matrici globali n_gdl_tot x n_gdl_tot nel punto x (non vincolate)
-    dK, dM   : derivate delle matrici, array n_var x n_gdl_tot x n_gdl_tot  (dK[k] = dK/dx_k)
+    K, M     : matrici globali non vincolate
+    dK, dM   : derivate delle matrici
     rif      : dizionario con phi, omega, massa del riferimento
     dof_liberi, n_modi_rif (N), m_modi (M): come nel main
     r_massa  : vettore n_gdl_tot di traslazione rigida (1 sui gdl di una traslazione, 0 altrove),

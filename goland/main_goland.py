@@ -9,8 +9,7 @@ Problema (come in settings.py):
 Variabili di progetto: fattori di scala adimensionali delle proprieta' in VARIABILI
 
 Configurazione di riferimento: Goland wing nominale (x = 1 ovunque).
-Configurazione iniziale: valore uniforme per ciascun gruppo di variabili (X0_INIZIALE).
-"""
+Configurazione iniziale: valori casuali per elemento attorno a X0_INIZIALE (DISPERSIONE_X0, SEME_X0)."""
 
 import time
 
@@ -51,7 +50,9 @@ PROPRIETA_PER_ELEMENTO = ("EA", "GJ", "EI_flap", "EI_chord", "m", "I_alpha")
 VARIABILI = ("EI_flap", "GJ", "m")      # un fattore di scala per elemento per ciascuna proprieta'
 n_var = len(VARIABILI) * n_el           # Definizione del numero di varibiali del problema
 
-X0_INIZIALE = {"EI_flap": 0.8, "GJ": 1.2, "m": 0.9}     # Valore iniziale uniforme per ciascun gruppo.
+X0_INIZIALE = {"EI_flap": 0.8, "GJ": 1.2, "m": 0.9}     # Valore MEDIO iniziale per ciascun gruppo
+DISPERSIONE_X0 = 0.3    # ogni elemento parte da X0_INIZIALE * U(1 - DISPERSIONE_X0, 1 + DISPERSIONE_X0)
+SEME_X0 = 0             # seme del generatore casuale (None = punto diverso a ogni esecuzione)
 
 # Parametri del problema modale -------------------------------
 N_MODI_RIF = 15                 # Modi di riferimento da inseguire
@@ -209,7 +210,10 @@ def prepara(verbose=True):
     # -------------------------------------------------------------------------
     # Configurazione INIZIALE (punto di partenza)
     # -------------------------------------------------------------------------
-    x0 = np.concatenate([X0_INIZIALE[nome] * np.ones(n_el) for nome in VARIABILI])
+    rng = np.random.default_rng(SEME_X0)
+    x0 = np.concatenate([X0_INIZIALE[nome] * rng.uniform(1 - DISPERSIONE_X0, 1 + DISPERSIONE_X0, n_el)
+                         for nome in VARIABILI])
+    x0 = np.clip(x0, LIMITE_MIN, LIMITE_MAX)            # resta dentro i limiti
     limiti = (LIMITE_MIN * np.ones(n_var), LIMITE_MAX * np.ones(n_var))
 
     if verbose:
