@@ -41,12 +41,12 @@ l_el = l_tot / n_el                     # Lunghezza singolo elemento
 
 n_var = 2*n_el                          # 2 perchè variano solo A e J
 
-# Valori nominali delle proprieta' ----------
+# Valori nominali delle proprieta' ----------------------
 E0 = 210e3                     # modulo di Young [MPa]
 A0 = 1e3                       # area [mm^2]
 J0 = 8.33e4                    # momento d'inerzia [mm^4]
 RHO0 = 7.85e-9                 # densita' [t/mm^3]
-# -------------------------------------------
+# -------------------------------------------------------
 
 DOF_VINCOLATI = np.array([0, 1, 2])                               # In questo vettore gdl vincolati (in questo caso incastro in 0)
 DOF_LIBERI = np.setdiff1d(np.arange(n_gdl_tot), DOF_VINCOLATI)    # In questo vettore rimangono i gdl liberi
