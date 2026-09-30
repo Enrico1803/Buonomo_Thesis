@@ -170,7 +170,7 @@ def element_matrices(x1, x2, sec, chord_dir=jnp.array([1.0, 0.0, 0.0])):
         [zero, zero, zero,   sec["Ixx"], zero,       zero],
         [zero, zero, -m * d, zero,       sec["Iyy"], zero],
         [zero, m * d, zero,  zero,       zero,       sec["Izz"]],
-    ]) # Nota che i termini md introducono un accoppiamento tra traslazioni e rotazioni
+    ])                                                      # Nota che i termini md introducono un accoppiamento tra traslazioni e rotazioni
 
     def at_gauss(xi, w):
         N, B = _shape_matrices(xi, l)
@@ -267,11 +267,11 @@ def modal_analysis(Ka, Ma, num_modes: int | None = None):
     Riduzione a problema standard con Cholesky: differenziabile con JAX
     (autovalori distinti). Modi normalizzati in massa (phi^T M phi = I)."""
     n = Ka.shape[0]
-    Lc = jnp.linalg.cholesky(Ma)
+    Lc = jnp.linalg.cholesky(Ma)                            # Con Cholesky se una matrice è definita positiva si puo riscrivere come A=L*L^T
     Linv = solve_triangular(Lc, jnp.eye(n), lower=True)
     A = Linv @ Ka @ Linv.T
-    A = 0.5 * (A + A.T)
-    w2, V = jnp.linalg.eigh(A)
+    A = 0.5 * (A + A.T)                                     # Rende la matrice perfettamente simmetrica. Serve perchè ne ha bisogno eigh per funzionare
+    w2, V = jnp.linalg.eigh(A)                              # Calcolo di autovalori ed autovettori
     phi = Linv.T @ V
     imax = jnp.argmax(jnp.abs(phi), axis=0)
     phi = phi * jnp.sign(phi[imax, jnp.arange(n)])

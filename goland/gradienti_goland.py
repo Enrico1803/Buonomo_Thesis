@@ -1,15 +1,9 @@
 """
-gradienti_goland.py - Copia di gradienti.py adattata alla Goland wing (6 gdl per nodo).
-
-Differenze rispetto a gradienti.py:
-    - le due differenze finite hanno nomi distinti (in gradienti.py avevano lo stesso nome e la
-      seconda, in avanti, sovrascriveva la prima, centrale);
-    - nel metodo aggiunto il vettore r usato per la massa (m = r^T M r) viene passato dal main,
-      invece di essere fisso a r[0::3] (valido solo per 3 gdl per nodo).
+gradienti_goland.py
 
 Il problema ha:
-    f(x)  : funzione obiettivo (1 valore)          (df/dx e' un vettore di n_var valori)
-    g(x)  : vincoli (N frequenze + 1 massa)        (dg/dx e' una matrice (N+1) x n_var, lo "Jacobiano")
+    f(x)  : funzione obiettivo (1 valore)
+    g(x)  : vincoli (N frequenze + 1 massa)
 
 Metodi:
     1) gradiente_df_centrali : differenze finite centrali  (2 n_var analisi)
@@ -32,11 +26,9 @@ from mac import calcola_mac
 # =============================================================================
 def gradiente_df_centrali(valuta, x, h):
     """
-    valuta : funzione x -> (f, g, aux)   (la stessa usata dall'ottimizzatore)
+    valuta : funzione x (f, g, aux)
     x      : punto in cui calcolare le derivate
     h      : passo delle differenze finite
-
-    Per ogni variabile k:   df/dx_k ~ [f(x + h e_k) - f(x - h e_k)] / (2h)     (e_k = versore k)
     """
     n_var = len(x)
     f0, g0, _ = valuta(x)
@@ -56,9 +48,7 @@ def gradiente_df_centrali(valuta, x, h):
 # 2) DIFFERENZE FINITE IN AVANTI
 # =============================================================================
 def gradiente_df_avanti(valuta, x, h):
-    """
-    Come gradiente_df_centrali, ma:   df/dx_k ~ [f(x + h e_k) - f(x)] / h
-    """
+    
     n_var = len(x)
     f0, g0, _ = valuta(x)
     df = np.zeros(n_var)
@@ -77,9 +67,6 @@ def gradiente_df_avanti(valuta, x, h):
 # =============================================================================
 def crea_gradiente_ad(f_e_g_jax):
     """
-    f_e_g_jax : funzione x -> vettore [f, g_1, ..., g_{N+1}] scritta interamente in JAX.
-
-    Restituisce una funzione x -> (df, dg).
     jax.jacrev calcola lo Jacobiano con l'AD in modo "reverse": un passaggio all'indietro per ogni uscita
     (qui 1 + N + 1), qualunque sia il numero di variabili.
     """
