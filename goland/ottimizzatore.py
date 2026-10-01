@@ -1,15 +1,5 @@
-"""
-Problema:
-    min   f(x) = (N - sum_i MAC_i) / N
-     x
-    con   g_i(x) = (omega_i - omega_rif_i) / omega_rif_i = 0     i = 1..N   (frequenze)
-          g_m(x) = (m - m_rif) / m_rif = 0                                  (massa)
-          x_min <= x <= x_max                                               (limiti)
-
-"""
-
-import time                 # Necessario per misurare il tempo impiegato dal codice
-import numpy as np          # Per effettuare calcoli matriciali
+import time
+import numpy as np
 from scipy.optimize import minimize, NonlinearConstraint, Bounds, BFGS
 # Minimize esegue l'ottimizzazione; Nonlinearconsr definisce un vincolo non lineare; Bounds definisce limiti sulle variabili e BFGS è un'approssimaz dell'Hessiana
 
@@ -31,7 +21,7 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
     # -------------------------------------------------------------------------
     # MEMORIA (cache)
     # scipy chiama separatamente: obiettivo, gradiente dell'obiettivo, vincoli, Jacobiano dei vincoli,
-    # spesso nello stesso punto x. Senza memoria ripeteremmo 2 volte l'analisi modale e 2 volte il gradiente.
+    # spesso nello stesso punto x.
     # Qui si ricorda l'ultimo x calcolato: se scipy chiede lo stesso punto, si riusa il risultato.
     # -------------------------------------------------------------------------
     memoria = {"x_val": None, "val": None, "x_grad": None, "grad": None}        
@@ -65,14 +55,13 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
     jac_vincoli = lambda x: gradiente_con_memoria(x)[1]          # dg/dx
 
     # -------------------------------------------------------------------------
-    # DEFINIZIONE DEL PROBLEMA PER SCIPY
-    # NonlinearConstraint(g, basso, alto): impone basso <= g(x) <= alto. Con basso = alto = 0 -> g(x) = 0.
-    # Bounds(x_min, x_max): limiti sulle variabili.
+    # VINCOLI: NonlinearConstraint(g, basso, alto): impone i limiti (bounds) sulle variabili
     # -------------------------------------------------------------------------
-    n_vincoli = len(vincoli(x0))                                                    # Numero di vincoli presenti nel problema
+    n_vincoli = len(vincoli(x0))                                                     # Numero di vincoli presenti nel problema
     vincolo = NonlinearConstraint(vincoli, np.zeros(n_vincoli), np.zeros(n_vincoli), # Usando 0 sia come valore min che max impogno che il vincolo debba esser verificato (è un'uguaglianza)
-                                  jac=jac_vincoli, hess=BFGS())
-    limiti_scipy = Bounds(limiti[0], limiti[1])                 # Questa riga fornisce i limiti inf e sup all'interno di cui la variabile può variare
+                                  # jac=jac_vincoli, hess=BFGS())                      # Dico di usare BFGS come matrice Hessiana dei vincoli
+                                  jac=jac_vincoli, hess=BFGS(exception_strategy="damp_update"))
+    limiti_scipy = Bounds(limiti[0], limiti[1])                                      # Questa riga fornisce i limiti inf e sup all'interno di cui la variabile può variare
 
     # -------------------------------------------------------------------------
     # CALLBACK
@@ -104,10 +93,9 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
                          options=dict(maxiter=max_iter,                 # Numero massimo di iterazioni
                                       gtol=tol,                         # Tolleranza sulla condizione di ottimo (gradiente della Lagrangiana)
                                       xtol=tol,                         # Tolleranza sulla variazione di x
-                                      # Parametro di barriera: il metodo minimizza f - mu * sum(log(distanza dai limiti))
-                                      # e riduce mu a ogni passo.
-                                      initial_barrier_parameter=barriera_iniziale,  # Parametro iniziale della barriera dell'Interior Point
-                                      initial_barrier_tolerance=barriera_iniziale,
+                                      # Parametro di barriera: il metodo minimizza f - mu * sum(log(distanza dai limiti)) e riduce mu a ogni passo.
+                                      initial_barrier_parameter=barriera_iniziale,  # Parametro iniziale della barriera
+                                      initial_barrier_tolerance=barriera_iniziale,  # Tolleranza iniziale della barriera
                                       verbose=0))
     contatori["tempo_totale"] = time.perf_counter() - t0
 
@@ -126,10 +114,6 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
 # SQP
 # =================================================================================================
 def ottimizza_sqp(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-12, verbose=True):
-    """
-    Stesso problema e stessi argomenti di ottimizza(), ma con SQP
-    """
-
     # -------------------------------------------------------------------------
     # MEMORIA (cache): identica a quella di ottimizza()
     # -------------------------------------------------------------------------

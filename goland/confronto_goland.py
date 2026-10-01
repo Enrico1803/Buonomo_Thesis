@@ -1,6 +1,5 @@
 """
-confronto_goland.py - Confronto tra metodi di gradiente e tra algoritmi di ottimizzazione
-sulla Goland wing. Usa il problema definito in main_goland.py (stessi parametri).
+Confronto tra metodi di gradiente e tra algoritmi di ottimizzazione sulla Goland wing.
 
 Parte 1: accuratezza e costo dei gradienti (AD, aggiunto, differenze finite centrali e in avanti)
          nel punto iniziale x0 e in un punto casuale. Riferimento: AD.
@@ -18,9 +17,9 @@ from gradienti_goland import gradiente_df_centrali, gradiente_df_avanti
 
 ALGORITMI = ("sqp", "interior_point")
 METODI = ("ad", "aggiunto", "differenze_finite", "differenze_finite_avanti")
-RIPETIZIONI_TEMPO = 5                        # chiamate per la mediana del tempo dei gradienti
-PASSI_H = 10.0 ** np.arange(-1, -12, -1)     # passi per la parte 2: 1e-1 ... 1e-11
-SEME = 0                                     # seme per il punto casuale della parte 1
+RIPETIZIONI_TEMPO = 5                        # Numero di chiamate per la mediana del tempo dei gradienti
+PASSI_H = 10.0 ** np.arange(-1, -12, -1)     # Quantità del passo per studiare le diff finite
+SEME = 0                                     # Seme per il punto casuale della parte 1
 
 
 def parte_1(ctx):
@@ -80,9 +79,6 @@ def parte_3(ctx):
     for r in risultati:
         if not r["successo"]:
             print(f"  {r['algoritmo']} + {r['metodo']}: {r['messaggio']}")
-
-    np.save("confronto_goland.npy", risultati, allow_pickle=True)
-    print("\nRisultati salvati in confronto_goland.npy")
 
 
 def main():

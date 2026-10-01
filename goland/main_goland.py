@@ -280,16 +280,6 @@ def matrici_mac_storico(ctx, storico):
     return np.array(matrici)                    # (n_iterazioni + 1) x 15 x 40
 
 
-def grafico_mac(matrici, iterazioni):
-    fig, assi = plt.subplots(1, len(iterazioni), figsize=(4 * len(iterazioni), 3.5), squeeze=False)
-    for ax, it in zip(assi[0], iterazioni):
-        im = ax.imshow(matrici[it], vmin=0, vmax=1, cmap="Blues", aspect="auto")
-        ax.set_title(f"iterazione {it}")
-        ax.set_xlabel("modo corrente")
-        ax.set_ylabel("modo di riferimento")
-    fig.colorbar(im, ax=assi[0].tolist(), label="MAC")
-    fig.savefig("mac_iterazioni.png", dpi=150)
-    plt.show()
 #############################################
 #   MAIN
 #############################################
@@ -324,7 +314,6 @@ def main():
 
     matrici = matrici_mac_storico(ctx, storico)
     ultima = len(matrici) - 1
-    grafico_mac(matrici, [0, ultima // 4, ultima // 2, ultima])   # x0, 25%, 50%, finale
     np.save("mac_storico.npy", matrici)
 if __name__ == "__main__":
     main()
