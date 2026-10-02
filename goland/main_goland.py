@@ -39,7 +39,7 @@ H_DF = 1e-5                             # passo delle differenze finite su tutta
 H_MATRICI = 1e-4                        # passo delle differenze finite sulle sole matrici (metodo aggiunto)
 
 # Modello ----------------------------------------------------
-n_el = 10                               # Numero di elementi lungo l'apertura
+n_el = 20                               # Numero di elementi lungo l'apertura
 n_gdl_nodo = 6                          # Numero gdl per nodo [ux, uy, uz, rx, ry, rz]
 n_nodi = n_el + 1
 n_gdl_tot = n_nodi * n_gdl_nodo
@@ -92,6 +92,19 @@ def calcola_matrici(x):
 
 calcola_matrici_jit = jax.jit(calcola_matrici)
 derivate_matrici_jax = jax.jit(jax.jacfwd(calcola_matrici))
+
+def imposta_numero_elementi(n):
+    """Cambia il numero di elementi e aggiorna tutto cio' che ne dipende. Da chiamare PRIMA di prepara()."""
+    global n_el, n_nodi, n_gdl_tot, DOF_LIBERI, n_var, R_MASSA, calcola_matrici_jit, derivate_matrici_jax
+    n_el = int(n)
+    n_nodi = n_el + 1
+    n_gdl_tot = n_nodi * n_gdl_nodo
+    DOF_LIBERI = np.arange(n_gdl_nodo, n_gdl_tot)
+    n_var = len(VARIABILI) * n_el
+    R_MASSA = np.zeros(n_gdl_tot)
+    R_MASSA[1::n_gdl_nodo] = 1.0
+    calcola_matrici_jit = jax.jit(calcola_matrici)
+    derivate_matrici_jax = jax.jit(jax.jacfwd(calcola_matrici))
 
 
 def derivate_matrici(x):
@@ -255,14 +268,14 @@ def verifica_gradienti(ctx, x, ripetizioni=1, riferimento="ad"):
     return risultati
 
 
-def esegui_ottimizzazione(ctx, algoritmo, metodo, verbose=True):
+def esegui_ottimizzazione(ctx, algoritmo, metodo, verbose=True, bfgs="damped"):
     """Lancia l'ottimizzatore scelto con il gradiente scelto. Restituisce (risultato, storico, contatori)."""
     ctx["conta"]["analisi"] = 0
     gradiente = ctx["gradienti"][metodo]
     if algoritmo == "interior_point":
         risultato, storico, contatori = ottimizza(ctx["valuta"], gradiente, ctx["x0"], ctx["limiti"],
                                                   max_iter=MAX_ITER, tol=TOL,
-                                                  barriera_iniziale=BARRIERA_INIZIALE, verbose=verbose)
+                                                  barriera_iniziale=BARRIERA_INIZIALE, verbose=verbose, bfgs=bfgs)
     elif algoritmo == "sqp":
         risultato, storico, contatori = ottimizza_sqp(ctx["valuta"], gradiente, ctx["x0"], ctx["limiti"],
                                                       max_iter=MAX_ITER, tol=TOL_SQP, verbose=verbose)

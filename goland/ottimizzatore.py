@@ -6,7 +6,7 @@ from scipy.optimize import minimize, NonlinearConstraint, Bounds, BFGS
 # =================================================================================================
 # INTERIOR POINT
 # =================================================================================================
-def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_iniziale=1e-4, verbose=True):
+def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_iniziale=1e-4, verbose=True, bfgs="damped"):
     """
     valuta    : funzione x (f, g, aux)
     gradiente : funzione x (df, dg)
@@ -57,10 +57,14 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
     # -------------------------------------------------------------------------
     # VINCOLI: NonlinearConstraint(g, basso, alto): impone i limiti (bounds) sulle variabili
     # -------------------------------------------------------------------------
-    n_vincoli = len(vincoli(x0))                                                     # Numero di vincoli presenti nel problema
-    vincolo = NonlinearConstraint(vincoli, np.zeros(n_vincoli), np.zeros(n_vincoli), # Usando 0 sia come valore min che max impogno che il vincolo debba esser verificato (è un'uguaglianza)
-                                  # jac=jac_vincoli, hess=BFGS())                      # Dico di usare BFGS come matrice Hessiana dei vincoli
-                                  jac=jac_vincoli, hess=BFGS(exception_strategy="damp_update"))
+    if bfgs == "damped":
+        hess_vincoli = BFGS(exception_strategy="damp_update")
+    elif bfgs == "normale":
+        hess_vincoli = BFGS()
+
+    n_vincoli = len(vincoli(x0))
+    vincolo = NonlinearConstraint(vincoli, np.zeros(n_vincoli), np.zeros(n_vincoli),
+                                  jac=jac_vincoli, hess=hess_vincoli)
     limiti_scipy = Bounds(limiti[0], limiti[1])                                      # Questa riga fornisce i limiti inf e sup all'interno di cui la variabile può variare
 
     # -------------------------------------------------------------------------
@@ -88,6 +92,7 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
     t0 = time.perf_counter()                                            # Cronometro ottimizzazione
     risultato = minimize(obiettivo, x0, method="trust-constr",          # Minimizza obiettivo, partendo da x0, usando trust-constr (interior point)
                          jac=grad_obiettivo, hess=BFGS(),               # Serve per dire alla funzione di usare il gradiente fornito da me e di non calcolarselo da solo
+                         # jac=grad_obiettivo, hess=BFGS(exception_strategy="damp_update"),
                          constraints=[vincolo], bounds=limiti_scipy,    # Valori di vincoli e limiti sulle variabili
                          callback=callback,                             # Serve per dire di chiamare callback alla fine di ogni iterazione
                          options=dict(maxiter=max_iter,                 # Numero massimo di iterazioni
