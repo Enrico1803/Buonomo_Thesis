@@ -18,7 +18,7 @@ import numpy as np
 import main_portale as mp
 from gradienti_goland import gradiente_df_centrali, gradiente_df_avanti
 
-NUMERI_ELEMENTI = (10)               # Numero di elementi PER TRAVE (il portale ne ha 3 n_el in totale)
+NUMERI_ELEMENTI = (20, 30)               # Numero di elementi PER TRAVE (il portale ne ha 3 n_el in totale)
 CONFIGURAZIONI = (("sqp", None),
                   ("interior_point", "normale"),
                   ("interior_point", "damped"))
