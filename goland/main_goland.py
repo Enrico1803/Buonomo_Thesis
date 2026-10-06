@@ -32,7 +32,7 @@ from ottimizzatore import ottimizza, ottimizza_sqp
 
 METODO_GRADIENTE = "ad"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
 DERIVATE_MATRICI = "ad"                 # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
-ALGORITMO = "sqp"                       # "interior_point" oppure "sqp"
+ALGORITMO = "interior_point"            # "interior_point" oppure "sqp"
 VERIFICA_GRADIENTI = True               # confronta tutti i metodi di gradiente nel punto iniziale
 
 H_DF = 1e-5                             # passo delle differenze finite su tutta la catena (variabili adimensionali)
@@ -268,7 +268,7 @@ def verifica_gradienti(ctx, x, ripetizioni=1, riferimento="ad"):
     return risultati
 
 
-def esegui_ottimizzazione(ctx, algoritmo, metodo, verbose=True, bfgs="damped"):
+def esegui_ottimizzazione(ctx, algoritmo, metodo, verbose=True, bfgs="normale"):
     """Lancia l'ottimizzatore scelto con il gradiente scelto. Restituisce (risultato, storico, contatori)."""
     ctx["conta"]["analisi"] = 0
     gradiente = ctx["gradienti"][metodo]

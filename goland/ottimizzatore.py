@@ -6,7 +6,7 @@ from scipy.optimize import minimize, NonlinearConstraint, Bounds, BFGS
 # =================================================================================================
 # INTERIOR POINT
 # =================================================================================================
-def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_iniziale=1e-4, verbose=True, bfgs="damped"):
+def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_iniziale=1e-4, verbose=True, bfgs="normale"):
     """
     valuta    : funzione x (f, g, aux)
     gradiente : funzione x (df, dg)
@@ -77,6 +77,7 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
         # it=numero ierazione; x=variabili di progetto; f=funz. obiettivo; g=vincoli; violazione=max.violaz.vincoli; idx=abbinamento modi; freq_hez= valore frequenze; analisi e gradienti=num di analisi e gradienti effettuati
         x = intermediate_result.x
         f, g, aux = valuta_con_memoria(x)
+        B_c = hess_vincoli.get_matrix()
         storico.append(dict(it=intermediate_result.nit, x=np.array(x), f=float(f), g=np.array(g),
                             violazione=float(np.max(np.abs(g))),
                             idx=np.asarray(aux["idx"]),
@@ -85,7 +86,8 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
         if verbose:
             print(f"it {intermediate_result.nit:4d} | f = {float(f):.3e} | max|g| = {np.max(np.abs(g)):.2e} | "
                   f"modi abbinati = {np.asarray(aux['idx'])}")
-
+            autovalori = np.linalg.eigvalsh(B_c)
+            print(f"B_c: autovalore min = {autovalori[0]:.2e}, max = {autovalori[-1]:.2e}") 
     # -------------------------------------------------------------------------
     # OTTIMIZZAZIONE VERA E PROPRIA
     # -------------------------------------------------------------------------
