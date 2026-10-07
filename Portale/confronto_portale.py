@@ -127,6 +127,26 @@ def riepilogo(tutti):
         print()
     print("  (n_el = elementi per trave; n_var = 3 n_el + 1; t 1 grad = mediana del tempo di UN gradiente in x0)")
 
+def salva_csv(tutti):
+    """
+    confronto_portale_risultati.csv : una riga per ottimizzazione (dati finali, x finale x_0... e x_rif_0...)
+    confronto_portale_storico.csv   : una riga per ogni iterazione di ogni ottimizzazione
+    Con numeri di elementi diversi le x hanno lunghezze diverse: le colonne in piu' restano vuote.
+    """
+    n_x = max(r["n_var"] for r in tutti)
+    righe = []
+    for r in tutti:
+        riga = {c: v for c, v in r.items() if c not in ("x", "x_rif", "storico")}
+        mp.vettore_in_colonne(riga, "x", r["x"], n_x)
+        mp.vettore_in_colonne(riga, "x_rif", r["x_rif"], n_x)
+        righe.append(riga)
+    mp.scrivi_csv("confronto_portale_risultati.csv", righe)
+
+    righe = []
+    for r in tutti:
+        righe += mp.righe_storico(r["storico"], n_x, algoritmo=r["algoritmo"], metodo=r["metodo"], n_el=r["n_el"])
+    mp.scrivi_csv("confronto_portale_storico.csv", righe)
+
 
 def main():
     print(f"Mode tracking con abbinamento unico: {mp.ABBINAMENTO_UNICO}")
@@ -139,8 +159,7 @@ def main():
         parte_2(ctx)
         tutti += parte_3(ctx, tempi)
     riepilogo(tutti)
-    np.save("confronto_portale_risultati.npy", tutti, allow_pickle=True)
-
+    salva_csv(tutti)
 
 if __name__ == "__main__":
     main()

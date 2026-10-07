@@ -17,6 +17,7 @@ Configurazione iniziale: valori casuali per nodo attorno a X0_INIZIALE.
 """
 
 import time
+import csv
 
 import jax                  # libreria per derivazione automatica e calcoli
 import jax.numpy as jnp
@@ -65,8 +66,9 @@ n_var = n_nodi                          # un fattore di scala di E per nodo
 #   ampiezza  : riduzione massima di E (0.3 = -30%)
 #   larghezza : estensione del danno [m]
 DANNI_RIF = (
-    dict(trave="montante sx", posizione=0.4, ampiezza=0.3, larghezza=0.3),
-    dict(trave="traversa", posizione=0.7, ampiezza=0.2, larghezza=0.4),
+    dict(trave="montante sx", posizione=0.4, ampiezza=0.4, larghezza=0.3),
+    dict(trave="traversa", posizione=0.7, ampiezza=0.3, larghezza=0.4),
+    dict(trave="montante dx", posizione=0.4, ampiezza=0.6, larghezza=0.3)
 )
 
 # Configurazione iniziale da cui comincia la ricerca ---------------------------------------
@@ -118,7 +120,6 @@ def modal_analysis(Ka, Ma, num_modes=None, Linv=None):
     imax = jnp.argmax(jnp.abs(phi), axis=0)
     phi = phi * jnp.sign(phi[imax, jnp.arange(phi.shape[1])])   # segno fissato: componente di modulo massimo positiva
     return w2, phi
-
 
 
 def strain_energy_fractions(phi, Ka_parts):
@@ -238,8 +239,10 @@ def prepara(verbose=True):
     # Configurazione di RIFERIMENTO: portale danneggiato
     # -------------------------------------------------------------------------
     x_rif = configurazione_danneggiata(DANNI_RIF)
+
     if x_rif.min() < LIMITE_MIN or x_rif.max() > LIMITE_MAX:
         raise ValueError("La configurazione di riferimento e' fuori dai limiti LIMITE_MIN, LIMITE_MAX")
+    
     K, M = calcola_matrici_jit(jnp.asarray(x_rif))                              # M e K della configurazione di riferimento
     # M non dipende dalle variabili (il danno cambia solo E): se richiesto, L^-1 si calcola UNA volta qui
     Linv = inversa_cholesky(riduci(M)) if CHOLESKY else None
@@ -355,10 +358,49 @@ def matrici_mac_storico(ctx, storico):
 
 
 #############################################
+#   SALVATAGGIO IN FILE CSV
+#############################################
+def vettore_in_colonne(riga, nome, vettore, n=None, primo=0):
+    """Aggiunge alla riga (dizionario) le colonne nome_primo, nome_primo+1, ... con i valori del vettore.
+    Se n e' maggiore della lunghezza del vettore, le colonne in piu' restano vuote."""
+    valori = np.asarray(vettore).tolist()        # tolist(): numeri Python, scritti con tutte le cifre necessarie
+    for k in range(n if n is not None else len(valori)):
+        riga[f"{nome}_{k + primo}"] = valori[k] if k < len(valori) else ""
+    return riga
+
+
+def righe_storico(storico, n_x=None, **colonne_iniziali):
+    """Storico di un'ottimizzazione (lista di dizionari) -> una riga per iterazione.
+    Colonne: it, f, violazione, analisi, gradienti, freq_Hz_1..N, g_1..N, idx_1..N (1 = primo modo di riferimento),
+             x_0 ... (0 = nodo 0). colonne_iniziali: colonne fisse messe davanti (es. algoritmo, metodo, n_el)."""
+    righe = []
+    for d in storico:
+        riga = dict(colonne_iniziali, it=int(d["it"]), f=float(d["f"]), violazione=float(d["violazione"]),
+                    analisi=int(d["analisi"]), gradienti=int(d["gradienti"]))
+        vettore_in_colonne(riga, "freq_Hz", d["freq_Hz"], primo=1)
+        vettore_in_colonne(riga, "g", d["g"], primo=1)
+        vettore_in_colonne(riga, "idx", d["idx"], primo=1)
+        vettore_in_colonne(riga, "x", d["x"], n_x)
+        righe.append(riga)
+    return righe
+
+
+def scrivi_csv(nome_file, righe):
+    """Scrive una lista di dizionari in un file CSV: prima riga = nomi delle colonne, poi una riga per dizionario."""
+    if not righe:
+        print("Niente da salvare in", nome_file)
+        return
+    with open(nome_file, "w", newline="") as file:
+        scrittore = csv.DictWriter(file, fieldnames=list(righe[0].keys()))
+        scrittore.writeheader()
+        scrittore.writerows(righe)
+    print("Salvato:", nome_file)
+
+#############################################
 #   MAIN
 #############################################
 def main():
-    ctx = prepara()
+    ctx = prepara() # ctx è il dizionario della configurazione di riferimento
 
     if VERIFICA_GRADIENTI:
         print("\nVerifica dei gradienti in x0:")
@@ -384,9 +426,14 @@ def main():
     print(f"  max|x - x_rif| = {np.max(np.abs(x - ctx['x_rif'])):.2e}")
     stampa_variabili("  Variabili di progetto:", x, ctx["x_rif"])
 
-    np.save("storico_portale.npy", storico, allow_pickle=True)
+    scrivi_csv("storico_portale.csv", righe_storico(storico))
 
     matrici = matrici_mac_storico(ctx, storico)
-    np.save("mac_storico_portale.npy", matrici)
+    righe = []
+    for it, matrice in enumerate(matrici):
+        for i, riga_mac in enumerate(matrice):
+            righe.append(vettore_in_colonne(dict(it=it, modo_rif=i + 1), "mac", riga_mac, primo=1))
+    scrivi_csv("mac_storico_portale.csv", righe)
+    
 if __name__ == "__main__":
     main()

@@ -1,0 +1,250 @@
+PORTALE 20 E 30 ELEMENTI (UNI)
+
+================================================================================
+  NUMERO DI ELEMENTI PER TRAVE = 20
+================================================================================
+Portale: 20 elementi per trave, 354 gdl liberi, 61 variabili di progetto (E nei nodi)
+Modi di riferimento (A = assiale, T = torsione, P = flessione nel piano, F = flessione fuori piano):
+    1   F1      4.627 Hz
+    2   F2      9.865 Hz
+    3   P1     14.776 Hz
+    4   F3     26.193 Hz
+    5   P2     43.015 Hz
+    6   F4     48.123 Hz
+    7   F5     50.997 Hz
+    8   F6     80.024 Hz
+    9   P3     95.260 Hz
+   10   P4    102.010 Hz
+
+Configurazione di riferimento x_rif:
+  montante sx       : [1.     1.     1.     0.9994 0.9945 0.9684 0.8896 0.7664 0.7    0.7664
+ 0.8896 0.9684 0.9945 0.9994 1.     1.     1.     1.     1.     1.
+ 1.    ]
+  traversa          : [1.     1.     1.     1.     1.     1.     1.     1.     1.     0.9996
+ 0.9963 0.9789 0.9264 0.8442 0.8    0.8442 0.9264 0.9789 0.9963 0.9996
+ 1.    ]
+  montante dx       : [1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.]
+
+Configurazione iniziale x0:
+  montante sx       : [1.0822 0.8619 0.7246 0.7099 1.188  1.2477 1.064  1.1377 1.0262 1.261
+ 1.1895 0.7016 1.2144 0.7202 1.1378 0.8054 1.2179 1.0249 0.8798 0.9536
+ 0.717 ]
+  traversa          : [0.717  0.7746 1.1024 1.0883 1.0692 0.9302 1.2983 1.2885 1.1113 1.0903
+ 1.1131 0.9334 0.7811 1.1329 1.0152 0.8861 0.9915 1.2337 1.2604 0.9147
+ 1.0429]
+  montante dx       : [1.0429 0.8931 1.0566 0.9027 0.935  1.2342 0.8363 1.0739 0.7504 1.1996
+ 1.1723 0.8436 1.2259 0.7351 0.9017 0.7902 0.9702 1.1778 0.8384 0.7312
+ 0.9427]
+  f(x0) = 2.246e-02 | max|g(x0)| = 4.65e-02
+
+--- Gradienti in x0 (tempo = mediana su 5 chiamate) ---
+  metodo                       err df    err dg  tempo [ms]  analisi
+  ad                          0.0e+00   0.0e+00      215.17        0
+  aggiunto                    4.9e-10   6.2e-10      591.40        0
+  differenze_finite           1.3e-05   2.1e-04     5300.33      123
+  differenze_finite_avanti    2.8e-05   7.3e-04     2666.85       62
+
+--- Gradienti in punto casuale (seme 0) (tempo = mediana su 5 chiamate) ---
+  metodo                       err df    err dg  tempo [ms]  analisi
+  ad                          0.0e+00   0.0e+00      213.11        0
+  aggiunto                    4.9e-10   6.2e-10      568.23        0
+  differenze_finite           1.3e-05   2.1e-04     5367.99      123
+  differenze_finite_avanti    2.8e-05   7.3e-04     2699.75       62
+  (analisi = analisi modali fatte tramite valuta(); AD e aggiunto ne fanno 1 internamente)
+
+--- Errore relativo delle differenze finite al variare del passo h (in x0, rif. AD) ---
+         h |  centrali df  centrali dg |    avanti df    avanti dg
+     1e-01 |      1.7e-02      5.9e-03 |      1.3e-01      6.3e-02 |
+     1e-02 |      1.7e-04      5.9e-05 |      1.5e-02      6.7e-03 |
+     1e-03 |      1.7e-06      2.4e-06 |      1.5e-03      6.8e-04 |
+     1e-04 |      1.4e-06      2.6e-05 |      1.5e-04      1.1e-04 |
+     1e-05 |      1.3e-05      2.1e-04 |      2.8e-05      7.3e-04 |
+     1e-06 |      1.3e-04      2.3e-03 |      3.0e-04      6.9e-03 |
+     1e-07 |      1.2e-03      2.3e-02 |      2.9e-03      7.1e-02 |
+     1e-08 |      1.3e-02      2.2e-01 |      2.4e-02      7.2e-01 |
+     1e-09 |      1.4e-01      2.5e+00 |      2.5e-01      7.3e+00 |
+     1e-10 |      1.3e+00      2.3e+01 |      2.8e+00      7.5e+01 |
+     1e-11 |      1.2e+01      2.4e+02 |      2.9e+01      6.2e+02 |
+  (nelle ottimizzazioni si usa h = H_DF = 1e-05)
+
+--- Ottimizzazioni ---
+  sqp + ad ...
+  sqp + aggiunto ...
+  sqp + differenze_finite ...
+  sqp + differenze_finite_avanti ...
+  interior_point (normale) + ad ...
+  interior_point (normale) + aggiunto ...
+  interior_point (normale) + differenze_finite ...
+  interior_point (normale) + differenze_finite_avanti ...
+  interior_point (damped) + ad ...
+  interior_point (damped) + aggiunto ...
+  interior_point (damped) + differenze_finite ...
+  interior_point (damped) + differenze_finite_avanti ...
+
+  algoritmo                  gradiente                  ok   it   f,g  grad  analisi  t tot[s]  t grad[s]  f finale   max|g| max|x-xrif|
+  sqp                        ad                         no  400   950   401      950    130.54      86.42   2.1e-03  5.4e-05     6.1e-01
+  sqp                        aggiunto                   no  400   952   401      952    304.40     260.07   2.1e-03  5.7e-05     6.1e-01
+  sqp                        differenze_finite          no  400   848   401    50171   2194.79    2153.96   1.7e-04  1.2e-05     4.4e-01
+  sqp                        differenze_finite_avanti   no  400   820   401    25682   1125.36    1085.68   7.1e-05  2.0e-06     4.9e-01
+  interior_point (normale)   ad                         si  230   450   411      450    134.33      88.52   4.0e-09  2.3e-11     2.0e-02
+  interior_point (normale)   aggiunto                   si  246   483   445      483    341.82     285.84   3.1e-09  8.3e-12     2.4e-02
+  interior_point (normale)   differenze_finite          no  400   778   766    94996   4198.39    4110.30   8.4e-08  1.0e-10     4.8e-02
+  interior_point (normale)   differenze_finite_avanti   no  400   774   762    48018   2150.08    2062.50   1.8e-07  3.1e-10     5.4e-02
+  interior_point (damped)    ad                         si  261   494   464      494    152.97     100.05   2.0e-09  1.6e-11     1.5e-02
+  interior_point (damped)    aggiunto                   si  269   522   484      522    359.37     301.18   4.3e-09  2.9e-11     1.9e-02
+  interior_point (damped)    differenze_finite          no  400   763   756    93751   4128.23    4040.89   3.4e-08  6.4e-11     2.3e-02
+  interior_point (damped)    differenze_finite_avanti   no  400   771   754    47519   2113.93    2028.70   3.0e-08  8.3e-11     2.1e-02
+
+  Legenda: it = iterazioni; f,g = valutazioni di f e g richieste da scipy; grad = gradienti calcolati;
+           analisi = analisi modali totali tramite valuta() (comprese quelle delle differenze finite);
+           max|x-xrif| = errore massimo nell'identificazione del danno (fattori di scala di E nodali)
+  sqp + ad: Iteration limit reached
+  sqp + aggiunto: Iteration limit reached
+  sqp + differenze_finite: Iteration limit reached
+  sqp + differenze_finite_avanti: Iteration limit reached
+  interior_point (normale) + differenze_finite: The maximum number of function evaluations is exceeded.
+  interior_point (normale) + differenze_finite_avanti: The maximum number of function evaluations is exceeded.
+  interior_point (damped) + differenze_finite: The maximum number of function evaluations is exceeded.
+  interior_point (damped) + differenze_finite_avanti: The maximum number of function evaluations is exceeded.
+
+================================================================================
+  NUMERO DI ELEMENTI PER TRAVE = 30
+================================================================================
+Portale: 30 elementi per trave, 534 gdl liberi, 91 variabili di progetto (E nei nodi)
+Modi di riferimento (A = assiale, T = torsione, P = flessione nel piano, F = flessione fuori piano):
+    1   F1      4.626 Hz
+    2   F2      9.864 Hz
+    3   P1     14.777 Hz
+    4   F3     26.192 Hz
+    5   P2     43.014 Hz
+    6   F4     48.115 Hz
+    7   F5     50.995 Hz
+    8   F6     79.995 Hz
+    9   P3     95.246 Hz
+   10   P4    102.008 Hz
+
+Configurazione di riferimento x_rif:
+  montante sx       : [1.     1.     1.     1.     0.9998 0.9987 0.9945 0.9813 0.9493 0.8896
+ 0.8076 0.7315 0.7    0.7315 0.8076 0.8896 0.9493 0.9813 0.9945 0.9987
+ 0.9998 1.     1.     1.     1.     1.     1.     1.     1.     1.
+ 1.    ]
+  traversa          : [1.     1.     1.     1.     1.     1.     1.     1.     1.     1.
+ 1.     1.     1.     0.9998 0.9991 0.9963 0.9876 0.9662 0.9264 0.8718
+ 0.821  0.8    0.821  0.8718 0.9264 0.9662 0.9876 0.9963 0.9991 0.9998
+ 1.    ]
+  montante dx       : [1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.
+ 1. 1. 1. 1. 1. 1. 1.]
+
+Configurazione iniziale x0:
+  montante sx       : [1.0822 0.8619 0.7246 0.7099 1.188  1.2477 1.064  1.1377 1.0262 1.261
+ 1.1895 0.7016 1.2144 0.7202 1.1378 0.8054 1.2179 1.0249 0.8798 0.9536
+ 0.717  0.7746 1.1024 1.0883 1.0692 0.9302 1.2983 1.2885 1.1113 1.0903
+ 1.1131]
+  traversa          : [1.1131 0.9334 0.7811 1.1329 1.0152 0.8861 0.9915 1.2337 1.2604 0.9147
+ 1.0429 0.8931 1.0566 0.9027 0.935  1.2342 0.8363 1.0739 0.7504 1.1996
+ 1.1723 0.8436 1.2259 0.7351 0.9017 0.7902 0.9702 1.1778 0.8384 0.7312
+ 0.9427]
+  montante dx       : [0.9427 0.8191 0.7545 1.0482 0.8792 1.1032 0.8197 1.2653 0.9191 0.7633
+ 1.0775 1.2563 0.9642 1.2728 0.9999 0.9551 1.0721 1.2971 1.2694 0.976
+ 1.1546 0.9985 1.0176 1.1715 0.9488 1.1407 1.1267 1.2592 0.769  1.1374
+ 1.2565]
+  f(x0) = 1.030e-02 | max|g(x0)| = 3.29e-02
+
+--- Gradienti in x0 (tempo = mediana su 5 chiamate) ---
+  metodo                       err df    err dg  tempo [ms]  analisi
+  ad                          0.0e+00   0.0e+00      632.04        0
+  aggiunto                    3.2e-10   2.9e-09     1676.09        0
+  differenze_finite           3.3e-05   8.7e-04    17985.19      183
+  differenze_finite_avanti    4.7e-05   1.6e-03     9061.18       92
+
+--- Gradienti in punto casuale (seme 0) (tempo = mediana su 5 chiamate) ---
+  metodo                       err df    err dg  tempo [ms]  analisi
+  ad                          0.0e+00   0.0e+00      630.39        0
+  aggiunto                    3.2e-10   2.9e-09     1658.83        0
+  differenze_finite           3.3e-05   8.7e-04    18003.09      183
+  differenze_finite_avanti    4.7e-05   1.6e-03     9117.51       92
+  (analisi = analisi modali fatte tramite valuta(); AD e aggiunto ne fanno 1 internamente)
+
+--- Errore relativo delle differenze finite al variare del passo h (in x0, rif. AD) ---
+         h |  centrali df  centrali dg |    avanti df    avanti dg
+     1e-01 |      5.8e-03      5.3e-03 |      7.7e-02      6.2e-02 |
+     1e-02 |      5.8e-05      5.3e-05 |      8.1e-03      6.6e-03 |
+     1e-03 |      6.4e-07      8.4e-06 |      8.2e-04      6.6e-04 |
+     1e-04 |      3.3e-06      9.1e-05 |      8.3e-05      1.7e-04 |
+     1e-05 |      3.3e-05      8.7e-04 |      4.7e-05      1.6e-03 |
+     1e-06 |      2.7e-04      9.4e-03 |      3.8e-04      1.8e-02 |
+     1e-07 |      3.7e-03      8.6e-02 |      4.7e-03      1.7e-01 |
+     1e-08 |      3.1e-02      9.3e-01 |      4.5e-02      1.7e+00 |
+     1e-09 |      3.1e-01      9.3e+00 |      4.5e-01      1.5e+01 |
+     1e-10 |      2.9e+00      9.3e+01 |      4.8e+00      1.6e+02 |
+     1e-11 |      3.3e+01      9.1e+02 |      3.9e+01      1.5e+03 |
+  (nelle ottimizzazioni si usa h = H_DF = 1e-05)
+
+--- Ottimizzazioni ---
+  sqp + ad ...
+  sqp + aggiunto ...
+  sqp + differenze_finite ...
+  sqp + differenze_finite_avanti ...
+  interior_point (normale) + ad ...
+  interior_point (normale) + aggiunto ...
+  interior_point (normale) + differenze_finite ...
+  interior_point (normale) + differenze_finite_avanti ...
+  interior_point (damped) + ad ...
+  interior_point (damped) + aggiunto ...
+  interior_point (damped) + differenze_finite ...
+  interior_point (damped) + differenze_finite_avanti ...
+
+  algoritmo                  gradiente                  ok   it   f,g  grad  analisi  t tot[s]  t grad[s]  f finale   max|g| max|x-xrif|
+  sqp                        ad                         no  400   434   401      434    300.61     253.61   3.0e-10  4.8e-10     1.2e-02
+  sqp                        aggiunto                   no  400   423   401      423    806.19     730.65   3.0e-10  1.6e-10     1.2e-02
+  sqp                        differenze_finite          no  400   498   401    73881   7312.83    7258.08   7.0e-09  5.9e-09     2.5e-02
+  sqp                        differenze_finite_avanti   no  400   528   401    37420   3707.38    3649.49   1.3e-08  2.0e-08     3.2e-02
+  interior_point (normale)   ad                         si  139   268   235      268    189.02     148.58   7.4e-09  4.0e-11     3.5e-02
+  interior_point (normale)   aggiunto                   si  131   249   217      249    465.97     407.98   5.4e-09  7.9e-11     3.3e-02
+  interior_point (normale)   differenze_finite          si  308   607   568   104551  10380.77   10282.99   2.2e-08  1.2e-10     3.1e-02
+  interior_point (normale)   differenze_finite_avanti   si  359   725   678    63101   6287.56    6171.00   1.9e-08  6.1e-11     3.0e-02
+  interior_point (damped)    ad                         si  163   309   277      309    223.17     175.20   4.2e-09  9.6e-11     3.1e-02
+  interior_point (damped)    aggiunto                   si  148   287   257      287    553.25     483.71   5.3e-09  6.4e-11     3.2e-02
+  interior_point (damped)    differenze_finite          si  352   703   667   122764  12189.57   12075.12   2.0e-08  1.2e-10     3.3e-02
+  interior_point (damped)    differenze_finite_avanti   si  345   693   653    60769   6056.33    5943.83   2.3e-08  4.8e-11     3.4e-02
+
+  Legenda: it = iterazioni; f,g = valutazioni di f e g richieste da scipy; grad = gradienti calcolati;
+           analisi = analisi modali totali tramite valuta() (comprese quelle delle differenze finite);
+           max|x-xrif| = errore massimo nell'identificazione del danno (fattori di scala di E nodali)
+  sqp + ad: Iteration limit reached
+  sqp + aggiunto: Iteration limit reached
+  sqp + differenze_finite: Iteration limit reached
+  sqp + differenze_finite_avanti: Iteration limit reached
+
+================================================================================
+  RIEPILOGO AL VARIARE DEL NUMERO DI ELEMENTI
+================================================================================
+  algoritmo                  gradiente                 n_el n_var  ok   it t 1 grad[ms]  t tot[s]  f finale   max|g| max|x-xrif|
+  sqp                        ad                          20    61  no  400       215.17    130.54   2.1e-03  5.4e-05     6.1e-01
+  sqp                        ad                          30    91  no  400       632.04    300.61   3.0e-10  4.8e-10     1.2e-02
+  sqp                        aggiunto                    20    61  no  400       591.40    304.40   2.1e-03  5.7e-05     6.1e-01
+  sqp                        aggiunto                    30    91  no  400      1676.09    806.19   3.0e-10  1.6e-10     1.2e-02
+  sqp                        differenze_finite           20    61  no  400      5300.33   2194.79   1.7e-04  1.2e-05     4.4e-01
+  sqp                        differenze_finite           30    91  no  400     17985.19   7312.83   7.0e-09  5.9e-09     2.5e-02
+  sqp                        differenze_finite_avanti    20    61  no  400      2666.85   1125.36   7.1e-05  2.0e-06     4.9e-01
+  sqp                        differenze_finite_avanti    30    91  no  400      9061.18   3707.38   1.3e-08  2.0e-08     3.2e-02
+
+  interior_point (normale)   ad                          20    61  si  230       215.17    134.33   4.0e-09  2.3e-11     2.0e-02
+  interior_point (normale)   ad                          30    91  si  139       632.04    189.02   7.4e-09  4.0e-11     3.5e-02
+  interior_point (normale)   aggiunto                    20    61  si  246       591.40    341.82   3.1e-09  8.3e-12     2.4e-02
+  interior_point (normale)   aggiunto                    30    91  si  131      1676.09    465.97   5.4e-09  7.9e-11     3.3e-02
+  interior_point (normale)   differenze_finite           20    61  no  400      5300.33   4198.39   8.4e-08  1.0e-10     4.8e-02
+  interior_point (normale)   differenze_finite           30    91  si  308     17985.19  10380.77   2.2e-08  1.2e-10     3.1e-02
+  interior_point (normale)   differenze_finite_avanti    20    61  no  400      2666.85   2150.08   1.8e-07  3.1e-10     5.4e-02
+  interior_point (normale)   differenze_finite_avanti    30    91  si  359      9061.18   6287.56   1.9e-08  6.1e-11     3.0e-02
+
+  interior_point (damped)    ad                          20    61  si  261       215.17    152.97   2.0e-09  1.6e-11     1.5e-02
+  interior_point (damped)    ad                          30    91  si  163       632.04    223.17   4.2e-09  9.6e-11     3.1e-02
+  interior_point (damped)    aggiunto                    20    61  si  269       591.40    359.37   4.3e-09  2.9e-11     1.9e-02
+  interior_point (damped)    aggiunto                    30    91  si  148      1676.09    553.25   5.3e-09  6.4e-11     3.2e-02
+  interior_point (damped)    differenze_finite           20    61  no  400      5300.33   4128.23   3.4e-08  6.4e-11     2.3e-02
+  interior_point (damped)    differenze_finite           30    91  si  352     17985.19  12189.57   2.0e-08  1.2e-10     3.3e-02
+  interior_point (damped)    differenze_finite_avanti    20    61  no  400      2666.85   2113.93   3.0e-08  8.3e-11     2.1e-02
+  interior_point (damped)    differenze_finite_avanti    30    91  si  345      9061.18   6056.33   2.3e-08  4.8e-11     3.4e-02
+
+  (n_el = elementi per trave; n_var = 3 n_el + 1; t 1 grad = mediana del tempo di UN gradiente in x0)

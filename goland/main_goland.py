@@ -1,19 +1,19 @@
 """
-Problema (come in settings.py):
+Problema:
     min   f(x) = (N - sum_i MAC_i) / N
      x
     con   g_i(x) = (omega_i - omega_rif_i) / omega_rif_i = 0     i = 1..N   (frequenze)
           g_m(x) = (m - m_rif) / m_rif = 0                                  (massa)
           x_min <= x <= x_max                                               (limiti)
 
-Variabili di progetto: fattori di scala adimensionali delle proprieta' in VARIABILI
+Variabili di progetto: fattori di scala adimensionali delle proprieta' dentro l'array VARIABILI
 
 Configurazione di riferimento: Goland wing nominale (x = 1 ovunque).
 Configurazione iniziale: valori casuali per elemento attorno a X0_INIZIALE (DISPERSIONE_X0, SEME_X0)."""
 
 import time
 
-import jax                  # libreria per derivazione automatica e calcoli
+import jax                  # Libreria per derivazione automatica e calcoli
 import jax.numpy as jnp
 import numpy as np
 
@@ -41,8 +41,8 @@ H_MATRICI = 1e-4                        # passo delle differenze finite sulle so
 # Modello ----------------------------------------------------
 n_el = 20                               # Numero di elementi lungo l'apertura
 n_gdl_nodo = 6                          # Numero gdl per nodo [ux, uy, uz, rx, ry, rz]
-n_nodi = n_el + 1
-n_gdl_tot = n_nodi * n_gdl_nodo
+n_nodi = n_el + 1                       # Numero di nodi del modello
+n_gdl_tot = n_nodi * n_gdl_nodo         # Numero di gdl totali del modello (vanno tolti quelli vincolati)
 DOF_LIBERI = np.arange(n_gdl_nodo, n_gdl_tot)     # radice (nodo 0) incastrata
 
 # Variabili di progetto ---------------------------------------
