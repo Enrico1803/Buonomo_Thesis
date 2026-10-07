@@ -36,11 +36,13 @@ from ottimizzatore import ottimizza, ottimizza_sqp
 # DATI DEL PROBLEMA
 # ============================================
 
-METODO_GRADIENTE = "ad"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
-DERIVATE_MATRICI = "ad"                 # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
+METODO_GRADIENTE = "differenze_finite"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
+DERIVATE_MATRICI = "differenze_finite"                 # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
 ALGORITMO = "interior_point"            # "interior_point" oppure "sqp"
-VERIFICA_GRADIENTI = True               # confronta tutti i metodi di gradiente nel punto iniziale
+VERIFICA_GRADIENTI = False               # confronta tutti i metodi di gradiente nel punto iniziale. "True" o "False"
 bfgs_type = "normale"                   # "normale", "damped"
+CHOLESKY = False                         # True: Cholesky di M e L^-1 calcolati una volta in prepara() (M costante: il danno cambia solo E)
+                                        # False: Cholesky di M e L^-1 ricalcolati a ogni analisi modale
 
 H_DF = 1e-5                             # passo delle differenze finite su tutta la catena (variabili adimensionali)
 H_MATRICI = 1e-4                        # passo delle differenze finite sulle sole matrici (metodo aggiunto)
@@ -92,24 +94,31 @@ TOL_SQP = 1e-10                     # tolleranza di arresto di SLSQP su f
 #############################################
 # ANALISI MODALE
 #############################################
+def inversa_cholesky(Ma):
+    """L^-1, con Ma = L L^T (Cholesky). Ma deve essere simmetrica e definita positiva."""
+    Lc = jnp.linalg.cholesky(Ma)                            # Con Cholesky se una matrice è definita positiva si puo riscrivere come A=L*L^T
+    return solve_triangular(Lc, jnp.eye(Ma.shape[0]), lower=True)
 
-def modal_analysis(Ka, Ma, num_modes=None):
+def modal_analysis(Ka, Ma, num_modes=None, Linv=None):
     """Problema agli autovalori generalizzato K phi = omega^2 M phi.
 
     Riduzione a problema standard con Cholesky: differenziabile con JAX
-    (autovalori distinti). Modi normalizzati in massa (phi^T M phi = I)."""
-    n = Ka.shape[0]
-    Lc = jnp.linalg.cholesky(Ma)                            # Con Cholesky se una matrice è definita positiva si puo riscrivere come A=L*L^T
-    Linv = solve_triangular(Lc, jnp.eye(n), lower=True)
+    (autovalori distinti). Modi normalizzati in massa (phi^T M phi = I).
+
+    Linv : None -> L^-1 viene calcolata qui da Ma (Cholesky a ogni chiamata)
+           array -> L^-1 gia' calcolata fuori (M costante), Ma non viene usata"""
+    if Linv is None:
+        Linv = inversa_cholesky(Ma)
     A = Linv @ Ka @ Linv.T
     A = 0.5 * (A + A.T)                                     # Rende la matrice perfettamente simmetrica. Serve perchè ne ha bisogno eigh per funzionare
     w2, V = jnp.linalg.eigh(A)                              # Calcolo di autovalori ed autovettori
+    if num_modes is not None:                               # tronco PRIMA di tornare in coordinate fisiche (meno prodotti)
+        w2, V = w2[:num_modes], V[:, :num_modes]
     phi = Linv.T @ V
     imax = jnp.argmax(jnp.abs(phi), axis=0)
-    phi = phi * jnp.sign(phi[imax, jnp.arange(n)])          # segno fissato: componente di modulo massimo positiva
-    if num_modes is not None:
-        w2, phi = w2[:num_modes], phi[:, :num_modes]
+    phi = phi * jnp.sign(phi[imax, jnp.arange(phi.shape[1])])   # segno fissato: componente di modulo massimo positiva
     return w2, phi
+
 
 
 def strain_energy_fractions(phi, Ka_parts):
@@ -193,7 +202,7 @@ def riduci(A):
 
 def analisi(K, M, rif):
 
-    lam, phi = modal_analysis(riduci(K), riduci(M), num_modes=M_MODI)     # Analisi modale con matrici ridotte. Tengo solo i primi M_MODI modi
+    lam, phi = modal_analysis(riduci(K), riduci(M), num_modes=M_MODI, Linv=rif["Linv"])     # Analisi modale con matrici ridotte. Tengo solo i primi M_MODI modi
     mac_tracciato, idx = calcola_mac(rif["phi"], phi, ABBINAMENTO_UNICO)    # MAC + mode tracking
 
     # Funzione obiettivo e vincoli (solo frequenze)
@@ -232,9 +241,12 @@ def prepara(verbose=True):
     if x_rif.min() < LIMITE_MIN or x_rif.max() > LIMITE_MAX:
         raise ValueError("La configurazione di riferimento e' fuori dai limiti LIMITE_MIN, LIMITE_MAX")
     K, M = calcola_matrici_jit(jnp.asarray(x_rif))                              # M e K della configurazione di riferimento
-    lam_rif, phi_rif = modal_analysis(riduci(K), riduci(M), num_modes=M_MODI)
+    # M non dipende dalle variabili (il danno cambia solo E): se richiesto, L^-1 si calcola UNA volta qui
+    Linv = inversa_cholesky(riduci(M)) if CHOLESKY else None
+    lam_rif, phi_rif = modal_analysis(riduci(K), riduci(M), num_modes=M_MODI, Linv=Linv)
     rif = dict(phi=phi_rif[:, :N_MODI_RIF],
-               omega=jnp.sqrt(lam_rif[:N_MODI_RIF]))
+               omega=jnp.sqrt(lam_rif[:N_MODI_RIF]),
+               Linv=Linv)                                   # None se CHOLESKY_UNA_VOLTA = False
 
     analisi_jit = jax.jit(analisi)
 
