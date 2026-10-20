@@ -37,9 +37,9 @@ from ottimizzatore import ottimizza, ottimizza_sqp
 # DATI DEL PROBLEMA
 # ============================================
 
-METODO_GRADIENTE = "differenze_finite"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
-DERIVATE_MATRICI = "differenze_finite"                 # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
-ALGORITMO = "interior_point"            # "interior_point" oppure "sqp"
+METODO_GRADIENTE = "ad"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
+DERIVATE_MATRICI = "differenze_finite"  # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
+ALGORITMO = "sqp"            # "interior_point" oppure "sqp"
 VERIFICA_GRADIENTI = False               # confronta tutti i metodi di gradiente nel punto iniziale. "True" o "False"
 bfgs_type = "normale"                   # "normale", "damped"
 CHOLESKY = False                         # True: Cholesky di M e L^-1 calcolati una volta in prepara() (M costante: il danno cambia solo E)
