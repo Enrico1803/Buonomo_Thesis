@@ -1,17 +1,16 @@
 """
-Flutter di un profilo alare 2D (2 gdl: plunge h e pitch theta) con il metodo pk,
-aerodinamica di Theodorsen e tracking dei modi con il MAC.
+Flutter di un profilo alare 2D (2 gdl: plunge h e pitch theta) con il pk, Theodorsen e tracking con MAC.
 
 Formulazione adimensionale:
     q   = [h/b, theta]            coordinate (h spostamento verticale positivo verso il basso, theta a cabrare)
     tau = U t / b                 tau è il tempo adimensionale. Usare il tempo adimensionale fa sì che la frequenza calcolata sia automaticamente quella ridotta
     V   = U / (b omega_theta)     velocita' adimensionale
 
-    mu  = m / (pi rho b^2)        rapporto di massa
+    mu  = m / (pi rho b^2)        rapporto di massa adim. La massa si intende per unità d'apertura. Per adimensionalizzarla serve un'area al denominatore quindi si usa quella di un cerchio che come diametro la corda 
     a   = posizione dell'asse elastico in semicorde (dietro il mezzo corda se a > 0) [-1, +1]
     x_theta = offset del baricentro dietro l'asse elastico, in semicorde
-    r2  = raggio d'inerzia al quadrato attorno all'asse elastico, in semicorde^2
-    sigma = omega_h / omega_theta
+    r2  = raggio d'inerzia al quadrato attorno all'asse elastico, in semicorde^2. Serve per rendere adimensionale il pitch: r^2 = I_theta / (m b^2)
+    sigma = omega_h / omega_theta. Questo termine è collegato alla rigidezza delle molle perchè w = sqrt (K / m)
 
 Equazione del moto, q = q_hat e^{p tau}:
     [p^2 Ms + p Cs + Ks/V^2] q = (1/mu) [p^2 Ma2 + p Ma1(k) + Ma0(k)] q
@@ -39,6 +38,7 @@ plt.rcParams.update({
     "axes.labelsize": 14, "xtick.labelsize": 12, "ytick.labelsize": 12,
     "legend.fontsize": 12, "lines.linewidth": 2.0, "grid.linewidth": 0.6,
 })
+
 # ---------------------------------------------------------------------------
 # 1. Funzione di Theodorsen
 # ---------------------------------------------------------------------------
@@ -49,7 +49,7 @@ def theodorsen(k):
     C(k) -> 0.5 per k -> infinito.
 
     Input: frequenza ridotta
-    Output: funzione di theodorsen
+    Output: funzione di theodorsen C(k)
     """ 
     k = max(k, 1e-8)                # k non può esser 0. Se lo è lo si sostituisce con un numero molto piccolo
     K0 = kv(0, 1j * k)              # Bessel di ordine 0
@@ -93,7 +93,7 @@ def matrici_aero(k, a):
     """
 
     C = theodorsen(k)       # Costruzione della matrice di Theodorsen
-    e = 0.5 - a             # distanza tra asse elastico e punto a 3/4 corda, in semicorde
+    e = 0.5 - a             # distanza tra asse elastico e punto a 3/4 corda (che è in 0.5), in semicorde
     f = a + 0.5             # distanza tra centro aerodinamico (1/4 corda) e asse elastico, in semicorde
 
     # Le forze di Theodorsen sono polinomi in p di grado 2.
@@ -109,7 +109,7 @@ def matrici_aero(k, a):
 
 
 # ---------------------------------------------------------------------------
-# 4. Problema agli autovalori a V e k fissati
+# 4. Problema agli autovalori con state space approach
 # ---------------------------------------------------------------------------
 def autovalori(V, k, par, Ms, Ks, Cs):
     """
@@ -152,12 +152,14 @@ def autovalori(V, k, par, Ms, Ks, Cs):
 # ---------------------------------------------------------------------------
 # 5. Iterazione p-k a una velocita' fissata, per entrambi i modi
 # ---------------------------------------------------------------------------
-def pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs, tol=1e-10, max_iter=100):
+def pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs, tol=1e-10, max_iter=100, storia=None):
     """
     A una V fissata, per ciascuno dei 2 modi, si itera su k finché k = Im(p).
     A ogni iterazione il MAC sceglie quale dei 2 autovalori appartiene al modo che stai seguendo.
 
     Input: velocità V, k di partenza dei 2 modi, vettori di riferimento riguardanti k e phi (alla velocità precedente), parametri e matrici strutturali, tolleranza su k e num max di iterazioni
+    storia: a ogni iterazione aggiunge una riga con V, modo, numero di iterazione, k vecchio, k nuovo, |Δk|, MAC e p.
+
     Output: autovalori ed autovettori dei modi (solo 2 e non 4), valore del mac, valore di k, iterazioni necessarie
     """
     n_modi = phi_rif.shape[1]                           # Numero di modi
@@ -175,6 +177,10 @@ def pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs, tol=1e-10, max_iter=100
             c = int(idx[j])                             # c è l'indice dell'autovalore legato al modo j
 
             k_nuovo = max(p[c].imag, 1e-8)              # la nuova frequenza ridotta è la parte immaginaria dell’autovalore del modo. Il max fa sì che k sia 0 o negativo
+
+            if storia is not None:                      # registro dell'iterazione (solo se richiesto)
+                storia.append({"V": V, "modo": j, "it": it, "k": k, "k_nuovo": k_nuovo,
+                               "dk": abs(k_nuovo - k), "mac": float(mac_tr[j]), "p": p[c]})
 
             if abs(k_nuovo - k) < tol * max(1.0, k):    # test di convergenza per verificare che k non cambia più
                 k = k_nuovo
@@ -226,10 +232,12 @@ def studio_flutter(par, V_vec, mac_minimo=0.9, verbose=True):
     PHI = np.zeros((nV, 2, n_modi), dtype=complex)
     Kred = np.zeros((nV, n_modi))
     MAC = np.zeros((nV, n_modi))
+    IT = np.zeros((nV, n_modi), dtype=int)             # numero di iterazioni p-k per velocità e modo
+    storia = []                                         # registro di tutte le iterazioni
 
     for i, V in enumerate(V_vec):                                                   # i serve per scrivere nella riga giusta delle tabelle. V indica il valore della velocità
-        p, phi, k, mac, _ = pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs)    # Risolve il pk alla velocità  V. Estrae autovalori, autovettori e frequenza della struttura con aerodinamica per una certa velocità
-        P[i], PHI[i], Kred[i], MAC[i] = p, phi, k, mac                              # Metto i valori dentro dei vettori per vedere come variano al variare della velocità
+        p, phi, k, mac, it = pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs, storia=storia)    # Risolve il pk alla velocità  V. Estrae autovalori, autovettori e frequenza della struttura con aerodinamica per una certa velocità
+        P[i], PHI[i], Kred[i], MAC[i], IT[i] = p, phi, k, mac, it                              # Metto i valori dentro dei vettori per vedere come variano al variare della velocità
         if verbose and mac.min() < mac_minimo:
             print(f"  attenzione: MAC = {mac.min():.3f} a V = {V:.4f} -> possibile scambio, ridurre il passo dV")
         # Se il MAC del tracking è sceso sotto 0.9, il modo è cambiato molto tra una velocità e l’altra. Può essere uno scambio, quindi viene stampato un avviso
@@ -257,14 +265,51 @@ def studio_flutter(par, V_vec, mac_minimo=0.9, verbose=True):
     flutter.sort(key=lambda d: d["V_F"])            # I punti di flutter vengono salvati per velocità crescente. Così da poter individuare il 1° ( il più critico)
 
     return {"V": V_vec, "p": P, "phi": PHI, "k": Kred, "omega": omega, "g": g,
-            "mac": MAC, "omega0": omega0, "flutter": flutter}
+            "mac": MAC, "iter": IT, "storia": storia, "omega0": omega0, "flutter": flutter}
 
+
+
+# ---------------------------------------------------------------------------
+# 7. Velocita' di divergenza
+# ---------------------------------------------------------------------------
+def divergenza(par):
+    """
+    La divergenza è un'instabilità STATICA: un autovalore attraversa lo zero sull'asse reale (p = 0),
+    quindi k = 0 e C(0) = 1. 
+    
+    Conta quindi solo la rigidezza e non la massa:
+ 
+        (Ks/V^2 - Ma0(0)/mu) q = 0   ->   Ma0(0) q = (mu/V^2) Ks q
+ 
+ 
+    Se a <= -1/2 (asse elastico sul quarto di corda o davanti) non c'e' divergenza.
+ 
+    Input: dizionario dei parametri
+    Output: dizionario con V_D e forma deformata [h/b, theta] (normalizzata a theta = 1), oppure None
+    """
+    _, Ks, _ = matrici_strutturali(par)                 # Viene estratta la sola matrice di rigidezza
+    f = par["a"] + 0.5                                  # distanza centro aerodinamico - asse elastico, in semicorde
+    Ma0 = np.array([[0.0, -2.0],
+                    [0.0, 2.0 * f]])                    # Ma0 di matrici_aero con C = 1
+ 
+    lam, forme = np.linalg.eig(np.linalg.solve(Ks, Ma0))       # Ks^-1 Ma0 x = lambda x, con lambda = mu/V^2
+    lam = lam.real                                              # Viene estratta la sola parte reale degli autovalori
+    validi = np.where(np.isfinite(lam) & (lam > 1e-12))[0]      # servono lambda reali e positivi (V^2 > 0)
+
+    if len(validi) == 0:
+        return None                                     # nessuna divergenza
+ 
+    i = validi[np.argmax(lam[validi])]                  # lambda massimo -> V_D minima
+    V_D = np.sqrt(par["mu"] / lam[i])                   # Definizione della velocità di divergenza
+    forma = forme[:, i].real
+    forma = forma / forma[1]                            # normalizzata a theta = 1
+    return {"V_D": V_D, "forma": forma}
+ 
 
 # --------------------------------------------------------------------------------------------------
-# 7. GRAFICI
+# 8. GRAFICI
 # --------------------------------------------------------------------------------------------------
-
-def grafici(ris, titolo="", file=None):
+def grafici(ris, titolo="", file=None, div=None):
     """
     Tre figure separate: diagramma V-omega, diagramma V-g e luogo delle radici.
 
@@ -284,6 +329,9 @@ def grafici(ris, titolo="", file=None):
         ax1.plot(f["V_F"], f["omega_F"], "ko")
         ax1.annotate(f"V_F = {f['V_F']:.4f}", (f["V_F"], f["omega_F"]),
                      xytext=(8, 8), textcoords="offset points")
+    if div is not None:
+        ax1.axvline(div["V_D"], color="k", ls="--", lw=1.2, label=f"divergence V_D = {div['V_D']:.4f}")
+    
     ax1.set_xlabel(r"$V = U/(b\,\omega_\theta)$")
     ax1.set_ylabel(r"$\omega/\omega_\theta$")
     ax1.set_title(r"Diagram V-$\omega$")
@@ -299,6 +347,9 @@ def grafici(ris, titolo="", file=None):
                      xytext=(8, 8), textcoords="offset points")
     ax2.axhline(0.0, color="grey", lw=0.8)              # g = 0: confine tra stabile e instabile
     # asse di g limitato: lo smorzamento del modo di plunge diventa molto grande e schiaccia il resto
+    if div is not None:
+        ax2.axvline(div["V_D"], color="k", ls="--", lw=1.2, label=f"divergence V_D = {div['V_D']:.4f}")
+
     ax2.set_ylim(max(ris["g"].min(), -1.5), max(ris["g"].max(), 0.0) + 0.2)
     ax2.set_xlabel(r"$V = U/(b\,\omega_\theta)$")
     ax2.set_ylabel("g = 2 Re(p)/Im(p)")
@@ -320,6 +371,10 @@ def grafici(ris, titolo="", file=None):
         ax3.plot(0.0, f["omega_F"], "ko")               # al flutter Re(s) = 0 e Im(s) = omega_F/omega_theta
         ax3.annotate(f"V_F = {f['V_F']:.4f}", (0.0, f["omega_F"]),
                      xytext=(8, 8), textcoords="offset points")
+    if div is not None:
+        ax3.plot(0.0, 0.0, "kD", mfc="none", ms=9)      # alla divergenza l'autovalore passa per l'origine: s = 0
+        ax3.annotate(f"V_D = {div['V_D']:.4f}", (0.0, 0.0),
+                     xytext=(8, -16), textcoords="offset points")
     ax3.axvline(0.0, color="grey", lw=0.8)              # asse immaginario = confine di stabilita'
     ax3.set_xlabel(r"Re$(s)/\omega_\theta$ = Re$(p)\,V$   (if Re$(s) < 0 \Rightarrow$ Stable mode)")
     ax3.set_ylabel(r"Im$(s)/\omega_\theta$")
@@ -327,6 +382,14 @@ def grafici(ris, titolo="", file=None):
     ax3.legend()
 
     figure = [fig1, fig2, fig3]
+    if titolo:
+        for fig in figure:
+            fig.suptitle(titolo, fontsize=11)
+    if file:
+        base, ext = os.path.splitext(file)
+        for nome, fig in zip(["V_omega", "V_g", "root_locus"], figure):
+            fig.savefig(f"{base}_{nome}{ext or '.png'}", dpi=150, bbox_inches="tight")
+            print(f"salvata: {base}_{nome}{ext or '.png'}")
 
     return figure
 
@@ -343,18 +406,48 @@ if __name__ == "__main__":
         "zeta_h": 0.0,       # smorzamento strutturale viscoso (rapporto di smorzamento)
         "zeta_theta": 0.0,
     }
-    V_vec = np.arange(0.05, 3.0 + 1e-12, 0.01)
+    V_vec = np.arange(0.05, 3.0, 0.01)
 
     print(f"C(0.1) = {theodorsen(0.1):.4f}")
     ris = studio_flutter(par, V_vec)
     print(f"Frequenze nel vuoto omega/omega_theta: {ris['omega0']}")
     print(f"MAC minimo lungo il tracking: {ris['mac'].min():.6f}")
+
+
+    IT = ris["iter"]
+    print(f"Iterazioni p-k totali: {IT.sum()},  max per modo: {IT.max(axis=0)},  media per modo: {IT.mean(axis=0).round(2)}")
+    V_vis = 2.18                                         # velocità di cui stampare il dettaglio
+    print(f"Dettaglio iterazioni a V = {V_vis}:")
+    print("  modo  it        k_vecchio        k_nuovo       |dk|        MAC")
+    for d in ris["storia"]:
+        if abs(d["V"] - V_vis) < 1e-9:
+            print(f"  {d['modo']+1:4d} {d['it']:3d}  {d['k']:15.10f} {d['k_nuovo']:15.10f}  {d['dk']:9.2e}  {d['mac']:.8f}")
     for f in ris["flutter"]:
         print(f"Flutter (modo {f['modo'] + 1}): V_F = {f['V_F']:.4f}, k_F = {f['k_F']:.4f}, "
               f"omega_F/omega_theta = {f['omega_F']:.4f}")
     if not ris["flutter"]:
         print("Nessun flutter nell'intervallo di velocita'.")
 
+    # Divergenza ----------------
+    div = divergenza(par)
+    if div is None:
+        print("Nessuna divergenza: asse elastico sul quarto di corda o davanti (a <= -1/2).")
+    else:
+        V_D_analitica = np.sqrt(par["mu"] * par["r2"] / (1.0 + 2.0 * par["a"]))
+        print(f"Divergenza: V_D = {div['V_D']:.4f}  (formula chiusa: {V_D_analitica:.4f}),  "
+              f"forma [h/b, theta] = {div['forma']}")
+        if V_vec[-1] > div["V_D"]:
+            print(f"  attenzione: V_vec arriva a {V_vec[-1]:.2f} > V_D. Vicino a V_D la frequenza del pitch "
+                  f"tende a zero e il tracking p-k diventa inaffidabile.")
+ 
+    # Instabilita' critica = quella che arriva prima
+    candidati = [("flutter", f["V_F"]) for f in ris["flutter"]]
+    if div is not None:
+        candidati.append(("divergenza", div["V_D"]))
+    if candidati:
+        tipo, V_crit = min(candidati, key=lambda c: c[1])
+        print(f"Instabilita' critica: {tipo} a V = {V_crit:.4f}")
+ 
     grafici(ris, "mu = 20, a = -1/5, x_theta = 1/10, r2 = 6/25, sigma = 2/5",
-            file="flutter_pk_mac.png")
+            file="flutter_pk_mac.png", div=div)
     plt.show()

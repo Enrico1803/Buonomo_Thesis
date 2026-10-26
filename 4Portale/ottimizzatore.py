@@ -25,11 +25,17 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
     # Qui si ricorda l'ultimo x calcolato: se scipy chiede lo stesso punto, si riusa il risultato.
     # -------------------------------------------------------------------------
     memoria = {"x_val": None, "val": None, "x_grad": None, "grad": None}        
-    # Creo un dizionario Py in cui salvo: ultimo x per cui ho calcolato valuta(x), risultato di valuta(x), ultimo x per cui ho calcolato gradiente (x), risultato di gradiente(x)
+    # Creo un dizionario in cui salvo: ultimo x per cui ho calcolato valuta(x), risultato di valuta(x), ultimo x per cui ho calcolato gradiente (x), risultato di gradiente(x)
+    
     contatori = {"analisi": 0, "gradienti": 0, "tempo_analisi": 0.0, "tempo_gradienti": 0.0}
+    # Creo un contatore che conta le analisi svolte, i gradienti svolti, il tempo di analisi necessario e il tempo necessario per il calcolo dei gradienti
 
     def valuta_con_memoria(x):
-        # Questa funzione prende la config x e se non è già stata valutata lo fa. Se è già nella memoria no.
+        """
+        Questa funzione prende la config x e se non è già stata valutata lo fa. Se è già nella memoria no.
+        Input: Configurazione x
+        Output: valore di f(x) e g(x)
+        """
         if memoria["x_val"] is None or not np.array_equal(x, memoria["x_val"]):
             t = time.perf_counter()                       # Misuro quanto ci mette valuta (x)
             memoria["val"] = valuta(x)                    # Effettuo valuta(x)
@@ -39,7 +45,9 @@ def ottimizza(valuta, gradiente, x0, limiti, max_iter=200, tol=1e-8, barriera_in
         return memoria["val"]
 
     def gradiente_con_memoria(x):
-        # Questa funzione prende la config x e ne calcola il gradiente se non è già stato fatto. Se è già nella memoria no.
+        """
+        Questa funzione prende la config x e ne calcola il gradiente se non è già stato fatto. Se è già nella memoria no.
+        """
         if memoria["x_grad"] is None or not np.array_equal(x, memoria["x_grad"]):
             t = time.perf_counter()
             memoria["grad"] = gradiente(x)

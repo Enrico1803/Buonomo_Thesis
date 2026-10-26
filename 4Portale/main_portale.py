@@ -1,11 +1,15 @@
 """
 SHM del portale.
 
+---------------------------------------------------------------------------------------
+
 Problema:
     min   f(x) = (N - sum_i MAC_i) / N
      x
     con   g_i(x) = (omega_i - omega_rif_i) / omega_rif_i = 0     i = 1..N   (frequenze)
           x_min <= x <= x_max                                               (limiti)
+
+---------------------------------------------------------------------------------------
 
 Variabili: fattori di scala adimensionali di E nei nodi strutturali (3 n_el + 1).
 All'interno di ogni elemento E è interpolato linearmente.
@@ -39,10 +43,10 @@ from ottimizzatore import ottimizza, ottimizza_sqp
 
 METODO_GRADIENTE = "ad"                 # "ad", "aggiunto", "differenze_finite" (centrali), "differenze_finite_avanti"
 DERIVATE_MATRICI = "differenze_finite"  # solo per il metodo aggiunto: dK/dx e dM/dx con "ad" (jax.jacfwd) o "differenze_finite"
-ALGORITMO = "sqp"            # "interior_point" oppure "sqp"
-VERIFICA_GRADIENTI = False               # confronta tutti i metodi di gradiente nel punto iniziale. "True" o "False"
+ALGORITMO = "sqp"                       # "interior_point" oppure "sqp"
+VERIFICA_GRADIENTI = False              # confronta tutti i metodi di gradiente nel punto iniziale. "True" o "False"
 bfgs_type = "normale"                   # "normale", "damped"
-CHOLESKY = False                         # True: Cholesky di M e L^-1 calcolati una volta in prepara() (M costante: il danno cambia solo E)
+CHOLESKY = False                        # True: Cholesky di M e L^-1 calcolati una volta in prepara() (M costante: il danno cambia solo E)
                                         # False: Cholesky di M e L^-1 ricalcolati a ogni analisi modale
 
 H_DF = 1e-5                             # passo delle differenze finite su tutta la catena (variabili adimensionali)
@@ -50,6 +54,7 @@ H_MATRICI = 1e-4                        # passo delle differenze finite sulle so
 
 # Modello ----------------------------------------------------
 n_el = 10                               # Numero di elementi di ciascuna trave
+
 n_gdl_nodo = 6                          # Numero gdl per nodo [ux, uy, uz, rx, ry, rz]
 n_nodi = 3 * n_el + 1
 n_gdl_tot = n_nodi * n_gdl_nodo
@@ -60,7 +65,8 @@ n_var = n_nodi                          # un fattore di scala di E per nodo
 
 # Qui scrivi il danneggiamento della configurazione di RIFERIMENTO (da trovare)--------------------
 # Nella "posizione" avviene la riduzione di E della quantità ampiezza. Intorno a quel punto c'è una diminuzione che segue una curva gaussiana ma a testa in giù
-#     x(s) = 1 - ampiezza * exp(-((s - s_centro) / larghezza)^2)       (piu' danni si moltiplicano)
+#     x(s) = 1 - ampiezza * exp(-((s - s_centro) / larghezza)^2)
+
 #   trave     : "montante sx", "traversa", "montante dx"
 #   posizione : in [0, 1]; montanti: 0 = base, 1 = angolo; traversa: 0 = angolo sx, 1 = angolo dx
 #   ampiezza  : riduzione massima di E (0.3 = -30%)
@@ -102,13 +108,19 @@ def inversa_cholesky(Ma):
     return solve_triangular(Lc, jnp.eye(Ma.shape[0]), lower=True)
 
 def modal_analysis(Ka, Ma, num_modes=None, Linv=None):
-    """Problema agli autovalori generalizzato K phi = omega^2 M phi.
+    """
+    Questa funzione risolve il problema agli autovalori generalizzato: K phi = omega^2 M phi.
 
-    Riduzione a problema standard con Cholesky: differenziabile con JAX
-    (autovalori distinti). Modi normalizzati in massa (phi^T M phi = I).
+    Per farlo trasforma il problema agli autovalori da generalizzato a standard con Cholesky.
+    Lo fa perchè JAX non supporta il problema agli autovalori generalizzato. 
+    I modi vengono normalizzati rispetto la massa (phi^T M phi = I).
 
     Linv : None -> L^-1 viene calcolata qui da Ma (Cholesky a ogni chiamata)
-           array -> L^-1 gia' calcolata fuori (M costante), Ma non viene usata"""
+           array -> L^-1 gia' calcolata fuori (M costante), Ma non viene usata
+    
+    Input: Matrici M e K della struttura
+    Output: Autovalori ed autovettori del problema agli autovalori
+    """
     if Linv is None:
         Linv = inversa_cholesky(Ma)
     A = Linv @ Ka @ Linv.T
@@ -123,19 +135,29 @@ def modal_analysis(Ka, Ma, num_modes=None, Linv=None):
 
 
 def strain_energy_fractions(phi, Ka_parts):
-    """Frazione di energia di deformazione per [assiale, torsione, flessione nel piano, flessione fuori piano]."""
+    """
+    Questa funzione calcola, per ogni modo, la frazione di energia di deformazione legata alla deformazione: assiale, torsione, flessione nel piano, flessione fuori piano].
+    
+    Per funzionare ha bisogno della matrice dei modi (phi) e delle parti della matrice di rigidezza
+    
+    A sinistra della freccia ci sono gli indici di ciascun ingresso: phi → im, Ka_parts → kij, phi → jm.
+    A destra della freccia ci sono gli indici dell'uscita: mk.
+    E[m, k] = Σᵢ Σⱼ phi[i, m] · Ka_parts[k, i, j] · phi[j, m] = φₘᵀ Kₖ φₘ
+
+    Quindi la riga calcola per ogni modo m e ogni tipo di deformazione k, la forma quadratica del modo con quella parte di rigidezza.
+    """
     E = jnp.einsum("im,kij,jm->mk", phi, Ka_parts, phi)
-    # Questa riga calcola, per ogni modo, quanta energia di deformazione c'è in ciascuno dei 4 tipi di deformazione: assiale, torsione, flessione nel piano e flessione fuori piano.
-    # Per funzionare ha bisogno della matrice dei modi e delle parti della matrice di rigidezza
-    # A sinistra della freccia ci sono gli indici di ciascun ingresso: phi → im, Ka_parts → kij, phi → jm.
-    # A destra della freccia ci sono gli indici dell'uscita: mk.
-    # E[m, k] = Σᵢ Σⱼ phi[i, m] · Ka_parts[k, i, j] · phi[j, m] = φₘᵀ Kₖ φₘ
-    # Quindi la riga calcola per ogni modo m e ogni tipo di deformazione k, la forma quadratica del modo con quella parte di rigidezza.
+
     return E / E.sum(1, keepdims=True)
 
 
 def mode_labels(phi, Ka_parts):
-    """Etichette tipo 'F1', 'P1', 'T1' in base all'energia di deformazione dominante."""
+    """
+    Questa funzione in base all'energia di deformazione calcolata attribuisce un etichetta del tipo: 'F1', 'P1', 'T1'
+    
+    Input: Matrice di rigidezza della struttura e autovettori
+    Output: etichetta e frazione di energia legata a flessione, torsione,...
+    """
     frac = np.asarray(strain_energy_fractions(phi, Ka_parts))
     counts = {c: 0 for c in pf.STRAIN_CODES}
     labels = []
@@ -395,6 +417,11 @@ def scrivi_csv(nome_file, righe):
         scrittore.writeheader()
         scrittore.writerows(righe)
     print("Salvato:", nome_file)
+
+
+
+
+
 
 #############################################
 #   MAIN

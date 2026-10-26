@@ -8,17 +8,19 @@ Tre travi con lo stesso numero di elementi (3 n_el + 1 nodi) e la stessa sezione
 
 Ordine dei gdl per nodo: [ux, uy, uz, rx, ry, rz]
 
-Modulo di Young variabile
 ------------------------------------------
-Il modulo di Young e' definito nei NODI strutturali tramite fattori di scala adimensionali: E_i = E0 * scala_E[i]
-Dentro ogni elemento E viene interpolato linearmente tra i due nodi e valutato nei punti di Gauss:
+Modulo di Young:
+Il modulo di Young e' definito nei NODI tramite fattori di scala adimensionali: E_i = E0 * scala_E[i]
+Dentro ogni elemento E viene interpolato linearmente tra i due nodi e viene valutato nei punti di Gauss:
     E(xi) = E0 * [(1 - xi) * scala_E[nodo 1] + xi * scala_E[nodo 2]]
 Il campo di E e' quindi continuo su tutto il portale.
-Il coefficiente di Poisson nu e' costante, quindi G = E / (2 (1 + nu)) segue E.
+
+Il coefficiente di Poisson nu è costante, quindi G = E / (2 (1 + nu)) segue E.
+
 Scalano EA, GJ, EI nel piano e EI fuori dal piano. La massa non dipende da E.
 
-Modello
--------
+------------------------------------------
+Modello:
 Trave di Eulero-Bernoulli 3D a 2 nodi (12 gdl), funzioni di forma di Hermite cubiche.
 Matrice di massa consistente.
 Matrici integrate con Gauss a 4 punti
@@ -49,7 +51,9 @@ STRAIN_NAMES = ("assiale", "torsione", "flessione nel piano", "flessione fuori p
 STRAIN_CODES = ("A", "T", "P", "F")
 TRAVI = ("montante sx", "traversa", "montante dx")
 
-_gp, _gw = np.polynomial.legendre.leggauss(4)   # 4 punti di Gauss (in output 2 arrays: gp mi dice dove sono i ponti, gw il peso in ogni punto di gauss)
+_gp, _gw = np.polynomial.legendre.leggauss(4) 
+# Quella mostrata è una funzione di numpy che calcola da sola la posizione dei nodi di Gauss e il peso associato ad ogni nodo  
+# 4 punti di Gauss (in output 2 arrays: gp mi dice dove sono i ponti, gw il peso in ogni punto di gauss)
 GAUSS_XI = jnp.asarray(0.5 * (_gp + 1.0))       # riportati su [0, 1] anzichè [-1,+1]. Ha senso perchè xi è definita allo stesso modo dopo
 GAUSS_W = jnp.asarray(0.5 * _gw)
 
@@ -61,9 +65,14 @@ DIREZIONE_FUORI_PIANO = jnp.array([0.0, 1.0, 0.0])
 # 2. Geometria
 # ---------------------------------------------------------------------------
 def build_geometry(num_elements: int, H, L):
-    """Nodi e connettivita' del portale. """
-    s = jnp.linspace(0.0, 1.0, num_elements + 1)                                    # Divido la lunghezza unitaria identificando quelli che saranno i nodi
-    zeros = jnp.zeros_like(s)                                                       # Vettore di soli 0 con dimensione pari al numero dei nodi
+    """
+    Funzione per costruire la geometria della struttura.
+    
+    Input: Numero di elementi, altezza e lunghezza delle travi
+    Output: Nodi della struttura e connettività che mi dice ogni elemento a quali nodi è collegato
+    """
+    s = jnp.linspace(0.0, 1.0, num_elements + 1)                                    # Divido la lunghezza unitaria in funzione del numero di elementi identificando quelli che saranno i nodi
+    zeros = jnp.zeros_like(s)                                                       # Creo un vettore di soli 0 con dimensione pari al numero dei nodi
     sx = jnp.stack([zeros, zeros, H * s], axis=1)                                   # Con questa riga definiamo le coordinate dei nodi del montante sx: (a partire dalla base saliamo fino all'angolo)
     tr = jnp.stack([L * s, zeros, zeros + H], axis=1)[1:]                           # Con questa riga definiamo le coordinate dei nodi della traversa (da sx a dx)
     dx = jnp.stack([zeros + L, zeros, H * (1.0 - s)], axis=1)[1:]                   # Con questa riga definiamo le coordinate dei nodi del montante dx: (a partire dall'angolo scendiamo fino alla base)
@@ -80,7 +89,12 @@ def build_geometry(num_elements: int, H, L):
 # 3. Proprieta' della sezione (valori nominali, con E = E0)
 # ---------------------------------------------------------------------------
 def section_properties(p: dict) -> dict:
-    """Proprieta' sezionali nominali della sezione rettangolare b x h (h nel piano del portale)."""
+    """
+    Questa funzione crea le proprieta' sezionali nominali della sezione rettangolare b x h (h nel piano del portale).
+    
+    Input: parametri
+    Output: Proprietà sezionali della sezione
+    """
     b, h = jnp.asarray(p["b"]), jnp.asarray(p["h"])
     E = jnp.asarray(p["E"])                 # Modulo di young
     G = E / (2.0 * (1.0 + p["nu"]))         # Modulo di taglio G
@@ -101,9 +115,12 @@ def section_properties(p: dict) -> dict:
 
 
 def scala_E_nei_punti(scala_E, conn, xi):
-    """"Questa funzione prende scala_E (che è definito nei nodi del modello) e interpola il valore all'interno dell'elemento 
-        così da costruire un campo continuo ma lineare ed interno all'elemento.
-        scala_E è un vettore di dimensione (3*n_el + 1) quindi 1 valore per nodo. Il valore di ogni nodo può variare tra 0 ed 1.
+    """"
+    Questa funzione prende scala_E (che è definito nei nodi del modello) e interpola il valore all'interno dell'elemento 
+    così da costruire un campo continuo ma lineare ed interno all'elemento.
+        
+    Input: Connettività, coordinata adimensionale interna ad ogni elemento xi, scala_E ( vettore di dimensione pari al numero dei nodi (3*n_el + 1) che mi permette di attribuire E ad ogni nodo. Scala_E [0,1] )
+    Output: Interpolazione lineare interna ad ogni elemento
     """
     conn = np.asarray(conn)                                 # Connettività
     xi = jnp.asarray(xi)                                    # Xi è la variabile adimensionale interna all'elemento (va da 0 ad 1)
@@ -114,16 +131,21 @@ def scala_E_nei_punti(scala_E, conn, xi):
 
 
 # ---------------------------------------------------------------------------
-# 4. Elemento trave
+# 4. Creazione dell' elemento di trave
 # ---------------------------------------------------------------------------
 def _shape_matrices(xi, l):
-    """N (6x12): spostamenti/rotazioni sezionali; B (4x12): deformazioni generalizzate.
+    """
+    N (6x12): spostamenti/rotazioni sezionali; B (4x12): deformazioni generalizzate.
 
     Riferimento locale: x' lungo la trave, y' fuori dal piano del portale, z' nel piano.
     Gdl locali per nodo: [u, v, w, tx, ty, tz] (u assiale, v lungo y', w lungo z').
     Convenzioni: tz = dv/dx',  ty = -dw/dx'.
     Deformazioni: [eps assiale, curvatura torsionale, curvatura nel piano (w), curvatura fuori piano (v)].
+
+    Input: lunghezza di ogni elemento e coordinata interna di ogni elemento
+    Output: Matrice di interpolazione cinematica N, matrice che lega spostamenti e deformazioni della struttura B
     """
+
     # Per la flessione funzioni cubiche di Hermite
     H = jnp.array([1 - 3 * xi**2 + 2 * xi**3,
                    l * (xi - 2 * xi**2 + xi**3),
@@ -170,10 +192,11 @@ def _rotation(x1, x2, ref=DIREZIONE_FUORI_PIANO):
 
 
 def element_matrices(x1, x2, s_gauss, sec):
-    """Matrici del singolo elemento nel riferimento globale.
+    """
+    Questa funzione crea le matrici del singolo elemento nel riferimento globale.
 
-    s_gauss : (4,) fattore di scala di E nei punti di Gauss dell'elemento
-    return  : Ke_parts (4x12x12, un contributo per tipo di deformazione), Me (12x12)
+    Input: coordinate dei nodi dell'elemento di trave (x1 e x2), s_ gauss (fattore di scala di E nei punti di Gauss dell'elemento), sec (proprietà sezionali)
+    Output: Ke_parts (4x12x12, un contributo per tipo di deformazione), Me (12x12)
     """
     l = jnp.linalg.norm(x2 - x1)                                                # Lunghezza di ogni elemento
     D0 = jnp.array([sec["EA"], sec["GJ"], sec["EI_piano"], sec["EI_fuori"]])    # Vettore di 4 elementi che contiene la diagonale della matrice costitutiva
@@ -187,10 +210,12 @@ def element_matrices(x1, x2, s_gauss, sec):
         return kp, me
 
     kp, me = jax.vmap(at_gauss)(GAUSS_XI, GAUSS_W, s_gauss)
+
     Ke_parts, Me = kp.sum(0), me.sum(0)
 
     R = _rotation(x1, x2)
     T = jnp.kron(jnp.eye(4), R)                                  # 12x12
+
     Ke_parts = jnp.einsum("ai,kab,bj->kij", T, Ke_parts, T)
     Me = T.T @ Me @ T
     return Ke_parts, Me
@@ -200,7 +225,9 @@ def element_matrices(x1, x2, s_gauss, sec):
 # 5. Assemblaggio
 # ---------------------------------------------------------------------------
 def assemble(X, conn, s_gauss, sec):
-    """Matrici K (divisa per tipo di deformazione) e M globali, non vincolate."""
+    """
+    Output: Matrici K ed M globali della struttura (senza vincoli). K è divisa in base al tipo di deformazione
+    """
     conn = np.asarray(conn)
     ndof = 6 * X.shape[0]
     x1, x2 = X[conn[:, 0]], X[conn[:, 1]]
@@ -211,7 +238,6 @@ def assemble(X, conn, s_gauss, sec):
     K_parts = jnp.zeros((4, ndof, ndof)).at[:, rows, cols].add(jnp.moveaxis(Ke_parts, 1, 0))
     M = jnp.zeros((ndof, ndof)).at[rows, cols].add(Me)
     return K_parts, M   
-    # In output si ottengono le varie parti della matrice di rigidezza K e anche la matrice di massa M
 
 
 # ---------------------------------------------------------------------------

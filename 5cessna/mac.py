@@ -6,7 +6,7 @@ Il MAC tra due vettori phi_r (riferimento) e phi_m (corrente) e':
            (phi_r^T phi_r) * (phi_m^T phi_m)
 
     - vale 1 se i due modi hanno la stessa forma (anche se hanno ampiezza o segno diversi);
-    - vale 0 se i due modi sono ortogonali (forme completamente diverse).
+    - vale 0 se i due modi sono ortogonali.
 """
 
 import jax

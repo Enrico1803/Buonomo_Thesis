@@ -5,16 +5,16 @@ Il MAC tra due vettori phi_r (riferimento) e phi_m (corrente) e':
     MAC = ------------------------------------
            (phi_r^H phi_r) * (phi_m^H phi_m)
 
-    dove ^H = trasposto coniugato (per vettori reali coincide con ^T).
+    dove ^H = trasposto coniugato.
 
     - vale 1 se i due modi hanno la stessa forma (anche se hanno ampiezza o segno diversi;
       per vettori complessi: anche se differiscono per un fattore complesso qualsiasi, cioe' una fase);
-    - vale 0 se i due modi sono ortogonali (forme completamente diverse).
+    - vale 0 se i due modi sono ortogonali.
 
 Modifica rispetto alla versione per modi reali:
     con .T e **2 su vettori complessi il numeratore e le norme diventano numeri complessi
     senza significato. Con il coniugato e il modulo il MAC torna reale e compreso tra 0 e 1.
-    Per vettori reali il risultato e' identico a prima.
+Per vettori reali il risultato e' identico a prima.
 """
 
 import jax
