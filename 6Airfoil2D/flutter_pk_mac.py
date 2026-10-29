@@ -65,9 +65,9 @@ def matrici_strutturali(par):
     Input: parametri strutturali
     Output: Matrici di massa, rigidezza e smorzamento della struttura
 
-    Ms : massa,          [[1, x_theta], [x_theta, r2]]
-    Ks : rigidezza * V^2, diag(sigma^2, r2)   (nell'equazione compare Ks / V^2)
-    Cs : smorzamento viscoso * V, diag(2 zeta_h sigma, 2 zeta_theta r2) (nell'equazione compare Cs / V)
+    Ms : [[1, x_theta], [x_theta, r2]]
+    Ks : diag(sigma^2, r2)
+    Cs : diag(2 zeta_h sigma, 2 zeta_theta r2)
     """
     Ms = np.array([[1.0, par["x_theta"]], [par["x_theta"], par["r2"]]])                           # Matrice di massa adimensionale. Si ottiene dividendo l’equazione di plunge per m·b e quella di pitch per m·b²
     Ks = np.diag([par["sigma"]**2, par["r2"]])                                                    # Matrice di rigidezza diagonale
@@ -80,16 +80,16 @@ def matrici_strutturali(par):
 # ---------------------------------------------------------------------------
 def matrici_aero(k, a):
     """
+    Questa funzione costruisce le 3 matrici aerodinamiche adimensionali che derivano da Theodorsen (Ma2, Ma1, Ma0)
+    
     Input: Frequenza ridotta e posizione dell'asse elastico
     Output: Matrici aerodinamiche
 
-    Forze aerodinamiche adimensionali [-L b/(m U^2) ; M_ea/(m U^2)] * mu = [p^2 Ma2 + p Ma1 + Ma0] q
-
-    Portanza (positiva verso l'alto) e momento attorno all'asse elastico (Theodorsen):
-      L    = pi rho b^2 (h'' + U theta' - b a theta'')
-             + 2 pi rho U b C(k) [h' + U theta + b(1/2 - a) theta']
-      M_ea = pi rho b^2 [b a h'' - U b (1/2 - a) theta' - b^2 (1/8 + a^2) theta'']
-             + 2 pi rho U b^2 (a + 1/2) C(k) [h' + U theta + b(1/2 - a) theta']
+    Portanza (positiva verso l'alto) e momento attorno all'asse elastico:
+      L    = pi rho b^2 (h'' + U theta' - b a theta'') + 2 pi rho U b C(k) [h' + U theta + b(1/2 - a) theta']
+      M_ea = pi rho b^2 [b a h'' - U b (1/2 - a) theta' - b^2 (1/8 + a^2) theta''] + 2 pi rho U b^2 (a + 1/2) C(k) [h' + U theta + b(1/2 - a) theta']
+    
+    => [-L b/(m U^2) ; M_ea/(m U^2)] * mu = [p^2 Ma2 + p Ma1 + Ma0] q
     """
 
     C = theodorsen(k)       # Costruzione della matrice di Theodorsen
@@ -150,7 +150,7 @@ def autovalori(V, k, par, Ms, Ks, Cs):
 
 
 # ---------------------------------------------------------------------------
-# 5. Iterazione p-k a una velocita' fissata, per entrambi i modi
+# 5. Iterazione p-k. Avviene a una velocita' fissata e separatamente per entrambi i modi
 # ---------------------------------------------------------------------------
 def pk_una_velocita(V, k_iniz, phi_rif, par, Ms, Ks, Cs, tol=1e-10, max_iter=100, storia=None):
     """
@@ -219,12 +219,12 @@ def studio_flutter(par, V_vec, mac_minimo=0.9, verbose=True):
     Ms, Ks, Cs = matrici_strutturali(par)                   # Creazione delle matrici strutturali
 
     w2, phi0 = np.linalg.eig(np.linalg.solve(Ms, Ks))       # Modi della sola struttura: Ks phi = omega^2 Ms phi (no aerodinamica)
-    ordine = np.argsort(w2.real)                        # Ordina i modi in funzione dell' autovalore (dal più basso al più alto)
-    omega0 = np.sqrt(w2.real[ordine])                   # Valore della frequenza
-    phi_rif = phi0[:, ordine].astype(complex)           # Forme modali
-    k_iniz = omega0 / V_vec[0]                          # k adimensionalizzata: k = omega b / U = (omega/omega_theta) / V
+    ordine = np.argsort(w2.real)                            # Ordina i modi in funzione dell' autovalore (dal più basso al più alto)
+    omega0 = np.sqrt(w2.real[ordine])                       # Valore della frequenza
+    phi_rif = phi0[:, ordine].astype(complex)               # Forme modali
+    k_iniz = omega0 / V_vec[0]                              # k adimensionalizzata: k = omega b / U = (omega/omega_theta) / V
 
-    nV, n_modi = len(V_vec), 2                          # Numero di velocità e di modi
+    nV, n_modi = len(V_vec), 2                              # Numero di velocità e di modi
 
     # Tabelle dei risultati: P=autovalori, PHI=forme, Kred=frequenze ridotte, MAC= valori del MAC
     # 1 riga per velocità e 1 colonna per modo della struttura
@@ -280,8 +280,7 @@ def divergenza(par):
     Conta quindi solo la rigidezza e non la massa:
  
         (Ks/V^2 - Ma0(0)/mu) q = 0   ->   Ma0(0) q = (mu/V^2) Ks q
- 
- 
+  
     Se a <= -1/2 (asse elastico sul quarto di corda o davanti) non c'e' divergenza.
  
     Input: dizionario dei parametri
@@ -292,7 +291,7 @@ def divergenza(par):
     Ma0 = np.array([[0.0, -2.0],
                     [0.0, 2.0 * f]])                    # Ma0 di matrici_aero con C = 1
  
-    lam, forme = np.linalg.eig(np.linalg.solve(Ks, Ma0))       # Ks^-1 Ma0 x = lambda x, con lambda = mu/V^2
+    lam, forme = np.linalg.eig(np.linalg.solve(Ks, Ma0))        # Ks^-1 Ma0 x = lambda x, con lambda = mu/V^2
     lam = lam.real                                              # Viene estratta la sola parte reale degli autovalori
     validi = np.where(np.isfinite(lam) & (lam > 1e-12))[0]      # servono lambda reali e positivi (V^2 > 0)
 

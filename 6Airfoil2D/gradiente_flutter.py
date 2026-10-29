@@ -1,5 +1,5 @@
 """
-Studio della sensibilita' della velocita' di flutter V_F (e della frequenza ridotta k_F) rispetto ai parametri di progetto
+Studio della sensibilita' della velocita' di flutter V_F e della frequenza ridotta k_F rispetto ai parametri di progetto
 del profilo alare a 2 gdl, con i seguenti quattro metodi:
 
     1) differenze finite in avanti   : n + 1 ricerche (locali) del flutter, errore O(h)   + rumore
@@ -79,7 +79,7 @@ def flutter_nominale(par, V_vec):
             (riferimento per il p-k e il MAC delle ricerche locali), forma al flutter q_hat, intervallo
             [V_i, V_i+1] del cambio di segno, velocita' di divergenza
     """
-    ris = studio_flutter(par, V_vec, verbose=False)         # Viene effettato lo studio del flutter e vengono salvati i risultati in ris
+    ris = studio_flutter(par, V_vec, verbose=False)         # Viene effettato lo studio del flutter e vengono salvati i risultati nel dizionario ris
     if not ris["flutter"]:
         raise RuntimeError("Nessun flutter nell'intervallo di velocita': il gradiente di V_F non esiste")
 
@@ -112,16 +112,15 @@ def flutter_locale(par, rif, delta=0.02, tol_pk=1e-12, xtol=1e-13, max_allarga=8
     """
     Questa funzione serve ad identificare la velocità di flutter della configurazione perturbata senza che venga effettuato l'intero studio.
 
-    L'idea è che viene cercata la velocità dove Re [p_j(V, par)] diventa = 0. Questa ricerca, tuttavia, viene effettuata solo nel range [V_F - delta, V_F + delta].
-    
-    Per ogni velocità V in questo range viene effettuato il metodo PK partendo da k_F nominale e usando le forme nominali come riferimento MAC.
+    Viene perturbata la configurazione, definito un intervallo intorno alla velocità di flutter iniziale ([V_F - delta, V_F + delta]) tale che 
+    all'interno ci deve esser lo 0 e poi viene cercata la velocità di flutter in questo intervallo usando Brentq.
     Se Re(p_j) non cambia segno agli estremi, delta viene raddoppiato.
 
-    Input: parametri (eventualmente perturbati), dizionario del caso nominale, semiampiezza e tolleranze
+    Input: parametri (perturbati), dizionario del caso nominale, delta e tolleranze
     Output: dizionario con V_F, k_F, forma al flutter, MAC con la forma nominale, Re(p) dell'altro modo, V_D
     """
     Ms, Ks, Cs = matrici_strutturali(par)               # Calcolo delle matrici strutturali della configurazione perturbata
-    j = rif["modo"]                                     # Si considera sempre lo stesso modo come critico. Questo è un limite!!
+    j = rif["modo"]                                     # Si considera sempre lo stesso modo come critico
 
     def pk(V):
         return pk_una_velocita(V, rif["k_rif"], rif["phi_rif"], par, Ms, Ks, Cs, tol=tol_pk)
@@ -135,9 +134,9 @@ def flutter_locale(par, rif, delta=0.02, tol_pk=1e-12, xtol=1e-13, max_allarga=8
             break
         delta *= 2.0                                # Altrimenti il delta viene raddoppiato
     else:
-        raise RuntimeError("Re(p) non cambia segno attorno a V_F nominale: perturbazione troppo grande?")
+        raise RuntimeError("Re(p) non cambia segno attorno a V_F nominale")
 
-    V_F = brentq(re_p, V_a, V_b, xtol=xtol)         # Brentq identifica all'interno dell'intervallo ricevuto il valore in cui la parte reale diventa nulla (e quindi anche la velocità di flutter)
+    V_F = brentq(re_p, V_a, V_b, xtol=xtol)         # Brentq identifica all'interno dell'intervallo il valore in cui la parte reale diventa nulla (e quindi la velocità di flutter)
     p, phi, k, _, _ = pk(V_F)                       # Brentq trova solo la velocità. Per trovare k e forma si rifa il PK a quella velocità
 
     div = divergenza(par)                           # Viene anche calcolata la velocità di divergenza. Serve per verificare quale dei 2 avvenga prima
@@ -233,7 +232,6 @@ def gradiente_df_centrate(par, rif, eps=1e-4, controlli=True, **opz):
 # ---------------------------------------------------------------------------
 def cramer(J):
     """
-    La regola di Cramer permette di risolvere sistemi lineari utilizzando i determinanti delle matrici.
     Cramer dice che se si può scrivere un sistema come Ax = allora, se det A esiste ed è diverso da 0, 
     si può scrivere la soluzione come: x = det (A_x) / det (A) e y = det (A_y) / det (A).
     Dove: A_x si ottiene sostituendo la prima colonna di A con il vettore dei termini noti b e A_y si ottiene sostituendo la seconda colonna con b.
