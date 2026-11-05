@@ -1,11 +1,11 @@
 """
-Studio della sensibilita' della velocita' di flutter V_F e della frequenza ridotta k_F rispetto ai parametri di progetto
+Studio della sensibilita' della velocita' di flutter e della frequenza ridotta rispetto ai parametri di progetto
 del profilo alare a 2 gdl, con i seguenti quattro metodi:
 
-    1) differenze finite in avanti   : n + 1 ricerche (locali) del flutter, errore O(h)   + rumore
-    2) differenze finite centrate    : 2n ricerche (locali) del flutter,    errore O(h^2) + rumore
-    3) AD (JAX) sul residuo          : Delta(V, k, x) = det D(ik, k, V, x), 1 ricerca del flutter, esatto
-    4) metodo aggiunto               : c_s = psi^T (dD/ds) q_hat,           1 ricerca del flutter, esatto
+    1) differenze finite in avanti   : n + 1 ricerche (locali) del flutter
+    2) differenze finite centrate    : 2n ricerche (locali) del flutter
+    3) AD sul residuo                : Delta(V, k, x) = det D(ik, k, V, x)
+    4) metodo aggiunto               : c_s = psi^T (dD/ds) q_hat
 
 L'equazione del moto diventa un sistema algebrico: D = p^2 A_2 + p A_1 + A_0 dove D= D(p,k,V,x)
 
@@ -16,15 +16,15 @@ Quindi al flutter si può definire delta: delta = det D(ik, k, V, x) = 0
 AD e aggiunto usano la stessa formula finale:
     dV_F/dx = (a12 b2 - a22 b1) / (a11 a22 - a12 a21),   dk_F/dx = (a21 b1 - a11 b2) / (a11 a22 - a12 a21)
 
+    
 Parametri adimensionali:  x = (sigma, mu, a, x_theta, r2, zeta_h, zeta_theta)
-
 x                               Parametri di progetto
 V = U / (b w_theta)             Velocità adimensionale
 k = wb / U                      Frequenza ridotta
 D                               Matrice dinamica 2x2 complessa del sistema (Dq=0)
 Delta = det D                   Residuo. =0 solo al flutter
 V_f, k_f                        Velocità e frequenza ridotta di flutter
-psi                             Vettore aggiunto psi^ T D = 0
+psi                             Vettore aggiunto: psi^ T D = 0
 """
 
 import numpy as np
@@ -68,7 +68,6 @@ def par_da_x(x, par_base):
 # ---------------------------------------------------------------------------
 # 0. Analisi nominale
 # Questa sezione effettua lo studio del flutter del caso nominale.
-# Vengono salvati: V_F, k_F, il modo che va in flutter e la forma q
 # ---------------------------------------------------------------------------
 def flutter_nominale(par, V_vec):
     """
@@ -163,10 +162,11 @@ def _controlla(pert, nome, mac_minimo=0.95):
 def passi(x0, eps):
     """
     Questa funzione serve per definire il passo usato nelle differenze finite. 
-    Dato che i vari parametri hanno ordini di grandezza significativamente diversi usare lo stesso valore del passo per tutti non avrebbe senso.
-    Quel che si fa allora è definire il passo come: h_j = eps |x0_j|.
+    Dato che i parametri hanno ordini di grandezza diversi usare lo stesso valore del passo per tutti non avrebbe senso.
+    
+    Si definisce il passo come: h_j = eps |x0_j|.
 
-    Input: parametro che va perturbato ed epsilon
+    Input: parametro che va perturbato, epsilon
     Output: passo h_j = parametro * epsilon
     """
     scala = np.array([abs(v) if v != 0.0 else SCALA_TIPICA[n] for n, v in zip(NOMI, x0)])
@@ -177,27 +177,27 @@ def gradiente_df_avanti(par, rif, eps=1e-6, controlli=True, **opz):
     """
     Formula: dV_F/dx_j ~ (V_F(x0 + h_j e_j) - V_F(x0)) / h_j
 
-    V_F(x0) e' ricalcolato con flutter_locale, cioe' con lo stesso procedimento e le stesse tolleranze
-    dei valori perturbati (coerenza, sezione 1.2).
+    V_F(x0) è ricalcolato con flutter_locale, cioè con lo stesso procedimento e le stesse tolleranze dei valori perturbati.
 
-    Input: parametri, configurazione di riferimento, epsilon e i controlli visti prima che vanno effettuati
+    Input: parametri, configurazione di riferimento, epsilon (per ottenere il passo delle diff. finite) e i controlli visti prima che vanno effettuati
     Output: Sensibilità della velocità e frequenza ridotta al variare del parametro in questione: dV_F/dx, dk_F/dx
     """
-    x0 = x_da_par(par)                      # Configurazione con parametri nominali
-    h = passi(x0, eps)                      # Viene definito il passo delle differenze finite
-    nom = flutter_locale(par, rif, **opz)   # Viene ricalcolata la velocità di flutter con la funzione "intelligente" che viene usata per identificare la velocità di flutter della config. deformata
+    x0 = x_da_par(par)                              # Configurazione con parametri nominali
+    h = passi(x0, eps)                              # Viene definito il passo delle differenze finite
+    nom = flutter_locale(par, rif, **opz)           # Viene ricalcolata la velocità di flutter con la funzione "intelligente" che viene usata per identificare la velocità di flutter della config. deformata
 
     dV, dk = np.zeros(len(x0)), np.zeros(len(x0))   # Vengono preparati 2 arrays di 7 elementi (tutti 0) da riempire
 
     for j, nome in enumerate(NOMI):                 # Ciclo (7 volte in totale) sui parametri
-        x = x0.copy()
+        x = x0.copy()                               # Viene creata una copia della configuraz. di riferimento
         x[j] += h[j]                                # Viene perturbata la componente j dei parametri
         piu = flutter_locale(par_da_x(x, par), rif, **opz)      # piu è il dizionario con i risultati della configurazione deformata
 
         if controlli:
-            _controlla(piu, nome)
-        dV[j] = (piu["V_F"] - nom["V_F"]) / h[j]
-        dk[j] = (piu["k_F"] - nom["k_F"]) / h[j]
+            _controlla(piu, nome)                   # Vengono effettuati i 3 controlli già spiegati
+
+        dV[j] = (piu["V_F"] - nom["V_F"]) / h[j]    # Viene calcolato il gradiente di velocità
+        dk[j] = (piu["k_F"] - nom["k_F"]) / h[j]    # Viene calcolato il gradiente della frequenza ridotta
     return dV, dk
 
 
@@ -213,6 +213,7 @@ def gradiente_df_centrate(par, rif, eps=1e-4, controlli=True, **opz):
     x0 = x_da_par(par)
     h = passi(x0, eps)
     dV, dk = np.zeros(len(x0)), np.zeros(len(x0))
+
     for j, nome in enumerate(NOMI):
         x_piu, x_meno = x0.copy(), x0.copy()
         x_piu[j] += h[j]
@@ -232,7 +233,7 @@ def gradiente_df_centrate(par, rif, eps=1e-4, controlli=True, **opz):
 # ---------------------------------------------------------------------------
 def cramer(J):
     """
-    Cramer dice che se si può scrivere un sistema come Ax = allora, se det A esiste ed è diverso da 0, 
+    Cramer dice che se si può scrivere un sistema come Ax = b allora, se det A esiste ed è diverso da 0, 
     si può scrivere la soluzione come: x = det (A_x) / det (A) e y = det (A_y) / det (A).
     Dove: A_x si ottiene sostituendo la prima colonna di A con il vettore dei termini noti b e A_y si ottiene sostituendo la seconda colonna con b.
 
@@ -248,7 +249,7 @@ def cramer(J):
           a21 = sensibilità della parte immaginaria rispetto a V
           a22 = sensibilità della parte immaginaria rispetto a k
 
-    I valori di a e b li devo trovare con AD o metodo aggiunto
+    I valori di a e b li devo trovare con AD o aggiunto
 
     Output: formule di cramer riguardanti la sensibilità
     """
@@ -297,7 +298,6 @@ def matrice_D_jax(V, k, x):
     Input: velocità V, frequenza k e parametri x
     Output: funzione D(ik, k, V, x) = p^2 A2 + p A1 + A0 con p = ik. 
     
-    
     Stesse matrici di flutter_pk_mac, scritte in JAX:
         A2 = Ms - Ma2/mu,  A1 = Cs/V - Ma1(k)/mu,  A0 = Ks/V^2 - Ma0(k)/mu
     """
@@ -306,6 +306,7 @@ def matrice_D_jax(V, k, x):
     C = theodorsen_jax(k)                                   # Viene definita la funzione C di theodorsen
     e, f = 0.5 - a, a + 0.5                                 # Vengono definite e ed f
 
+    # Le varie matrici vengono calcolate a mano
     Ms = jnp.array([[1.0, x_theta], [x_theta, r2]])
     Ks = jnp.array([[sigma**2, 0.0], [0.0, r2]])
     Cs = jnp.array([[2.0 * zeta_h * sigma, 0.0], [0.0, 2.0 * zeta_theta * r2]])
@@ -330,10 +331,11 @@ def residuo(y):
     return jnp.array([Delta.real, Delta.imag])
 
 
-jacobiano_residuo = jax.jit(jax.jacfwd(residuo))     # tabella 2 x (2 + n), modalita' forward
-# jax.jacfwd(residuo) è una nuova funzione che prende in ingresso y e calcola lo Jacobiano del residuo con la modalità forward.
-# Lo Jacobiano è costituito da 1 riga per ogni uscita (2) e da una colonna per ogni ingresso
+jacobiano_residuo = jax.jit(jax.jacfwd(residuo))     # tabella 2 x (2 + n), modalita' forward (dipende dal numero di input)
+# jax.jacfwd(residuo) è una nuova funzione che prende in ingresso y e calcola lo Jacobiano di y con la modalità forward.
+# Lo Jacobiano è costituito da 1 riga per ogni uscita e da una colonna per ogni ingresso
 # jax.jit serve a compilare questa funzione così che dopo il primo richiamo sia più veloce
+# Nota che l'AD è applicato al residuo. Questo è una funzione con 9 parametri di input (V, k e i 7 parametri) e 2 di output (Re delta e Im delta).
 
 def gradiente_ad(par, rif):
     """
@@ -344,9 +346,10 @@ def gradiente_ad(par, rif):
     D = np.asarray(matrice_D_jax(y0[0], y0[1], y0[2:]))                         # Viene costruita la matrice D al flutter
     res = np.asarray(residuo(y0))                                               # Viene calcolato il residuo. Dovrebbe esser (0,0)
     scala = abs(D[0, 0] * D[1, 1]) + abs(D[0, 1] * D[1, 0])                     # Vengono sommati i moduli dei 2 prodotto di cui delta è la differenza. Serve a misurare il modulo di delta in modo relativo
-    J = np.asarray(jacobiano_residuo(y0))                                       # Viene calcolato lo Jacobiano
+    
+    J = np.asarray(jacobiano_residuo(y0))                                       # Viene calcolato lo Jacobiano. è qui che l' AD funziona veramente
 
-    dV, dk, den = cramer(J)                                                     # Con la regola di prima di Cramer vengono estratte le sensibilità di velocità e rigidezza calcolate con AD
+    dV, dk, den = cramer(J)                                                     # Con i termini a e b calcolati viene richiamata la funzione di Cramer che può risolvere il sistema e calcola dV, dk, den.
     return dV, dk, {"residuo_rel": np.hypot(*res) / scala, "J": J, "den": den}
 
 
@@ -364,7 +367,8 @@ def gradiente_ad(par, rif):
 def matrice_D(V, k, par):
     """
     Viene costruita la matrice D = D(ik, k, V, par) che era stata costruita prima con JAX. 
-    La differenza è che prima, essendo necessaria la differenziazione automatica, le matrici erano state scritte a mano.
+    La differenza è che prima, essendo necessaria la differenziazione automatica, le matrici erano state scritte a mano perchè servono in maniera simbolica e l'AD non funziona se non vengono fornite in maniera numerica.
+    Non si poteva usare matrici_strutturali perchè questa è una funzione che ha come oputput le matrici numeriche e non simboliche. 
     In questo caso invece vengono usate le funzioni di flutter_pk_mac. 
     
     Output: D, A2, A1, A0
@@ -381,9 +385,9 @@ def matrice_D(V, k, par):
 
 def derivate_D(V, k, par):
     """
-    Questa funzione effettua il calcolo delle derivate di D A MANO.
+    Questa funzione effettua il calcolo dello Jacobiano di D A MANO.
 
-    Output: dD/dV, dD/dk, lista delle dD/dx_j nell'ordine di NOMI
+    Output: dD/dV, dD/dk, lista delle dD/dx_j
     """
     p = 1j * k
     mu, a, sigma, r2 = par["mu"], par["a"], par["sigma"], par["r2"]
@@ -420,8 +424,8 @@ def derivate_D(V, k, par):
 def vettori_2x2(D):
     """
     Per D 2x2 singolare:
-        q_hat (D q = 0)       : [D22, -D21] oppure [-D12, D11]
-        psi   (D^T psi = 0)   : [D22, -D12] oppure [D21, -D11]   (trasposta semplice, NON coniugata)
+        q_hat       : [D22, -D21] oppure [-D12, D11]
+        psi         : [D22, -D12] oppure [D21, -D11]
     Tra le due scelte si prende quella di norma maggiore (l'altra puo' essere quasi nulla).
     """
     q = max([np.array([D[1, 1], -D[1, 0]]), np.array([-D[0, 1], D[0, 0]])], key=np.linalg.norm)
@@ -482,7 +486,7 @@ def gradiente_aggiunto(par, rif):
 # ---------------------------------------------------------------------------
 def quantita_derivate(dV, dk, V_F, k_F, x0):
     """
-    Questa funzione permette di effettuare il calcolo della sensibilità normalizzata.
+    Questa funzione permette il calcolo della sensibilità normalizzata.
     La sensibilità normalizzata è utile perchè permette di confrontare la sensibilità di parametri che hanno ordini di grandezza diversi
 
     Output: sensibilita' normalizzata S_j = (x0_j / V_F) dV_F/dx_j  e sensibilità del rapporto tra pulsazioni rispetto ad x: d(w_f / w_theta) / dx = V_f + ....
@@ -533,8 +537,8 @@ if __name__ == "__main__":
           f"Re(p) altro modo = {rif['re_p_altro']:.4f}")
 
     # Controllo della derivata di Theodorsen ----------------
-    # Viene confrontata la derivata data dalla formula (derivata_theodorsen) con una differenza finita centrata in k e passo 1e-6
-    # Serve perchè sia AD che aggiunto usano questa formula
+    # Viene confrontata la derivata di C(k) data dalla formula analitica (derivata_theodorsen) con una differenza finita centrata in k e passo 1e-6
+    # Serve perchè sia AD che aggiunto usano questa formula quindi bisogna verificare che sia corretta.
     k_F = rif["k_F"]
     hk = 1e-6
     dC_df = (theodorsen(k_F + hk) - theodorsen(k_F - hk)) / (2 * hk)
@@ -544,10 +548,6 @@ if __name__ == "__main__":
     # AD e aggiunto ----------------
     dV_ad, dk_ad, info_ad = gradiente_ad(par, rif)
     dV_agg, dk_agg, info_agg = gradiente_aggiunto(par, rif)
-    print(f"AD:        |Delta| relativo in (V_F, k_F, x0) = {info_ad['residuo_rel']:.2e},  "
-          f"denominatore di Cramer = {info_ad['den']:.4e}")
-    print(f"Aggiunto:  |D q|/(|D||q|) = {info_agg['Dq_rel']:.2e},  |D^T psi|/(|D||psi|) = {info_agg['DTpsi_rel']:.2e},"
-          f"  |det D| relativo = {info_agg['det_rel']:.2e}")
 
 
     # Controllo delle derivate di D scritte a mano contro l'AD di D ----------------
@@ -591,9 +591,12 @@ if __name__ == "__main__":
     print("\nSensibilita' normalizzata S_j (%V_F per +1% di x_j) e d(omega_F/omega_theta)/dx  [AD]")
     for j, nome in enumerate(NOMI):
         effetto = "stabilizzante" if dV_ad[j] > 0 else "destabilizzante"
-        print(f"  {nome:<11s} S = {S[j]:+9.4f}   d(omega_F)/dx = {dOmega[j]:+10.5f}   ({effetto})")
+        if nome in ("a", "zeta_h", "zeta_theta"):          # origine arbitraria o valore nominale nullo
+            print(f"  {nome:<11s} dV_F/dx = {dV_ad[j]:+9.4f}   d(omega_F)/dx = {dOmega[j]:+10.5f}   ({effetto})")
+        else:
+            print(f"  {nome:<11s} S       = {S[j]:+9.4f}   d(omega_F)/dx = {dOmega[j]:+10.5f}   ({effetto})")
 
-    # Studio di convergenza sul passo (sezione 2.3) ----------------
+    # Studio di convergenza sul passo ---------------------
     eps_vec = 10.0 ** np.arange(-2, -9, -1)
     err_av = np.zeros((len(eps_vec), len(NOMI)))
     err_ce = np.zeros((len(eps_vec), len(NOMI)))
@@ -608,12 +611,15 @@ if __name__ == "__main__":
         print(f"  {eps:.0e}  " + "".join(f"   {err_av[i, j]:8.1e} | {err_ce[i, j]:8.1e}" for j in range(len(NOMI))))
 
     fig, axs = plt.subplots(1, 2, figsize=(13, 5), layout="constrained", sharey=True)
-    for ax, err, titolo in zip(axs, [err_av, err_ce], ["Differenze in avanti", "Differenze centrate"]):
+    for ax, err, titolo in zip(axs, [err_av, err_ce], ["Forward Finite Differences", "Central Finite Differences"]):
         for j, nome in enumerate(NOMI):
             ax.loglog(eps_vec, np.maximum(err[:, j], 1e-16), "o-", ms=4, label=nome)
         ax.set_xlabel(r"$\varepsilon$  ($h_j = \varepsilon\,|x_{0,j}|$)")
         ax.set_title(titolo)
         ax.invert_xaxis()
-    axs[0].set_ylabel(r"$|dV_F/dx_j^{DF} - dV_F/dx_j^{AD}|\,/\,|dV_F/dx_j^{AD}|$")
+    axs[0].set_ylabel(
+    r"$\frac{|dV_F/dx_j^{DF} - dV_F/dx_j^{AD}|}"
+    r"{|dV_F/dx_j^{AD}|}$"
+    )
     axs[1].legend()
     plt.show()

@@ -2,14 +2,14 @@
 Flutter di un profilo alare 2D (2 gdl: plunge h e pitch theta) con il pk, Theodorsen e tracking con MAC.
 
 Formulazione adimensionale:
-    q   = [h/b, theta]            coordinate (h spostamento verticale positivo verso il basso, theta a cabrare)
+    q   = [h/b, theta]            (h spostamento verticale positivo verso il basso, theta a cabrare)
     tau = U t / b                 tau è il tempo adimensionale. Usare il tempo adimensionale fa sì che la frequenza calcolata sia automaticamente quella ridotta
     V   = U / (b omega_theta)     velocita' adimensionale
 
-    mu  = m / (pi rho b^2)        rapporto di massa adim. La massa si intende per unità d'apertura. Per adimensionalizzarla serve un'area al denominatore quindi si usa quella di un cerchio che come diametro la corda 
-    a   = posizione dell'asse elastico in semicorde (dietro il mezzo corda se a > 0) [-1, +1]
-    x_theta = offset del baricentro dietro l'asse elastico, in semicorde
-    r2  = raggio d'inerzia al quadrato attorno all'asse elastico, in semicorde^2. Serve per rendere adimensionale il pitch: r^2 = I_theta / (m b^2)
+    mu  = m / (pi rho b^2)        rapporto di massa per unità d'apertura adimensionale. Per adimensionalizzarla serve un'area al denominatore quindi si usa quella di un cerchio che come diametro la corda 
+    a                             posizione dell'asse elastico in semicorde (dietro il mezzo corda se a > 0) [-1, +1]
+    x_theta                       offset del baricentro dietro l'asse elastico, in semicorde
+    r2                            raggio d'inerzia al quadrato attorno all'asse elastico, in semicorde^2. Serve per rendere adimensionale il pitch: r^2 = I_theta / (m b^2)
     sigma = omega_h / omega_theta. Questo termine è collegato alla rigidezza delle molle perchè w = sqrt (K / m)
 
 Equazione del moto, q = q_hat e^{p tau}:
@@ -85,7 +85,7 @@ def matrici_aero(k, a):
     Input: Frequenza ridotta e posizione dell'asse elastico
     Output: Matrici aerodinamiche
 
-    Portanza (positiva verso l'alto) e momento attorno all'asse elastico:
+    D'accordo con Theodorsen portanza (positiva verso l'alto) e momento attorno all'asse elastico:
       L    = pi rho b^2 (h'' + U theta' - b a theta'') + 2 pi rho U b C(k) [h' + U theta + b(1/2 - a) theta']
       M_ea = pi rho b^2 [b a h'' - U b (1/2 - a) theta' - b^2 (1/8 + a^2) theta''] + 2 pi rho U b^2 (a + 1/2) C(k) [h' + U theta + b(1/2 - a) theta']
     

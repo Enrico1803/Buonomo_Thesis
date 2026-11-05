@@ -19,7 +19,7 @@ Equazione di flutter in coordinate modali d = Phi eta:
     A2 = I - pi rho b^2 S2
     A1 = (b/U) C - pi rho b^2 S1(k)
     A0 = (b/U)^2 diag(omega^2) - pi rho b^2 S0(k)
-dove Sr = Phi^T [ (Mar)hh Shh + b (Mar)ht Sht + b (Mar)th Sth + b^2 (Mar)tt Stt ] Phi   (8.2)
+dove Sr = Phi^T [ (Mar)hh Shh + b (Mar)ht Sht + b (Mar)th Sth + b^2 (Mar)tt Stt ] Phi
 
 """
 
@@ -81,7 +81,7 @@ def parametri_goland(**modifiche):
 # ---------------------------------------------------------------------------
 def funzioni_forma(s, l):
     """
-    Questa funzione definisce le funzioni di forma dell'elemento e le deria rispetto a y.
+    Questa funzione definisce le funzioni di forma dell'elemento e le deriva rispetto a y.
     Viene usata la coordinata s [0, 1] (y = ls).
 
     Input: s, lunghezza dell'elemento l
@@ -230,7 +230,7 @@ def nomi_modi(quota_torsionale):
     """
     Questa funzione attribusice il nome ai modi.
     Il modo è "torsione" se la quota di en. cinetica torsionale è > 50 %
-    Altrimenti il modo è "flessine" se la quota di en. cinetica flessionale è > 50 %
+    Altrimenti il modo è "flessione" se la quota di en. cinetica flessionale è > 50 %
     """
     n_f = n_t = 0                           # Due contatori inizializzati a 0 (uno per contare i modi flessionali e l'altro per i torsionali)
     nomi = []                               # Lista vuota dove vengono salvati i nomi
@@ -249,7 +249,8 @@ def nomi_modi(quota_torsionale):
 # ---------------------------------------------------------------------------
 def theodorsen_np(k):
     """
-    C(k) = K1(ik) / (K0(ik) + K1(ik)), con K0, K1 funzioni di Bessel modificate di seconda specie.
+    C(k) = K1(ik) / (K0(ik) + K1(ik))
+    K0 e K1 sono funzioni di Bessel modificate di seconda specie.
     Per k -> 0 anche C(k) -> 1.
     C(k) -> 0.5 per k -> infinito.
 
@@ -299,7 +300,7 @@ def matrici_aero(k, a):
     [-L; M] = pi rho b^2 U^2 E [p^2 Ma2 + p Ma1 + Ma0] E [h; theta],   E = diag(1/b, 1)
 
     Input: Frequenza ridotta k e posizione dell' EA 
-    Output: 3 matrici aerodinamiche ( Ma2, Ma1, Ma0)
+    Output: 3 matrici aerodinamiche (Ma2, Ma1, Ma0)
     """
     C = theodorsen(k)
     e = 0.5 - a                 # Distanza asse elastico - 3/4 corda, in semicorde
@@ -317,7 +318,7 @@ def combina_strisce(Ma, S, b):
     
         S_r = (Ma)hh Shh + b (Ma)ht Sht + b (Ma)th Sth + b^2 (Ma)tt Stt
     
-    S e' un dizionario con Shh, Sht, Sth, Stt (globali o gia' proiettate sui modi).
+    S e' un dizionario con Shh, Sht, Sth, Stt (globali o già proiettate sui modi).
     """
     return Ma[0, 0] * S["Shh"] + b * Ma[0, 1] * S["Sht"] + b * Ma[1, 0] * S["Sth"] + b**2 * Ma[1, 1] * S["Stt"]
 
@@ -327,7 +328,7 @@ def combina_strisce(Ma, S, b):
 # ---------------------------------------------------------------------------
 def modello_modale(par, n_el=40, n_modi=6):
     """
-    Assembla le matrici, calcola i modi (senza aerodinamica) e proietta sola le matrici geometriche sui modi:
+    Assembla le matrici, calcola i modi (senza aerodinamica) e proietta le matrici geometriche sui modi:
         S_rs_modale = Phi^T S_rs Phi   (reali, indipendenti da U e k)
     Con la normalizzazione sulla massa: Phi^T M Phi = I e Phi^T K Phi = diag(omega^2).
 
@@ -363,6 +364,7 @@ def matrici_flutter(U, k, mod):
     Output: Matrici A2, A1(k), A0(k) dell'equazione di flutter in coordinate modali: A_r ^cap = phi^T A_r phi
     
     Lo smorzamento strutturale è modale: Phi^T C Phi = diag(2 zeta omega).
+    I modi sono normalizzati rispetto la massa.
     """
     b = mod["b"]                                                    # Semicorda dell'ala
     Ma2, Ma1, Ma0 = matrici_aero(k, mod["a"])                       # Le 3 matrici aerodinamiche ridotte alla frequenza ridotta k
@@ -603,7 +605,7 @@ def grafici(ris, modi, fem, par, div=None, titolo="", file=None, n_grafico=None)
     # Figura 1: V-omega
     fig1, ax1 = plt.subplots(figsize=(10, 6), layout="constrained")
     for j in range(n):
-        ax1.plot(U, ris["omega"][:, j], label=f"modo {j + 1} ({nomi[j]})")
+        ax1.plot(U, ris["omega"][:, j], label=f"mode {j + 1} ({nomi[j]})")
     for f in fl:
         ax1.plot(f["U_F"], f["omega_F"], "ko")
         ax1.annotate(f"U_F = {f['U_F']:.2f} m/s\nω_F = {f['omega_F']:.2f} rad/s", (f["U_F"], f["omega_F"]),
@@ -612,13 +614,13 @@ def grafici(ris, modi, fem, par, div=None, titolo="", file=None, n_grafico=None)
         ax1.axvline(div["U_D"], color="k", ls="--", lw=1.2, label=f"divergenza U_D = {div['U_D']:.1f} m/s")
     ax1.set_xlabel("U [m/s]")
     ax1.set_ylabel("ω [rad/s]")
-    ax1.set_title("Diagramma V-ω")
+    ax1.set_title("Diagram V-ω")
     ax1.legend()
 
     # Figura 2: V-g
     fig2, ax2 = plt.subplots(figsize=(10, 6), layout="constrained")
     for j in range(n):
-        ax2.plot(U, ris["g"][:, j], label=f"modo {j + 1} ({nomi[j]})")
+        ax2.plot(U, ris["g"][:, j], label=f"mode {j + 1} ({nomi[j]})")
     for f in fl:
         ax2.plot(f["U_F"], 0.0, "ko")
         ax2.annotate(f"U_F = {f['U_F']:.2f} m/s", (f["U_F"], 0.0), xytext=(8, 8), textcoords="offset points")
@@ -629,22 +631,22 @@ def grafici(ris, modi, fem, par, div=None, titolo="", file=None, n_grafico=None)
     ax2.set_ylim(max(g.min(), -0.5), max(g.max(), 0.0) + 0.1)    # la 1ª flessione diventa molto smorzata
     ax2.set_xlabel("U [m/s]")
     ax2.set_ylabel("g = 2 Re(p)/Im(p)")
-    ax2.set_title("Diagramma V-g   (g < 0 -> modo stabile)")
+    ax2.set_title("Diagram V-g   (g < 0 -> stable mode)")
     ax2.legend()
 
     # Figura 3: luogo delle radici in variabili dimensionali, s = p U / b = sigma + i omega
     fig3, ax3 = plt.subplots(figsize=(10, 6), layout="constrained")
     for j in range(n):
-        linea, = ax3.plot(ris["sigma"][:, j], ris["omega"][:, j], label=f"modo {j + 1} ({nomi[j]})")
+        linea, = ax3.plot(ris["sigma"][:, j], ris["omega"][:, j], label=f"mode {j + 1} ({nomi[j]})")
         ax3.plot(ris["sigma"][0, j], ris["omega"][0, j], "o", color=linea.get_color(), mfc="none")
         ax3.plot(ris["sigma"][-1, j], ris["omega"][-1, j], "s", color=linea.get_color(), mfc="none")
     for f in fl:
         ax3.plot(0.0, f["omega_F"], "ko")
         ax3.annotate(f"U_F = {f['U_F']:.2f} m/s", (0.0, f["omega_F"]), xytext=(8, 8), textcoords="offset points")
     ax3.axvline(0.0, color="grey", lw=0.8)
-    ax3.set_xlabel("Re(s) = σ [1/s]   (σ < 0 -> modo stabile)")
+    ax3.set_xlabel("Re(s) = σ [1/s]   (σ < 0 -> stable mode)")
     ax3.set_ylabel("Im(s) = ω [rad/s]")
-    ax3.set_title(f"Luogo delle radici, U da {U[0]:.0f} (o) a {U[-1]:.0f} (□) m/s")
+    ax3.set_title(f"Root Locus, U ranges from {U[0]:.0f} (o) to {U[-1]:.0f} (□) m/s")
     ax3.legend()
 
     figure = [fig1, fig2, fig3]
@@ -687,7 +689,7 @@ def grafici(ris, modi, fem, par, div=None, titolo="", file=None, n_grafico=None)
 
 
 # ---------------------------------------------------------------------------
-# ESEMPIO: caso di riferimento della sezione 12
+# ESEMPIO
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
 
@@ -697,43 +699,50 @@ if __name__ == "__main__":
 
     n_el, n_modi = 40, 6
 
-    U_vec = np.arange(10.0, 200.0 + 1e-9, 2.0)        # 10 -> 200 m/s, passo 2 m/s
+    U_vec = np.arange(10.0, 200.0 + 1e-9, 2.0)        # Velocità da 10 a 200 m/s. Passo di 2 m/s
 
-    print(f"a = {par['a']:.3f},  x_theta = {par['x_theta']:.3f},  S_theta = {par['S_theta']:.4f} kg,  "
-          f"r^2 = {par['I_theta'] / (par['m'] * par['b']**2):.4f}")
+    print(f"I parametri della configurazione sono: a = {par['a']:.3f},  x_theta = {par['x_theta']:.3f},   "
+          f"S_theta = {par['S_theta']:.4f} kg, , r^2 = {par['I_theta'] / (par['m'] * par['b']**2):.4f}")
+
 
     # Controllo 1: matrici elementari in forma chiusa contro la quadratura di Gauss
     l = par["ell"] / n_el
     chiuse, gauss = matrici_elementari(l), matrici_elementari_gauss(l)
     err = max(float(jnp.max(jnp.abs(chiuse[n] - gauss[n])) / jnp.max(jnp.abs(gauss[n]))) for n in chiuse)
-    print(f"Matrici elementari, errore relativo massimo rispetto a Gauss: {err:.2e}")
+    # Matematicamente questa riga sottrae le due matrici elemento per elemento, prende il valore assoluto più grande di ogni elemento,
+    # e divide per il massimo valore assoluto della matrice calcolata con Gauss.
+    print(f"Matrici elementari, errore relativo massimo rispetto a Gauss: {err:.2e} (più l'errore è vicino a 0 e meglio è)")
 
-    # Controllo 2: con S_theta = 0 (baricentro sull'asse elastico) flessione e torsione si separano
-    par0 = parametri_goland(x_cg=par["x_ea"])
-    w0 = np.asarray(modi_nel_vuoto(assembla(par0, n_el), par0, 2)["omega"])
-    w1F = 1.875104068711961**2 * np.sqrt(par["EI"] / (par["m"] * par["ell"] ** 4))
-    w1T = np.pi / 2.0 * np.sqrt(par["GJ"] / (par["I_theta"] * par["ell"] ** 2))
-    print(f"S_theta = 0: omega = {w0} rad/s,  formule chiuse 1F = {w1F:.2f}, 1T = {w1T:.2f} rad/s")
 
-    # Modi nel vuoto
+    # Controllo 2: con S_theta = 0 (CG = EA) flessione e torsione si disaccoppiano
+    par0 = parametri_goland(x_cg=par["x_ea"])                                           # Viene creata una configurazione in cui EA e CG coincidono
+    w0 = np.asarray(modi_nel_vuoto(assembla(par0, n_el), par0, 2)["omega"])             # Vengono salvate le prime 2 pulsazioni dei modi nel vuoto
+    w1F = 1.875104068711961**2 * np.sqrt(par["EI"] / (par["m"] * par["ell"] ** 4))      # Formula analitica della 1° pulsazione propria FLESSIONALE di una trave di EB a sbalzo
+    w1T = np.pi / 2.0 * np.sqrt(par["GJ"] / (par["I_theta"] * par["ell"] ** 2))         # Formula analitica della 1° pulsazione propria TORSIONALE di una trave di EB a sbalzo
+    print(f"Se CG = EA -> omega = {w0} rad/s. Le formule chiuse prevedono 1F = {w1F:.3f}, 1T = {w1T:.3f} rad/s")
+
+
+    # Calcolo dei modi nel vuoto
     mod, fem, modi = modello_modale(par, n_el, n_modi)
     nomi = nomi_modi(modi["quota_torsionale"])
-    print(f"\nModi nel vuoto ({n_el} elementi):")
+    print(f"\n I modi della struttura nel vuoto con {n_el} elementi sono:")
     for j in range(n_modi):
         print(f"  modo {j + 1}: omega = {float(modi['omega'][j]):8.2f} rad/s ({float(modi['omega'][j]) / (2 * np.pi):6.2f} Hz)"
               f"   quota torsionale = {100 * float(modi['quota_torsionale'][j]):3.0f}%   {nomi[j]}")
 
-    # Flutter
+
+    # Studio del flutter
     ris = studio_flutter(mod, U_vec)
     IT = ris["iter"]
-    print(f"\nMAC minimo lungo il tracking: {ris['mac'].min():.6f}")
-    print(f"Iterazioni p-k: totali {IT.sum()}, massimo per modo {IT.max(axis=0)}")
+    print(f"\nMAC minimo calcolato tra una iterazione e la successiva del PK: {ris['mac'].min():.6f}")
+    print(f"Numero di iterazioni del p-k (tutte le velocità e tutti i modi analizzati): {IT.sum()}. Il numero massimo per un certo modo: {IT.max(axis=0)}")
     for f in ris["flutter"]:
         print(f"Flutter (modo {f['modo'] + 1}, {nomi[f['modo']]}): U_F = {f['U_F']:.3f} m/s, "
               f"omega_F = {f['omega_F']:.3f} rad/s ({f['omega_F'] / (2 * np.pi):.3f} Hz), k_F = {f['k_F']:.4f}, "
               f"sigma_min/sigma_max = {f['sigma_ratio']:.1e}")
     if not ris["flutter"]:
         print("Nessun flutter nell'intervallo di velocita'.")
+
 
     # Divergenza
     div = divergenza(par, fem)
@@ -751,15 +760,86 @@ if __name__ == "__main__":
     print("Valori attesi (sezione 12): U_F = 147.0 m/s, omega_F = 69.75 rad/s, k_F = 0.434, U_D = 276.9 m/s")
 
     if STUDIO_CONVERGENZA:
-        print("\nConvergenza con il numero di elementi (6 modi):")
-        for ne in [5, 10, 20, 40, 80]:
-            f = studio_flutter(modello_modale(par, ne, 6)[0], U_vec, verbose=False)["flutter"][0]
-            print(f"  {ne:3d} elementi: U_F = {f['U_F']:.2f} m/s, omega_F = {f['omega_F']:.2f} rad/s")
-        print("Convergenza con il numero di modi (40 elementi):")
-        for nm in [2, 3, 4, 6, 10]:
-            f = studio_flutter(modello_modale(par, 40, nm)[0], U_vec, verbose=False)["flutter"][0]
-            print(f"  {nm:3d} modi: U_F = {f['U_F']:.2f} m/s, omega_F = {f['omega_F']:.2f} rad/s")
+# Vettori usati per lo studio di convergenza.
+        # Sono inclusi i valori gia' presenti nel codice, con alcuni punti intermedi
+        # per rendere piu' leggibili le curve.
+        N_ELEMENTI = [5, 10, 15, 20, 30, 40, 60, 80]
+        N_MODI = [2, 3, 4, 5, 6, 8, 10]
 
-    grafici(ris, modi, fem, par, div=div, n_grafico=4,
+        # Vettori nei quali salvare i risultati.
+        UF_elementi = []
+        fF_elementi = []
+        UF_modi = []
+        fF_modi = []
+
+        print("\nConvergenza con il numero di elementi (6 modi):")
+        for ne in N_ELEMENTI:
+            mod_ne = modello_modale(par, ne, 6)[0]
+            ris_ne = studio_flutter(mod_ne, U_vec, verbose=False)
+
+            if ris_ne["flutter"]:
+                flutter_ne = ris_ne["flutter"][0]
+                UF_elementi.append(flutter_ne["U_F"])
+                fF_elementi.append(flutter_ne["omega_F"] / (2.0 * np.pi))
+                print(f"  {ne:3d} elementi: U_F = {flutter_ne['U_F']:.2f} m/s, "
+                      f"f_F = {flutter_ne['omega_F'] / (2.0 * np.pi):.3f} Hz")
+            else:
+                UF_elementi.append(np.nan)
+                fF_elementi.append(np.nan)
+                print(f"  {ne:3d} elementi: nessun flutter nell'intervallo di velocita'.")
+
+        print("\nConvergenza con il numero di modi (40 elementi):")
+        for nm in N_MODI:
+            mod_nm = modello_modale(par, 40, nm)[0]
+            ris_nm = studio_flutter(mod_nm, U_vec, verbose=False)
+
+            if ris_nm["flutter"]:
+                flutter_nm = ris_nm["flutter"][0]
+                UF_modi.append(flutter_nm["U_F"])
+                fF_modi.append(flutter_nm["omega_F"] / (2.0 * np.pi))
+                print(f"  {nm:3d} modi: U_F = {flutter_nm['U_F']:.2f} m/s, "
+                      f"f_F = {flutter_nm['omega_F'] / (2.0 * np.pi):.3f} Hz")
+            else:
+                UF_modi.append(np.nan)
+                fF_modi.append(np.nan)
+                print(f"  {nm:3d} modi: nessun flutter nell'intervallo di velocita'.")
+
+        # Figura 5: velocita' di flutter in funzione del numero di elementi.
+        fig5, ax5 = plt.subplots(figsize=(8, 5), layout="constrained")
+        ax5.plot(N_ELEMENTI, UF_elementi, "o-", label="6 modi")
+        ax5.set_xlabel("Numero di elementi")
+        ax5.set_ylabel("Velocita' di flutter $U_F$ [m/s]")
+        ax5.set_title("Convergenza della velocita' di flutter - elementi")
+        ax5.set_xticks(N_ELEMENTI)
+        ax5.legend()
+
+        # Figura 6: frequenza di flutter in funzione del numero di elementi.
+        fig6, ax6 = plt.subplots(figsize=(8, 5), layout="constrained")
+        ax6.plot(N_ELEMENTI, fF_elementi, "o-", label="6 modi")
+        ax6.set_xlabel("Numero di elementi")
+        ax6.set_ylabel("Frequenza di flutter $f_F$ [Hz]")
+        ax6.set_title("Convergenza della frequenza di flutter - elementi")
+        ax6.set_xticks(N_ELEMENTI)
+        ax6.legend()
+
+        # Figura 7: velocita' di flutter in funzione del numero di modi.
+        fig7, ax7 = plt.subplots(figsize=(8, 5), layout="constrained")
+        ax7.plot(N_MODI, UF_modi, "s-", label="40 elementi")
+        ax7.set_xlabel("Numero di modi")
+        ax7.set_ylabel("Velocita' di flutter $U_F$ [m/s]")
+        ax7.set_title("Convergenza della velocita' di flutter - modi")
+        ax7.set_xticks(N_MODI)
+        ax7.legend()
+
+        # Figura 8: frequenza di flutter in funzione del numero di modi.
+        fig8, ax8 = plt.subplots(figsize=(8, 5), layout="constrained")
+        ax8.plot(N_MODI, fF_modi, "s-", label="40 elementi")
+        ax8.set_xlabel("Numero di modi")
+        ax8.set_ylabel("Frequenza di flutter $f_F$ [Hz]")
+        ax8.set_title("Convergenza della frequenza di flutter - modi")
+        ax8.set_xticks(N_MODI)
+        ax8.legend()
+
+    grafici(ris, modi, fem, par, div=div, n_grafico=6,
             titolo=f"Ala di Goland, Theodorsen a strisce, {n_el} elementi, {n_modi} modi, rho = {par['rho']} kg/m^3")
     plt.show()
