@@ -1,75 +1,59 @@
 """
-Il MAC tra due vettori phi_r (riferimento) e phi_m (corrente) e':
+The MAC is:
 
-                     (phi_r^T phi_m)^2
-    MAC = ------------------------------------
-           (phi_r^T phi_r) * (phi_m^T phi_m)
+            (phi_r^T phi_m)^2
+MAC = ------------------------------------
+        (phi_r^T phi_r) * (phi_m^T phi_m)
 
-    - vale 1 se i due modi hanno la stessa forma (anche se hanno ampiezza o segno diversi);
-    - vale 0 se i due modi sono ortogonali.
+ =1 if the 2 modes have the same shape
+ =0 if the 2 modes are othogonals
+
+The element [i, j] of the MAC matrix gives the relation among reference mode i and current mode j.
 """
 
 import jax
 import jax.numpy as jnp
 
-def matrice_mac(phi_rif, phi_corr):
+def mac_matrix(phi_rif, phi_corr):
     """
-    Questa funzione crea la matrice MAC tra tutti i modi di riferimento e i modi correnti.
+    This function creates the MAC matrix among the reference and the current modes.
 
-    phi_rif  : matrice (n_dof x N), ogni colonna e' un modo di riferimento
-    phi_corr : matrice (n_dof x M), ogni colonna e' un modo corrente
-    return   : matrice (N x M). L'elemento [i, j] della matrice MAC indica la relazione tra il modo di riferimento i e il  modo corrente j.
+    Input: phi_rif (reference modes), phi_corr (current modes)
+    Output: MAC matrix
     """
-    # Elevo al quadrato perchè così il segno non conta piu'
-    numeratore = (phi_rif.T @ phi_corr) ** 2                  # Matrice N x M
 
-    # Denominatore: norma al quadrato di ciascun modo.
-    norma_rif = jnp.sum(phi_rif ** 2, axis=0)                 # (N,)  un valore per modo di riferimento
-    norma_corr = jnp.sum(phi_corr ** 2, axis=0)               # (M,)  un valore per modo corrente
-
-    #   norma_rif[:, None]  trasforma il vettore (N,) in una colonna (N x 1)
-    #   norma_corr[None, :] trasforma il vettore (M,) in una riga    (1 x M)
-    denominatore = norma_rif[:, None] * norma_corr[None, :]   # (N x M)
-
-    return numeratore / denominatore
+    return (phi_rif.T @ phi_corr) ** 2 / (jnp.sum(phi_rif ** 2, axis=0)[:, None] * jnp.sum(phi_corr ** 2, axis=0)[None, :])
 
 
-def calcola_mac(phi_rif, phi_corr, abbinamento_unico=False):
+def compute_mac(phi_rif, phi_corr, unique_pairing=True):
     """
-    abbinamento_unico :
-        False (come nel paper): per ogni modo di riferimento si prende il modo corrente
-              con MAC massimo. Due modi di riferimento POTREBBERO essere abbinati allo stesso modo corrente.
-        True: si abbinano le coppie piu' simili e ogni modo corrente puo' essere usato una sola volta
+    Unique_pairing :
+        False: For each reference mode I take the current mode with the highest value of MAC.
+                2 reference modes can be related to the same current mode
+        True: Every reference mode can be used just once 
 
-    return:
-        mac_tracciato : (N,) MAC tra il modo di riferimento i e il modo corrente a esso abbinato
-        idx           : (N,) indice (colonna di phi_corr) del modo corrente abbinato al modo di riferimento i
+    Output:
+        mac_tracciato: (N,) MAC value between the reference mode i and the related current mode
+        idx: (N,) index (column of phi_corr) of the current mode related to the reference mode i
     """
-    mac = matrice_mac(phi_rif, phi_corr)                      # (N x M)
+    mac = mac_matrix(phi_rif, phi_corr)        # (N x M)
     N = mac.shape[0]                                          
 
-    # La SCELTA dell'abbinamento e' un'operazione senza derivata.
-    # jax.lax.stop_gradient dice a JAX di non derivare attraverso questa scelta.
-    # La derivata passera' comunque attraverso i valori del MAC dei modi scelti (ultima riga della funzione).
-    mac_fisso = jax.lax.stop_gradient(mac)
+    mac_fisso = jax.lax.stop_gradient(mac)     # The choice of the MAC cannot be derived. This command is necessay to stop AD
 
-    if not abbinamento_unico:
-        # jnp.argmax(A, axis=1) restituisce, per ogni riga (modo di riferimento), la posizione del valore massimo.
-        idx = jnp.argmax(mac_fisso, axis=1)                   # (N,)
+    if not unique_pairing:
+        idx = jnp.argmax(mac_fisso, axis=1)    # For each row (reference mode) the max value is identified 
     else:
-        # Abbinamento unico: N volte si cerca la coppia con MAC piu' alto in tutta la matrice,
-        # la si fissa, e si eliminano la sua riga e la sua colonna mettendole a -1.
+
         idx = jnp.zeros(N, dtype=int)
         lavoro = mac_fisso
         n_col = mac.shape[1]
-        for _ in range(N):                                    # "_" = variabile del ciclo che non ci serve
-            pos = jnp.argmax(lavoro)                          # posizione del massimo nella matrice "srotolata"
-            i, j = pos // n_col, pos % n_col                  # riga = divisione intera, colonna = resto
+        for _ in range(N):                                    
+            pos = jnp.argmax(lavoro)                          
+            i, j = pos // n_col, pos % n_col
             idx = idx.at[i].set(j)
             lavoro = lavoro.at[i, :].set(-1.0).at[:, j].set(-1.0)
 
-    # Per ogni modo di riferimento i (righe 0, 1, ..., N-1) si prende il MAC nella colonna idx[i].
-    # jnp.arange(N) = [0, 1, ..., N-1]; mac[righe, colonne] prende gli elementi a coppie (righe[k], colonne[k]).
-    mac_tracciato = mac[jnp.arange(N), idx]                   # (N,)
+    mac_tracciato = mac[jnp.arange(N), idx]
 
     return mac_tracciato, idx
