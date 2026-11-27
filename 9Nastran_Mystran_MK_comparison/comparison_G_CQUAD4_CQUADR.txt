@@ -1,0 +1,40 @@
+Modello: 23812 GRID -> G-set 142872 DOF, m-set 444, s-set 5210, A-set 137218 DOF
+
+Lettura delle matrici...
+  letto kgg da nastran_kgg.op4: 142872x142872, 7863494 termini non nulli
+  letto mgg da nastran_mgg.op4: 142872x142872, 196578 termini non nulli
+  letto run_mystran_matrici.F06 in 9 s: trovate ['KGG', 'MGGC', 'MGGE']
+
+=== KGG: nastran (A) contro mystran (B) ===
+  dimensione 142872 x 142872   non nulli: A=7863494  B=7436764
+  simmetria nastran: ||M-M^T||/||M|| = 0.00e+00
+  simmetria mystran: ||M-M^T||/||M|| = 0.00e+00
+  differenza relativa (Frobenius) ||A-B||/||A|| = 8.220e-02
+  differenza massima +8.3337e+08 in riga 7757-2, colonna 7757-2 (A=2.6676e+09, B=1.8343e+09)
+  diagonale per componente (differenza relativa |a-b|/max|a|,|b|):
+    comp 1: mediana 1.24e-02   massimo 3.09e-01   (DOF non nulli: 23738)
+    comp 2: mediana 1.37e-02   massimo 3.15e-01   (DOF non nulli: 23738)
+    comp 3: mediana 1.74e-02   massimo 6.35e-01   (DOF non nulli: 23738)
+    comp 4: mediana 1.64e-01   massimo 6.14e-01   (DOF non nulli: 23738)
+    comp 5: mediana 1.15e-01   massimo 5.17e-01   (DOF non nulli: 23738)
+    comp 6: mediana 1.16e-01   massimo 9.57e-01   (DOF non nulli: 23738)
+
+=== MGG: nastran (A) contro mystran (B) ===
+  dimensione 142872 x 142872   non nulli: A=196578  B=71436
+  simmetria nastran: ||M-M^T||/||M|| = 0.00e+00
+  simmetria mystran: ||M-M^T||/||M|| = 0.00e+00
+  differenza relativa (Frobenius) ||A-B||/||A|| = 2.738e-04
+  differenza massima -1.3268e-01 in riga 7757-1, colonna 7757-1 (A=1.0292e+00, B=1.1618e+00)
+  diagonale per componente (differenza relativa |a-b|/max|a|,|b|):
+    comp 1: mediana 1.55e-04   massimo 1.59e-01   (DOF non nulli: 23812)
+    comp 2: mediana 1.55e-04   massimo 1.59e-01   (DOF non nulli: 23812)
+    comp 3: mediana 1.55e-04   massimo 1.59e-01   (DOF non nulli: 23812)
+    comp 4: tutti zero in entrambe
+    comp 5: tutti zero in entrambe
+    comp 6: tutti zero in entrambe
+
+=== Controlli fisici (set G) ===
+  [nastran] moto rigido su KGG libera: ||K R||/(||K||·||R||) = 4.78e-18  (deve essere ~0)
+  [nastran] massa totale da MGG (Rᵀ M R)[0,0] = 3.412849e+04
+  [mystran] moto rigido su KGG libera: ||K R||/(||K||·||R||) = 3.36e-10  (deve essere ~0)
+  [mystran] massa totale da MGG (Rᵀ M R)[0,0] = 3.412849e+04
