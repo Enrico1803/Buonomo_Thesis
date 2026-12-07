@@ -38,10 +38,20 @@ print("The dofs related to RBE constraints are:", len(gdl.dependant_dofs))
 print("The constrained dofs (related to SPC constraints) are:", len(gdl.dof_spc))
 print("The f set matrix is of dimension:", Kff.shape)
 
-# 4) Save in .npz
+# 4) Eigenvalue problem - first 30 modes
+N_MODES = 30
+t0 = time.time()
+lam, Phi = ut.natural_modes(Kff, Mff, n_modes=N_MODES)
+freq = ut.hz_frequencies(lam)
+print(f"{N_MODES} modes computed in {time.time() - t0:.1f} s")
+
+# 5) Save in .npz
 sp.save_npz(os.path.join(ut.RESULTS, "Kff.npz"), Kff)
 sp.save_npz(os.path.join(ut.RESULTS, "Mff.npz"), Mff)
 np.save(os.path.join(ut.RESULTS, "etichette_f.npy"), gdl.etichette_f)               
 # etichette_f.npy states every row of K and M to which node is related. It is composed by 2 columns: if the first element is [3310, 1], for example, this means that row 0 of Kff is the u displacement of node 3310
 np.save(os.path.join(ut.RESULTS, "x0_thicknesses.npy"), fea.getOrigDesignVars())
-print("Saved in the folder ", ut.RESULTS)
+np.save(os.path.join(ut.RESULTS, "eigenvalue.npy"), lam)          # lambda = omega^2 [rad^2/s^2]
+np.save(os.path.join(ut.RESULTS, "hz_frequencies.npy"), freq)     # f = sqrt(lambda) / (2 pi)
+np.save(os.path.join(ut.RESULTS, "eigenvectors.npy"), Phi)        # 137218 x 30, una colonna per modo
+print("Kff, Mff, etichette_f, x0_thicknesses and the first modes have been saved in the folder ", ut.RESULTS)
