@@ -1,0 +1,12 @@
+$ CAERO1 semiala uCRM-9
+$
+$ CAERO1 ; panel ID  ; property ID ; ref system ; span panels       ; chord panels ; ...      ; ...
+$	   x root LE ; y root LE   ; z root LE  ; root chord length ; x tip LE     ; y tip LE ; z tip LE ; tip chord length
+$
+$------><------><------><------><------><------><------><------><------>
+CAERO1   1000001       1       0       4      12                       1+
++        23.0645  0.0000  4.0223 13.4622 25.2144  3.0500  4.2361 11.8349
+CAERO1   2000001       1       0      10      12                       1+
++        25.2144  3.0500  4.2361 11.8349 31.1353 10.8900  4.4472  7.2445
+CAERO1   3000001       1       0      30      12                       1+
++        31.1353 10.8900  4.4472  7.2445 45.1146 29.4000  4.1885  2.7226
