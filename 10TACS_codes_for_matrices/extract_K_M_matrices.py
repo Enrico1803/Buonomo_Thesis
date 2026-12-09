@@ -4,7 +4,6 @@ This python file extracts M and K matrices of the structural model.
   K, M      : complete set of TACS (equal to the G set + the nodes related to the multipliers that represent the RBE)
   Kff, Mff  : F set (without multipliers, no RBE and no SPC). These are the "normal" matrices that we use.
 
-The files are saved in the folder MK_results
 """
 
 import os
@@ -17,10 +16,12 @@ import ucrm_tacs_package as ut
 os.makedirs(ut.RESULTS, exist_ok=True)
 # ----------------------------------------
 
-# 1) Standard Model
+MODEL = "exact"       # "exact" is the model with 3 layers; "automatic" is the standard one of TACS
+
+# 1) Model creation
 t0 = time.time()
-fea = ut.model_creation(ut.MODEL_BDF, model="exact")
-print(f"The standard model has been buildt in {time.time() - t0:.1f} s")
+fea = ut.model_creation(ut.MODEL_BDF, model=MODEL)
+print(f"The {MODEL} model has been buildt in {time.time() - t0:.1f} s")
 
 # 2) K and M assembly
 t0 = time.time()
@@ -30,12 +31,11 @@ print("The matrices dimension is:", K.shape, ". There are ", K.nnz, " non null t
 
 # 3) From g set to f set (RBE and SPC removed)
 t0 = time.time()
-gdl = ut.DOF(fea, K)
-Kff, Mff = gdl.reduce(K, M)
+Kff, Mff = ut.DOF(fea, K).reduce(K, M)
 print(f"The reduction from g to f set happens in {time.time() - t0:.1f} s")
-print("The dofs of the multipliers are:", len(gdl.dof_multipliers))
-print("The dofs related to RBE constraints are:", len(gdl.dependant_dofs))
-print("The constrained dofs (related to SPC constraints) are:", len(gdl.dof_spc))
+print("The dofs of the multipliers are:", len(ut.DOF(fea, K).dof_multipliers))
+print("The dofs related to RBE constraints are:", len(ut.DOF(fea, K).dependant_dofs))
+print("The constrained dofs (related to SPC constraints) are:", len(ut.DOF(fea, K).dof_spc))
 print("The f set matrix is of dimension:", Kff.shape)
 
 # 4) Eigenvalue problem - first 30 modes
@@ -48,10 +48,10 @@ print(f"{N_MODES} modes computed in {time.time() - t0:.1f} s")
 # 5) Save in .npz
 sp.save_npz(os.path.join(ut.RESULTS, "Kff.npz"), Kff)
 sp.save_npz(os.path.join(ut.RESULTS, "Mff.npz"), Mff)
-np.save(os.path.join(ut.RESULTS, "etichette_f.npy"), gdl.etichette_f)               
+np.save(os.path.join(ut.RESULTS, "etichette_f.npy"), ut.DOF(fea, K).etichette_f)               
 # etichette_f.npy states every row of K and M to which node is related. It is composed by 2 columns: if the first element is [3310, 1], for example, this means that row 0 of Kff is the u displacement of node 3310
 np.save(os.path.join(ut.RESULTS, "x0_thicknesses.npy"), fea.getOrigDesignVars())
 np.save(os.path.join(ut.RESULTS, "eigenvalue.npy"), lam)          # lambda = omega^2 [rad^2/s^2]
 np.save(os.path.join(ut.RESULTS, "hz_frequencies.npy"), freq)     # f = sqrt(lambda) / (2 pi)
-np.save(os.path.join(ut.RESULTS, "eigenvectors.npy"), Phi)        # 137218 x 30, una colonna per modo
+np.save(os.path.join(ut.RESULTS, "eigenvectors.npy"), Phi)        # 137218 x 30, 1 column per mode
 print("Kff, Mff, etichette_f, x0_thicknesses and the first modes have been saved in the folder ", ut.RESULTS)

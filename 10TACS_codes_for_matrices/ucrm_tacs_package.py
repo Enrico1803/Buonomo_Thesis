@@ -22,6 +22,7 @@ import scipy.sparse.linalg as sla
 import pyNastran.bdf.bdf as pnb
 from tacs import pyTACS, TACS, constitutive, elements
 
+
 # CHOLMOD (in scikit-sparse) makes the factorization faster. If it isnt present it is possible to use SuperLU from scipy (slower)
 try:                                    
     from sksparse.cholmod import cho_factor as _cho_factor
@@ -39,16 +40,16 @@ except ImportError:
 
 
 # Paths
-FOLDER = os.path.dirname(os.path.abspath(__file__))                           # this line identifies the folder in which this code is present
-MODEL_BDF = os.path.join(FOLDER, "FEM", "run_uCRM-9_modal_coarse.bdf")
-RESULTS = os.path.join(FOLDER, "results")                                     # this is the folder where M and K matrices are saved
+FOLDER = os.path.dirname(os.path.abspath(__file__))                             # this line identifies the folder in which this code is present
+MODEL_BDF = os.path.join(FOLDER, "FEM", "run_uCRM-9_modal_coarse.bdf")          # this line identifies the folder where run_uCRM-9_modal_coarse.bdf is stored
+RESULTS = os.path.join(FOLDER, "results")                                       # this is the folder where M and K matrices are saved
 
 
 # ---------------------------------------------------------------------------
 # 1. MODEL CONSTRUCTION
 # ---------------------------------------------------------------------------
 
-# Every CQUADR element becomes 3 TACS elements sovrapposti
+# Every CQUADR element becomes 3 TACS elements overlapped
 # The "copy elements"'s ID have the following offset: ID = ID_ORIGINAL + 100_000_000 (layer 1) + 200_000_000 (layer 2)
 ELEMENTS_OFFSET = 100_000_000
 PROPERTY_OFFSET = 100_000
@@ -57,34 +58,38 @@ LAYERS_OFFSET = 1.0
 
 def _Q_from_mat2(mat):
     """
+    In Nastran the MAT2 card is defined through the elements G11, G12, G13, G22, G23, G33 of the constitutive matrix of the material.
+
+    Input: MAT2 card
     Output: [Q11, Q12, Q16, Q22, Q26, Q66] from a MAT2 card. 
-    In Nastran card MAT2 the elements are G11, G12, G13, G22, G23, G33. 
     """
     return np.array([mat.G11, mat.G12, mat.G13, mat.G22, mat.G23, mat.G33], dtype=float)
 
 
 def add_layers(bdf):
     """
-    Input: Nastran bdf
     The standard procedure used by TACS cannot represent adequately the behavior of the structure becuase it uses only MID1. 
     This function is a possible solution. It adds to each CQUADR element of the bdf 2 other "fake elements". 
-    So 1 CQUADR becomes 3 Quad4Shell that are attached to the same 3 nodes (in this way their stiffness is summed).
+    1 CQUADR becomes 3 Quad4Shell that are attached to the same 4 nodes (in this way their stiffness is summed).
     Together these 3 can represent accurately the behavior of the original CQUADR.
-    These copies are necessary to represent MID2 and MID4. MID1 = membrane; MID2 = bending; MID3 = transversal shear; MID4 = coupling between membrane and bending
-    Then every CQUAD becomes 3 elements that are superimposed. The drawbqck is that there are way more elements compared to before.
+    These copies are necessary to represent MID2 and MID4. 
+    MID1 = membrane; MID2 = bending; MID3 = transversal shear; MID4 = coupling between membrane and bending
+    The drawback is that there are way more elements compared to before.
+
+    Input: Nastran bdf
     Output: New bdf file with 75165 quads and 726 pshell
     """
-    quads = [e for e in bdf.elements.values() if e.type in ("CQUADR", "CQUAD4")]    # output of this line: the list of the 25055 elements
-    pids = sorted({e.pid for e in quads})                                           # output of this line: the 242 PSHELL
+    quads = [e for e in bdf.elements.values() if e.type in ("CQUADR", "CQUAD4")]    # output of this line: the list of elements
+    pids = sorted({e.pid for e in quads})                                           # output of this line: the number of PSHELL
+    
     for layer in (1, 2):
-
-        for pid in pids:            # for each pshell
+        for pid in pids:                                                            # for each PSHELL
             p = bdf.properties[pid]
             bdf.add_pshell(pid + layer * PROPERTY_OFFSET, mid1=p.mid1, t=p.t,       # creates a new pshell card whose ID is pid + layer * 100_000
                            mid2=p.mid2, twelveIt3=p.twelveIt3, mid3=p.mid3,
-                           tst=p.tst, nsm=0.0, mid4=p.mid4)
+                           tst=p.tst, nsm=0.0, mid4=p.mid4)                         # the mass is concentrated on the central element. the new ones dont have it
             
-        for e in quads:             # for each quad creates a new CQUADR copy
+        for e in quads:                                                             # for each quad creates a new CQUADR copy
             bdf.add_cquadr(e.eid + layer * ELEMENTS_OFFSET,
                            e.pid + layer * PROPERTY_OFFSET,
                            e.node_ids, theta_mcid=e.theta_mcid)
@@ -95,39 +100,43 @@ def add_layers(bdf):
 def exact_callback(bdf):
     """
     This function for every PSHELL creates the material, the constitutive and the element in TACS.
+
     Input: bdf file of the structure
+    Output: elemCallBack function
     """
-    numero_dv = {}                                                                  # PSHELL originale -> numero della variabile TACS
-    primo_elemento = {}
+    dv_number = {}                                                                  
+    first_element = {}
 
     for e in bdf.elements.values():                                                 # cycle for each element of the structure. everytime he finds an element with a new PSHELL he saves it
-        if e.type in ("CQUADR", "CQUAD4") and e.pid not in primo_elemento:
-            primo_elemento[e.pid] = e
+        if e.type in ("CQUADR", "CQUAD4") and e.pid not in first_element:
+            first_element[e.pid] = e
     o = LAYERS_OFFSET
 
     def elemCallBack(dvNum, compID, compDescript, elemDescripts, globalDVs, **kwargs):
-        pid = kwargs["propID"]                 # ID della PSHELL nel BDF
-        base = pid % PROPERTY_OFFSET          # PSHELL originale
-        strato = pid // PROPERTY_OFFSET       # 0, 1 oppure 2
+        pid = kwargs["propID"]                                                      # ID of the PSHELL card in the BDF
+        base = pid % PROPERTY_OFFSET                                                # identifies the ID of the original pshell
+        strato = pid // PROPERTY_OFFSET                                             # identifies the layer: 0, 1 or 2
+
         p = bdf.properties[base]
         T, I_factor, ts = p.t, p.twelveIt3, p.tst
+
         G1 = _Q_from_mat2(p.mid1_ref)
         G2 = _Q_from_mat2(p.mid2_ref)
         G4 = _Q_from_mat2(p.mid4_ref)
         G3 = p.mid3_ref
         rho = p.mid1_ref.rho
-
         Q_sum = (I_factor * G2 - G1) / (12.0 * o**2)
         Q_diff = G4 / o
-        if strato == 0:
-            numero_dv[base] = dvNum            # new design variable
+
+        if strato == 0:                                                             # central layer
+            dv_number[base] = dvNum                                                 # new design variable
             tNum = dvNum
             Q = G1 - Q_sum
             offset, density = 0.0, rho
-            # TACS moltiplica il taglio per kcorr = 5/6: lo compensiamo
-            G13, G23 = G3.G11 * ts / (5.0 / 6.0), G3.G22 * ts / (5.0 / 6.0)
+            G13 = G3.G11 * ts / (5.0 / 6.0) 
+            G23 = G3.G22 * ts / (5.0 / 6.0)
         else:
-            tNum = numero_dv[base]             # stessa variabile dello strato 0
+            tNum = dv_number[base]             
             sign = 1.0 if strato == 1 else -1.0
             Q = 0.5 * (Q_sum + sign * Q_diff)
             offset, density, G13, G23 = sign * o, 0.0, 0.0, 0.0
@@ -137,13 +146,14 @@ def exact_callback(bdf):
         material = constitutive.MaterialProperties(
             rho=density, E1=Q[0] * d, E2=Q[3] * d, nu12=nu12,
             G12=Q[5], G13=G13, G23=G23)
+        
         ply = constitutive.OrthotropicPly(1.0, material)
         con = constitutive.SmearedCompositeShellConstitutive(
             [ply], T, np.zeros(1), np.ones(1),
             thickness_dv_num=tNum, thickness_lb=1e-4, thickness_ub=1.0,
             t_offset=offset)
 
-        axis = primo_elemento[pid].material_coordinate_system()[2]
+        axis = first_element[pid].material_coordinate_system()[2]
         transformation = elements.ShellRefAxisTransform(axis)
         return [elements.Quad4Shell(transformation, con) for _ in elemDescripts]
 
@@ -152,22 +162,23 @@ def exact_callback(bdf):
 
 def model_creation(bdf_path, model="exact", silent=True):
     """
-    This function reads the BDF file and gives in output the pyTACS object initialized
+    This function reads the BDF file given in input and gives in output the pyTACS object initialized.
+
     Input: bdf path file, which kind of model should be used, 
 
-    model="exact"       : PSHELL with MID1-MID4 reproduced accurately, 1 design variable per PSHELL.
-    model="automatic"   : automatic behavior of pyTACS (only MID1, no design variable).
+        model="exact"    : PSHELL with MID1-MID4 reproduced accurately, 1 design variable per PSHELL
+        model="automatic": automatic behavior of pyTACS (only MID1)
     """
-    exit = io.StringIO()                                                            # fake file in the RAM. it is not saved. necessary becuase otherwise TACS gives a warning for every PSHELL. With silent False, instead these messages are shown
+    exit = io.StringIO()                                                            # fake file in the RAM. it is not saved. necessary becuase otherwise TACS gives a warning for every PSHELL. With silent False these messages are shown
     with contextlib.redirect_stdout(exit) if silent else contextlib.nullcontext():
         if model == "automatic":
             fea = pyTACS(bdf_path)
-            fea.initialize()                                                        # in the automatic case TACS uses its callback, only MID1 and a constant thickness
+            fea.initialize()                                                        # in the automatic case TACS uses its own callback, only MID1 and a constant thickness
         else:
             bdf = pnb.read_bdf(bdf_path, xref=True, validate=False, debug=None)     # the bdf file is read with pyNastran
             add_layers(bdf)                                                         # for every element the 2 copies/fake elements are added
-            fea = pyTACS(bdf)                                                       # the pyTACS object of this bdf (the one with fake elements also) is created
-            fea.initialize(exact_callback(fea.getBDFInfo()))
+            fea = pyTACS(bdf)                                                       # pyTACS object of this bdf (the one with fake elements also) is created
+            fea.initialize(exact_callback(fea.getBDFInfo()))                        # initialization using the exact_callback (the one with the 3 layers)
     return fea
 
 
@@ -177,8 +188,8 @@ def model_creation(bdf_path, model="exact", silent=True):
 
 def KM_ASSEMBLY(fea):
     """
-    This function assembles K and M matricesas scipy matrices CSR. 
-    These are the K_GG and M_GG matrices. The constrained dof's will be removed in anoter function.
+    This function assembles K and M matrices as scipy matrices CSR. 
+    These are the K and M matrices of TACS (with also the nodes related to Lagrange multipliers). The constrained dof's will be removed in anoter function.
     d.o.f order: (u, v, w, rotx, roty, rotz)
     """
     matrices = []
@@ -191,22 +202,23 @@ def KM_ASSEMBLY(fea):
 
 
 # ---------------------------------------------------------------------------
-# 3. DOFS/ g -> n (no RBE) -> f (no SPC)
+# 3. DOFS sets: g -> n (no RBE) -> f (no SPC)
 # ---------------------------------------------------------------------------
 
 class DOF:
     """
     G = all  the dofs of the structure
     M = dofs that depend on the RB constraints (RBE2 and RBE3)
+    N = G-M
     S = dofs that depend on the SPC
-    F = what remains
+    F = what remains = G - M - S
     """
 
     def __init__(self, fea, K):
         asm = fea.assembler
         bdf = fea.getBDFInfo()
-        self.n_nodes = asm.getNumNodes()             # number of nodes of the structure
-        n_tot = 6 * self.n_nodes                     # number of dofs
+        self.n_nodes = asm.getNumNodes()                                        # number of nodes of the structure
+        n_tot = 6 * self.n_nodes                                                # number of dofs
 
         grids = list(fea.meshLoader.nastranToTACSNodeIDDict.keys())             # list command puts in a list a dictionary that has as keys all the ID's of the Nastran GRID
         locals = fea.getLocalNodeIDsFromGlobal(grids, nastranOrdering=True)     # list that identifies the ID of all the TACS elements
@@ -289,10 +301,16 @@ class DOF:
 class Factorization:
     """
     Solves  (K - sigma M) x = b.
+
+    Lanczos, the algorithm inside eigsh, finds before the modes with a high frequency and only later the ones with a low frequency value.
+    The shift- invert technique inverts the spectre and allows to find before the eigenvalues with a small frequency.
+
+    The problem is that (K - sigma M)^-1 is very heavy. Rather than solving z = (K - sigma M)^-1 y the following system is solved: (K - sigma M) z = y
+    self.solve contains the factorization, which has already been performed.
     """
 
     def __init__(self, Kff, Mff, sigma):
-        A = (Kff - sigma * Mff).tocsc()
+        A = (Kff - sigma * Mff).tocsc()                                 # tocsc converts A matrix in Compressed Sparse Column format
         if _cholmod is not None:
             self.solve = _cholmod(A)
         else:
@@ -301,21 +319,35 @@ class Factorization:
 
 def natural_modes(Kff, Mff, n_modes=10, sigma=-1.0, fatt=None):
     """
-    First n_modes eigenvalues lambda = omega^2 and Phi modes (normalized wrt the mass: Phi^T M Phi = I) of K where phi = lambda M phi.
+    First n_modes eigenvalues and eigenmodes.
+
+    K phi = lambda M phi    ,   lambda = omega^2    ,   Phi^T M Phi = I ,   Phi^T K Phi = omega^2
+
+    The shift-invert technique is used.
+    This allows to identify the closest eigenvalues to a certain value sigma. Setting sigma = 0 this allows to find the first eigenvalues and eigenvectors.
+    
+    K phi = lambda M phi --> (K - sigma M) phi = (lambda - sigma) M phi --> (K - sigma M)^-1 M phi = 1 / (lambda - sigma) phi --> v_i = 1 / (lambda_i - sigma)
     """
     if fatt is None:
         fatt = Factorization(Kff, Mff, sigma)
     n = Kff.shape[0]
-    OPinv = sla.LinearOperator((n, n), matvec=fatt.solve, dtype=float)
+    # LinearOperator is an operator that behaves like a matrix without the need of computing this matrix (can be expensive)
+    # In this case it behaves as (K − σM)⁻¹ whithout computing this matrix
+    OPinv = sla.LinearOperator((n, n), matvec=fatt.solve, dtype=float)      
     lam, Phi = sla.eigsh(Kff, k=n_modes, M=Mff, sigma=sigma, OPinv=OPinv,
                          which="LM", tol=1e-12)
+    
     order = np.argsort(lam)
     lam, Phi = lam[order], Phi[:, order]
-    Phi = Phi / np.sqrt(np.einsum("ij,ij->j", Phi, Mff @ Phi))
+    Phi = Phi / np.sqrt(np.einsum("ij,ij->j", Phi, Mff @ Phi))              # normalization of the eigenvectors wrt the mass
     return lam, Phi
 
 
 def hz_frequencies(lam):
+    """
+    Input: eigenvalues of the structure
+    Output: frequency in Hz f = √λ / 2π
+    """
     return np.sqrt(np.abs(lam)) / (2.0 * np.pi)
 
 
@@ -327,7 +359,7 @@ def set_thickness(fea, x):
     """
     Assign the vector of x-thicknesses to TACS (one per PSHELL).
     """
-    v = fea.assembler.createDesignVec()
+    v = fea.assembler.createDesignVec()                                     # creation of a TACS vector with the project variables
     v.getArray()[:] = x
     fea.assembler.setDesignVars(v)
 
