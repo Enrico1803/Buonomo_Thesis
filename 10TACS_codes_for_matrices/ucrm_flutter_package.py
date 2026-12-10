@@ -105,7 +105,7 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
     """
     Mhh = np.asarray(Mhh, dtype=float)                                      # modal mass matrix
     Khh = np.asarray(Khh, dtype=float)                                      # modal stiffness matrix
-    Qhh = np.asarray(Qhh, dtype=complex),                                   # GAF
+    Qhh = np.asarray(Qhh, dtype=complex)                                    # GAF
     k = np.asarray(k_red, dtype=float)                                      # reduced frequency
     order = np.argsort(k)                                                   # output: the indices that would put k in ascending order
     k, Qhh = k[order], Qhh[order]                                           # rearrange k and Qhh in the same way
@@ -264,21 +264,16 @@ def mac_pairing(phi_rif, phi_corr):
     # definition of mac matrix:
     mac = jnp.abs(phi_rif.conj().T @ phi_corr) ** 2 / (jnp.sum(jnp.abs(phi_rif) ** 2, axis=0)[:, None] * jnp.sum(jnp.abs(phi_corr) ** 2, axis=0)[None, :])
 
-    work = jax.lax.stop_gradient(mac)                       # the choice of the pair doesn't have any derivative. mac has the differentiable MAC matrix. work has the same values but no infos regardinf the derivatives
-    N, n_col = mac.shape                                    # dimension of the MAC matrix
-    idx = jnp.zeros(N, dtype=int)                           # vector that will contain the pairings
+    work = jax.lax.stop_gradient(mac)                                       # the choice of the pair doesn't have any derivative. mac has the differentiable MAC matrix. work has the same values but no infos regardinf the derivatives
+    N, n_col = mac.shape                                                    # dimension of the MAC matrix
+    idx = jnp.zeros(N, dtype=int)                                           # vector that will contain the pairings
 
     for _ in range(N):
-        pos = jnp.argmax(work)                              # identifies the position of the element with the highest mac value
-        i, j = pos // n_col, pos % n_col                    # identifies the coordinates of this element
+        pos = jnp.argmax(work)                                              # identifies the position of the element with the highest mac value
+        i, j = pos // n_col, pos % n_col                                    # identifies the coordinates of this element
         idx = idx.at[i].set(j)                          
-        work = work.at[i, :].set(-1.0).at[:, j].set(-1.0)   # set to -1 all the values of the row and column with the highest value of MAC. in this way once two modes have been paired, we prevent them from being selected again in subsequent iterations.
+        work = work.at[i, :].set(-1.0).at[:, j].set(-1.0)                   # set to -1 all the values of the row and column with the highest value of MAC. in this way once two modes have been paired, we prevent them from being selected again in subsequent iterations.
     return mac[jnp.arange(N), idx], idx
-
-
-
-CORREZIONE ARRIVATA FINO A QUA
-
 
 
 # ---------------------------------------------------------------------------
@@ -287,57 +282,60 @@ CORREZIONE ARRIVATA FINO A QUA
 @partial(jax.jit, static_argnames=("variant", "tol", "max_iter"))
 def pk(U, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
     """
-    PK procedure, done separately for every mode j at the speed U:
-        k -> eigenvalues of [p^2 A2 + p A1(k) + A0(k)] -> eigenvalue paired with mode j (MAC) -> k = Im(p) -> ...
+    This function performs the PK method. 
+    The procedure is done separately for every mode j at the speed U given in input.
+    At a given speed U, for each mode j, one seeks for a value k such that, when the flutter equation is solved using aerodynamic matrices calculated for that k, the eigenvalue p of mode j is such that Im(p) = k.
 
-    Input: flow speed U, initial guess of k (n,), eta_rif (n x n, columns = modes), reduced modal model, variant
+    Input: flow speed U, initial guess of k, reference modes, reduced modal model, variant
     Output: p (n,), eta (n x n, columns = modes), k (n,), MAC (n,), iterations (n,), convergence (n,)
     """
-    n = k_iniz.shape[0]
+
+    n = k_iniz.shape[0]                                                         # number of initial reduced frequencies
 
     def one_mode(j):
-        def keep_going(state):
-            it, k, dk = state[0], state[1], state[2]
-            return (it < max_iter) & (dk >= tol * jnp.maximum(1.0, k))
+        def keep_going(state):                                                  # condition of the while loop for the pk method
+            it, k, dk = state[0], state[1], state[2]                            # iteration counter, current k value, last variation of k
+            return (it < max_iter) & (dk >= tol * jnp.maximum(1.0, k))          # goes on as long as the max number of iterations has not been reached and as long as k still varies 
 
         def step(state):
-            it, k = state[0], state[1]
-            p, eta = eigenvalues(U, k, mod, variant)                # eigenvalues with Qhh(k) of the mode j
-            mac, idx = mac_pairing(eta_rif, eta)
-            c = idx[j]                                              # eigenvalue paired with the mode j
-            k_new = jnp.maximum(p[c].imag, 1e-8)
+            it, k = state[0], state[1]                                          # iteration counter and current k value
+            p, eta = eigenvalues(U, k, mod, variant)                        
+            # the previous equation builds A0, A1, A2 and computes all the eigenvalues and eigenvectors of the structure for the current value of k. N.B: even if the pk analysis regards 1 mode at the time, all the modes are computed in case of mode crossing or veering 
+            
+            mac, idx = mac_pairing(eta_rif, eta)                                # Pairing of each reference form with a current form
+            c = idx[j]                                                          # c is the eigenvalue paired with the mode j at the current iteration of pk (j is the mode considered in this "cycle" of the PK method)
+            k_new = jnp.maximum(p[c].imag, 1e-8)                                # new k (the Im part of the eigenvalue c)
             return it + 1, k_new, jnp.abs(k_new - k), p[c], eta[:, c], mac[j]
 
         state0 = (jnp.array(0), k_iniz[j], jnp.array(jnp.inf), jnp.array(0j),
-                  jnp.zeros(n, dtype=jnp.complex128), jnp.array(0.0))
-        it, k, dk, p, eta, mac = jax.lax.while_loop(keep_going, step, state0)
-        return p, eta, k, mac, it, dk < tol * jnp.maximum(1.0, k)
+                  jnp.zeros(n, dtype=jnp.complex128), jnp.array(0.0))           # initial state: counter (=0), starting k of the mode j, aigenvalue, eigenvector, mac
+        
+        it, k, dk, p, eta, mac = jax.lax.while_loop(keep_going, step, state0)   # while loop in JAX (this is the true PK method. notice that here we are considering only 1 value of speed and not the whole range)
 
-    p, eta, k, mac, it, conv = jax.vmap(one_mode)(jnp.arange(n))
+        return p, eta, k, mac, it, dk < tol * jnp.maximum(1.0, k)               # output: eigenvalue, eigenvector, k, MAC, number of iterations, boolean for convergence reached or not
+
+    p, eta, k, mac, it, conv = jax.vmap(one_mode)(jnp.arange(n))                # cycle for all the modes
     return p, eta.T, k, mac, it, conv
 
 
 @partial(jax.jit, static_argnames=("variant", "tol", "max_iter"))
 def speed_sweep(U_vec, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
     """
-    The PK procedure is done for all the velocities.
-    The shapes computed at the speed U_i are the reference of the speed U_i+1. The starting k at U_i+1 is
-    k_i U_i / U_i+1 (same frequency omega = k U / b of the previous speed).
+    The PK procedure is done for all the velocities. In input in fact there is a vector of velocities rather than only 1 value.
+
+    The shapes computed at the speed U_i are the reference of the speed U_i+1. 
+    The starting k at U_i+1 is: k_i * U_i / U_i+1.
     """
     def step(state, U):
-        k, eta, U_prev = state
-        p, eta_n, k_n, mac, it, conv = pk(U, k * U_prev / U, eta, mod, variant=variant, tol=tol, max_iter=max_iter)
-        return (k_n, eta_n, U), (p, eta_n, k_n, mac, it, conv)
+        k, eta, U_prev = state                                                      # previous velocity, k at the previous velocity, shapes at the previous velocity
+
+        p, eta_n, k_n, mac, it, conv = pk(U, k * U_prev / U, eta, mod, variant=variant, tol=tol, max_iter=max_iter)     # pk at the velocity U. The starting k is k * U_prev / U
+        
+        return (k_n, eta_n, U), (p, eta_n, k_n, mac, it, conv)                      # returns two tuples: The first is the new state (given in input to the next speed). The second is the result of this speed.
 
     _, out = jax.lax.scan(step, (k_iniz, eta_rif, U_vec[0]), U_vec)
     return out
 
-
-def singular_ratio(U, k, mod, variant="rodden"):
-    """Check at the flutter point: sigma_min / sigma_max of F = -k^2 A2 + i k A1 + A0 (it must be ~ 0)."""
-    A2, A1, A0 = flutter_matrices(U, k, mod, variant)
-    s = jnp.linalg.svd(-k ** 2 * A2 + 1j * k * A1 + A0, compute_uv=False)
-    return float(s[-1] / s[0])
 
 
 # ---------------------------------------------------------------------------
@@ -345,67 +343,74 @@ def singular_ratio(U, k, mod, variant="rodden"):
 # ---------------------------------------------------------------------------
 def flutter_study(mod, U_vec, variant="rodden", mac_min=0.9, verbose=True):
     """
+    This is the function that uses flutter_analysis.py. It performs a sweep, calculates dimensional quantities and identifies the points where Re(p) moves from negative to positive.
+    
     1. At the first speed: k_j = omega_j b / U_0 and the starting shapes are the structural modes (eta = I)
     2. PK procedure at every speed
     3. omega = k U / b [rad/s],     sigma = Re(p) U / b [1/s],      g = 2 Re(p) / Im(p)
     4. Flutter is obtained when Re(p_j) goes from negative to positive values. U_F is refined with brentq.
 
-    Input: modal model, speeds [m/s] (TAS, increasing), variant of the p-k, min MAC accepted between 2 speeds
+    Input: modal model, speed range, variant of the p-k, min MAC accepted between 2 paired modes (previously called j and c) (if MAC_cj < 0.9 there is a warning)
     Output: dictionary with the results for every speed and mode and the list of the flutter points, sorted by speed
             (ris["flutter"][0] is the critical one)
     """
-    U_vec = np.asarray(U_vec, dtype=float)
-    b, rho = mod["b"], mod["rho"]
-    n = mod["omega"].shape[0]
-    k_max = float(mod["k_tab"][-1])
-    k0 = jnp.asarray(mod["omega"] * b / U_vec[0], dtype=jnp.float64)
-    eta0 = jnp.eye(n, dtype=jnp.complex128)
+    U_vec = np.asarray(U_vec, dtype=float)                                          # vector of velocities
+    b, rho = mod["b"], mod["rho"]                                                   # half reference chord and density
+    n = mod["omega"].shape[0]                                                       # number of modes
+    k_max = float(mod["k_tab"][-1])                                                 # biggest value of reduced frequency
+    k0 = jnp.asarray(mod["omega"] * b / U_vec[0], dtype=jnp.float64)                # initial k of each mode at the fist velocity
+    eta0 = jnp.eye(n, dtype=jnp.complex128)                                         # initial modal shapes
 
     P, ETA, Kred, MAC, IT, CONV = map(np.asarray, speed_sweep(jnp.asarray(U_vec), k0, eta0, mod, variant=variant))
 
-    unstable_at_start = [int(j) for j in np.where(P.real[0] > 0.0)[0]]       # no crossing can be found for these modes
+    unstable_at_start = [int(j) for j in np.where(P.real[0] > 0.0)[0]]              # looks if there is any unstable mode already at the initial velocity
+
     if verbose:
         if unstable_at_start:
-            print(f"  WARNING: modes {[j + 1 for j in unstable_at_start]} are already unstable at U = {U_vec[0]:.2f} m/s: "
-                  "start the sweep at a lower speed or check the sign convention of Qhh")
+            print(f"  WARNING: the modes {[j + 1 for j in unstable_at_start]} are already unstable at the initial speed of U = {U_vec[0]:.2f} m/s start the sweep at a lower speed.")
         for i, j in zip(*np.where(~CONV)):
-            print(f"  warning: p-k not converged for mode {j + 1} at U = {U_vec[i]:.2f} m/s")
+            print(f"  Warning: p-k method did not manage not converge for mode {j + 1} at U = {U_vec[i]:.2f} m/s")
         if MAC.min() < mac_min:
             i, j = np.unravel_index(np.argmin(MAC), MAC.shape)
-            print(f"  warning: MAC = {MAC[i, j]:.3f} (mode {j + 1}, U = {U_vec[i]:.2f} m/s) -> reduce the speed step")
-        out = Kred > k_max
+            print(f"  Warning: the MAC is = {MAC[i, j]:.3f} (for mode {j + 1} at speed U = {U_vec[i]:.2f} m/s). There might be a mode crossing. Check this point or reduce the speed step.")
+        
+        out = Kred > k_max      # table of True/ False with 1 row per velocity and 1 column per mode. True means that, in that case, Qhh is extrapolated beyond the table.
         if out.any():
-            print(f"  note: k > k_max = {k_max:g} (Qhh extrapolated) in {100.0 * out.mean():.0f}% of the (speed, mode) "
+            print(f"  note: k > k_max = {k_max:g} occured. Qhh has been extrapolated in {100.0 * out.mean():.0f}% of the (speed, mode) "
                   f"points; at the last speed for the modes {[int(j) + 1 for j in np.where(out[-1])[0]]}")
 
     omega = Kred * U_vec[:, None] / b
-    sigma = P.real * U_vec[:, None] / b
-    g = 2.0 * P.real / np.maximum(P.imag, 1e-12)
+    sigma = P.real * U_vec[:, None] / b                                             # sigma = Re(p) U / b. sigma < 0 means that the oscillation is damped
+    g = P.real / np.maximum(P.imag, 1e-12)
 
-    flutter = []
-    for j in range(n):
-        for i in np.where((P.real[:-1, j] < 0) & (P.real[1:, j] >= 0))[0]:
+    flutter = []                                                                    # empty list for all the instability points
+    for j in range(n):                                                              # one mode at the time
+        for i in np.where((P.real[:-1, j] < 0) & (P.real[1:, j] >= 0))[0]:          # this condition identifies the i such that Re(p) is negative at U_vec[i] and NON-negative at U_vec[i+1]
             def re_p(U, i=i, j=j):
                 return float(pk(U, Kred[i] * U_vec[i] / U, ETA[i], mod, variant=variant)[0][j].real)
 
             try:
-                U_F = brentq(re_p, U_vec[i], U_vec[i + 1], xtol=1e-10)
-            except ValueError:                                              # same sign at the 2 ends: linear interpolation
+                U_F = brentq(re_p, U_vec[i], U_vec[i + 1], xtol=1e-10)              # the flutter point is identified using brentq function
+            except ValueError:                                                      # if same sign at the 2 ends: linear interpolation
                 r0, r1 = P.real[i, j], P.real[i + 1, j]
                 U_F = U_vec[i] - r0 * (U_vec[i + 1] - U_vec[i]) / (r1 - r0)
-                print(f"  warning: brentq failed for mode {j + 1} near U = {U_vec[i]:.2f} m/s, U_F interpolated")
-            _, eta, k, _, _, _ = pk(U_F, Kred[i] * U_vec[i] / U_F, ETA[i], mod, variant=variant)
-            k_F = float(k[j])
+                print(f"  Warning: brentq failed for mode {j + 1} near U = {U_vec[i]:.2f} m/s, U_F interpolated linearly.")
+
+            _, eta, k, _, _, _ = pk(U_F, Kred[i] * U_vec[i] / U_F, ETA[i], mod, variant=variant)                    # pk at the flutter point to know shapes and k in that point
+            k_F = float(k[j])                                                                                       # reduced frequency k of the mode that encounters flutter
             flutter.append({"U_F": U_F, "k_F": k_F, "omega_F": k_F * U_F / b, "f_F": k_F * U_F / (2.0 * np.pi * b),
-                            "q_F": 0.5 * rho * U_F ** 2, "EAS_F": U_F * np.sqrt(rho / RHO_0),
-                            "mode": j, "eta_F": np.asarray(eta[:, j]), "k_modes": np.asarray(k),
+                            "q_F": 0.5 * rho * U_F ** 2, "mode": j, "eta_F": np.asarray(eta[:, j]), "k_modes": np.asarray(k),
                             "kind": "flutter" if k_F > 1e-3 else "divergence (k -> 0)",
-                            "sigma_ratio": singular_ratio(U_F, k_F, mod, variant)})
-    flutter.sort(key=lambda f: f["U_F"])
+                            })
+            # Output: velocity, reduced frequency, omega and dynamic pressure of flutter, index of the mode that encounters flutter, modal shape of flutter,
+            #           k of all the modes at flutter point, type (flutter or divergence) 
+            
+    flutter.sort(key=lambda f: f["U_F"])                                            # allos to identify the flutter critical point
 
     return {"U": U_vec, "p": P, "eta": ETA, "k": Kred, "omega": omega, "sigma": sigma, "g": g,
             "mac": MAC, "iter": IT, "conv": CONV, "omega0": np.asarray(mod["omega"]), "k_max": k_max,
             "variant": variant, "unstable_at_start": unstable_at_start, "flutter": flutter}
+    # Dictionary with all the results per each velocity and mode
 
 
 # ---------------------------------------------------------------------------
@@ -415,20 +420,21 @@ def divergence(mod):
     """
     When p -> 0 (k = 0) the flutter equation becomes the static aeroelastic problem:
         Khh eta = q QR(0) eta   -->   QR(0) eta = lambda Khh eta    where    lambda = 1 / q
+    
     Divergence occurs at the smallest positive q, i.e. at the biggest real positive lambda.
 
     Output: dictionary with q_D, U_D (TAS at the density of mod), EAS_D and the shape eta_D. None if there's no divergence
     """
-    QR0, _ = aero_matrices(0.0, mod)
-    lam, shapes = np.linalg.eig(np.linalg.solve(np.asarray(mod["Khh"]), np.asarray(QR0)))
+    QR0, _ = aero_matrices(0.0, mod)                                                        # only real part
+    lam, shapes = np.linalg.eig(np.linalg.solve(np.asarray(mod["Khh"]), np.asarray(QR0)))   # eigenvalues and eigenvectors
     valids = np.where(np.isfinite(lam.real) & (lam.real > 1e-12) & (np.abs(lam.imag) < 1e-9 * np.abs(lam.real)))[0]
+    
     if len(valids) == 0:
-        return None
+        return None                                                                         # No divergence
     i = valids[np.argmax(lam.real[valids])]
     q_D = 1.0 / lam.real[i]
     U_D = np.sqrt(2.0 * q_D / mod["rho"])
-    return {"q_D": float(q_D), "U_D": float(U_D), "EAS_D": float(U_D * np.sqrt(mod["rho"] / RHO_0)),
-            "eta_D": shapes[:, i].real}
+    return {"q_D": float(q_D), "U_D": float(U_D), "eta_D": shapes[:, i].real}
 
 
 # ---------------------------------------------------------------------------
@@ -436,8 +442,8 @@ def divergence(mod):
 # ---------------------------------------------------------------------------
 def participation(eta):
     """
-    With modes normalized wrt the mass the kinetic energy of d = Phi eta is 1/2 omega^2 sum |eta_j|^2, so
-    |eta_j|^2 / sum |eta_k|^2 is the fraction of kinetic energy of the flutter mode related to the structural mode j.
+    With modes normalized wrt the mass the kinetic energy of d = Phi eta is 1/2 omega^2 sum |eta_j|^2.
+    So |eta_j|^2 / sum |eta_k|^2 is the fraction of kinetic energy of the flutter mode related to the structural mode j.
     """
     e = np.abs(np.asarray(eta)) ** 2
     return e / e.sum()
@@ -445,12 +451,12 @@ def participation(eta):
 
 def nodal_displacements(Phi, labels, grid_ids, component=3):
     """
-    Input: eigenvectors Phi (n_f, m), labels of the f set (etichette_f.npy), IDs of the grids, component (1, 2, 3 = x, y, z)
-    Output: (n_grids, m) displacement of the chosen component at the grids. Missing dofs (SPC) are 0.
+    Input: eigenvectors, labels of the f set (etichette_f.npy), IDs of the grids, component (1, 2, 3 = x, y, z)
+    Output: displacement of the chosen component at the grids. Missing dofs (SPC) are 0.
     """
     row = {(int(g), int(c)): r for r, (g, c) in enumerate(labels)}
-    out = np.zeros((len(grid_ids), Phi.shape[1]))
-    for i, g in enumerate(grid_ids):
+    out = np.zeros((len(grid_ids), Phi.shape[1]))                   # matrix of only 0
+    for i, g in enumerate(grid_ids):                                # for each node
         r = row.get((int(g), int(component)))
         if r is not None:
             out[i] = Phi[r]
@@ -462,9 +468,11 @@ def nodal_displacements(Phi, labels, grid_ids, component=3):
 # ---------------------------------------------------------------------------
 def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title="", file=None):
     """
-    Figures: 1. V-f diagram     2. V-g diagram     3. root locus (s = p U / b)
-             4. participation of the structural modes in the critical flutter mode
-             5. (only if panels is given) flutter mode on the aerodynamic panels: Re and Im of the vertical displacement
+    Figures:    1. V-f diagram     
+                2. V-g diagram     
+                3. root locus (s = p U / b)
+                4. participation of the structural modes in the critical flutter mode
+                5. (only if panels is given) flutter mode on the aerodynamic panels: Re and Im of the vertical displacement
 
     Input:
       ris        output of flutter_study
@@ -479,61 +487,72 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
     Output: list of figures
     """
     U = ris["U"]
-    n = ris["omega"].shape[1] if n_plot is None else min(n_plot, ris["omega"].shape[1])
-    f0 = ris["omega0"] / (2.0 * np.pi)
-    fl = ris["flutter"]
-    div_in_range = div is not None and div["U_D"] <= U[-1]
+    n = ris["omega"].shape[1] if n_plot is None else min(n_plot, ris["omega"].shape[1])                 # how many modes shuld be drawn (all or n_plot)
+    f0 = ris["omega0"] / (2.0 * np.pi)                                                                  # structural frequencies in Hz
+    fl = ris["flutter"]                                                                                 # list of flutter points
+    
+    div_in_range = div is not None and div["U_D"] <= U[-1]                                              # if there is divergence this is True and divergence will be drawn as a vertical line
 
-    if highlight is None:
+    if highlight is None:                                                                               # if highlight=None before the first mode drawn is the flutter one and then there are the others partecipating in the flutter in order of relevance
         if fl:
             w = participation(fl[0]["eta_F"])
             highlight = [fl[0]["mode"]] + [int(j) for j in np.argsort(w)[::-1] if j != fl[0]["mode"]]
         else:
-            highlight = list(range(n))
+            highlight = list(range(n))                                                                  # if flutter does not occur all the modes are considered
     highlight = [int(j) for j in highlight if j < n][:len(COL)]
-    others = [j for j in range(n) if j not in highlight]
+    others = [j for j in range(n) if j not in highlight]                                                # all the other modes are grey
 
     def draw(ax, x, y, markers=False):
-        """grey modes first, colored modes on top"""
-        for j in others:
+        """
+        grey modes first, colored modes on top
+        """
+        for j in others:                                                                                # grey modes
             ax.plot(x[:, j], y[:, j], color=GREY, lw=0.8, zorder=1)
         if others:
             ax.plot([], [], color=GREY, lw=0.8, label="other modes")
-        for c, j in zip(COL, highlight):
+        
+        for c, j in zip(COL, highlight):                                                                # colored modes
             ax.plot(x[:, j], y[:, j], color=c, zorder=2, label=f"mode {j + 1} ({f0[j]:.2f} Hz)")
-            if markers:
+            
+            if markers:                                                                                 # the following lines are for the root locus. circle of the first point and square on the last.
                 ax.plot(x[0, j], y[0, j], "o", color=c, mfc="none", zorder=3)
                 ax.plot(x[-1, j], y[-1, j], "s", color=c, mfc="none", zorder=3)
 
     UU = np.repeat(U[:, None], ris["omega"].shape[1], axis=1)
     w_top = 1.15 * ris["omega"][:, highlight].max()                         # the axes show the highlighted modes
 
-    # Figure 1: V-f
+    # Figure 1: V-f ----------------------------------------------------------------------------------------------
     fig1, ax1 = plt.subplots(figsize=(10, 6), layout="constrained")
     draw(ax1, UU, ris["omega"] / (2.0 * np.pi))
     ax1.set_ylim(0.0, w_top / (2.0 * np.pi))
-    for f in fl:
+    
+    for f in fl:                                                                                        # For each instability: a black dot and a label (U_F or U_D) with U and frequency
         ax1.plot(f["U_F"], f["f_F"], "ko", zorder=4)
         ax1.annotate(f"{'U_F' if f['kind'] == 'flutter' else 'U_D'} = {f['U_F']:.1f} m/s\nf = {f['f_F']:.2f} Hz", (f["U_F"], f["f_F"]),
                      xytext=(8, 8), textcoords="offset points")
-    if div_in_range:
+    if div_in_range:                                                                                    # vertical line if divergence occurs
         ax1.axvline(div["U_D"], color="k", ls="--", lw=1.2, label=f"divergence U_D = {div['U_D']:.1f} m/s")
+    
     ax1.set_xlabel("U [m/s]")
     ax1.set_ylabel("f [Hz]")
     ax1.set_title("Diagram V-f")
     ax1.legend()
 
-    # Figure 2: V-g
+    # Figure 2: V-g ----------------------------------------------------------------------------------------------
     fig2, ax2 = plt.subplots(figsize=(10, 6), layout="constrained")
-    g_all = np.where(ris["k"] > 1e-6, ris["g"], np.nan)                    # g is not defined for aperiodic roots (Im(p) = 0)
-    draw(ax2, UU, g_all)
-    for f in fl:
+    g_all = np.where(ris["k"] > 1e-6, ris["g"], np.nan)                                         # g is defined only for periodic roots. For aperiodic (k ~ 0) we have NaN
+    draw(ax2, UU, g_all)                                                                        # drawing of g in function of U
+
+    for f in fl:                                                                                # instability points
         ax2.plot(f["U_F"], 0.0, "ko", zorder=4)
         ax2.annotate(f"{'U_F' if f['kind'] == 'flutter' else 'U_D'} = {f['U_F']:.1f} m/s", (f["U_F"], 0.0),
                      xytext=(8, 8), textcoords="offset points")
-    ax2.axhline(0.0, color="grey", lw=0.8)
-    if div_in_range:
+        
+    ax2.axhline(0.0, color="grey", lw=0.8)                                                      # horizontal line at g = 0. above the mode is unstable.
+
+    if div_in_range:                                                                            # vertical line if divergence occurs
         ax2.axvline(div["U_D"], color="k", ls="--", lw=1.2, label=f"divergence U_D = {div['U_D']:.1f} m/s")
+
     g = g_all[:, :n]
     ax2.set_ylim(max(np.nanmin(g), -0.5), min(max(np.nanmax(g), 0.0), 0.5) + 0.1)
     ax2.set_xlabel("U [m/s]")
@@ -541,15 +560,16 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
     ax2.set_title("Diagram V-g   (g < 0 -> stable mode)")
     ax2.legend()
 
-    # Figure 3: root locus in dimensional variables, s = p U / b = sigma + i omega
+    # Figure 3: root locus in dimensional variables, s = p U / b = sigma + i omega ----------------------------------
     fig3, ax3 = plt.subplots(figsize=(10, 6), layout="constrained")
-    draw(ax3, ris["sigma"], ris["omega"], markers=True)
+    draw(ax3, ris["sigma"], ris["omega"], markers=True)                                                 # sigma on the x axis and omega on the y
     ax3.set_ylim(-0.03 * w_top, w_top)
     for f in fl:
         ax3.plot(0.0, f["omega_F"], "ko", zorder=4)
         ax3.annotate(f"{'U_F' if f['kind'] == 'flutter' else 'U_D'} = {f['U_F']:.1f} m/s", (0.0, f["omega_F"]),
                      xytext=(8, 8), textcoords="offset points")
-    ax3.axvline(0.0, color="grey", lw=0.8)
+    
+    ax3.axvline(0.0, color="grey", lw=0.8)                                                              # vertical line for sigma = 0. on the right the behavior is unstable
     ax3.set_xlabel("Re(s) = σ [1/s]   (σ < 0 -> stable mode)")
     ax3.set_ylabel("Im(s) = ω [rad/s]")
     ax3.set_title(f"Root Locus, U ranges from {U[0]:.0f} (o) to {U[-1]:.0f} (□) m/s")
@@ -557,6 +577,7 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
 
     figures = [fig1, fig2, fig3]
     names = ["V_f", "V_g", "root_locus"]
+
 
     if fl:
         f = fl[0]

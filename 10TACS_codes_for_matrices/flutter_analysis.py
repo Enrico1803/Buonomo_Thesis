@@ -1,8 +1,6 @@
 """
 This python file computes the flutter speed of the uCRM-9 wing with the p-k method.
 
-In order to work extract_K_M_matrices.py and extract_AIC_Qhh.py must have been run before.
-
   1. Modal model : Mhh, Khh (TACS) and Qhh(Ma, k) (PanelAero) read from results/aero/Qhh_<spline>.npz
   2. p-k         : speed sweep at constant density (altitude) with the AIC of one Mach number
   3. Flutter     : a mode whose Re(p) goes from negative to positive values. U_F is refined with brentq
@@ -34,14 +32,14 @@ TAG = f"{SPLINE}_{BASIS}"
 QHH_FILE = os.path.join(AERO_RESULTS, f"Qhh_{TAG}.npz")
 
 # Settings -------------------------------------------------------------------
-MACH = 0.85                                         # Mach number of the AIC used (it must be in the Qhh file)
-ALTITUDE = 11278.0                                  # [m] = 37000 ft: cruise of the CRM at Ma = 0.85. The density comes from here
-N_MODES = 30                                        # number of structural modes in the flutter analysis (the first N_MODES)
-ZETA = 0.0                                          # modal structural damping (0 = no structural damping)
-VARIANT = "rodden"                                  # "rodden" (p-k of Nastran) or "hassig": same U_F, different g far from g = 0
-U_VEC = np.arange(50.0, 600.0 + 1e-9, 5.0)          # speeds of the sweep (TAS) [m/s]
-PLOT_FLUTTER_MODE = True                            # flutter mode on the aerodynamic panels (needs eigenvectors.npy)
-CONVERGENCE_MODES = False                           # True: flutter with an increasing number of modes
+MACH = 0.85                                                             # Mach number of the AIC
+ALTITUDE = 11278.0                                                      # [m] = 37000 ft: cruise of the CRM at Ma = 0.85
+N_MODES = 30                                                            # number of structural modes in the flutter analysis (the first N_MODES)
+ZETA = 0.0                                                              # modal structural damping (0 = no structural damping)
+VARIANT = "rodden"                                                      # "rodden" (p-k of Nastran) or "hassig": same U_F, different g far from g = 0
+U_VEC = np.arange(50.0, 600.0 + 1e-9, 5.0)                              # speeds of the sweep [m/s]
+PLOT_FLUTTER_MODE = True                                                # flutter mode on the aerodynamic panels (needs eigenvectors.npy)
+CONVERGENCE_MODES = False                                               # True: flutter with an increasing number of modes
 N_MODES_LIST = [5, 10, 15, 20, 25, 30]
 # -------------------------------------------------------------------
 

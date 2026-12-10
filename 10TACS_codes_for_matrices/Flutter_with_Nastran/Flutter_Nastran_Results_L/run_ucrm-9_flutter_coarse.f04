@@ -1,0 +1,1052 @@
+1
+ MACHINE                          MODEL                 OPERATING SYSTEM       MSC Nastran       BUILD DATE         RUN DATE
+ Intel                            Xeon/7723 (DMSM-BUON  Windows 10 Enterprise      i8 V2024.2    NOV 21, 2024       DEC 10, 2026
+
+ 
+                               ===    M S C   N a s t r a n           E X E C U T I O N   S U M M A R Y    ===
+
+ Day_Time  Elapsed     I/O_Mb      Del_Mb     CPU_Sec    Del_CPU    Subroutine
+ 
+ 15:09:51     0:00        0.0         0.0        -0.0       -0.0    SEMTRN   BGN
+ 15:09:51     0:00        0.0         0.0        -0.0        0.0    SEMTRN   END
+ 15:09:51     0:00        0.0         0.0         0.0        0.0    DBINIT   BGN
+      ** CURRENT PROJECT ID = ' "BLANK" '  ** CURRENT VERSION ID =          1
+
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   P R I M A R Y   D A T A B A S E     ( DBSNO   1, V2024.2 )
+
+    ASSIGNED PHYSICAL FILE NAME (/ORIGINAL)      LOGICAL NAME     DBSET        STATUS    BUFFSIZE     CLUSTER SIZE      TIME STAMP
+    ---------------------------------------      ------------     -----        ------    --------     ------------     ------------
+    ...ucrm-9_flutter_coarse.T2284_44.MASTER     MASTER           MASTER       NEW          65537           1          261210150951
+    ..._ucrm-9_flutter_coarse.T2284_44.DBALL     DBALL            DBALL        NEW          65537           1          261210150952
+    ...ucrm-9_flutter_coarse.T2284_44.OBJSCR     OBJSCR           OBJSCR       NEW           8193           1          261210150953
+               **** MEM FILE ****                * N/A *          SCRATCH 
+    ...crm-9_flutter_coarse.T2284_44.SCRATCH     SCRATCH          SCRATCH      NEW          65537           1          261210150954
+    ...ucrm-9_flutter_coarse.T2284_44.SCR300     SCR300           SCRATCH      NEW          65537           1          261210150955
+ 15:09:51     0:00        9.0         9.0         0.0        0.0    DBINIT   END
+ 15:09:51     0:00        9.0         0.0         0.0        0.0    XCSA     BGN
+
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   D E L I V E R Y   D A T A B A S E   ( DBSNO   2, V2024.2 )
+
+    ASSIGNED PHYSICAL FILE NAME (/ORIGINAL)      LOGICAL NAME     DBSET        STATUS    BUFFSIZE     CLUSTER SIZE      TIME STAMP
+    ---------------------------------------      ------------     -----        ------    --------     ------------     ------------
+    c:/program files/.../win64i8/sss.MASTERA     MASTERA          MASTER       OLD           8193           1          241121152317
+   /./sss.MASTERA                           
+    c:/program files/.../win64i8/sss.MSCOBJ      MSCOBJ           MSCOBJ       OLD           8193           1          241121152322
+   /./sss.MSCOBJ                            
+    c:/program files/.../win64i8/sss.MSCSOU      MSCSOU           MSCSOU       OLD           8193           1          241121152323
+   /./sss.MSCSOU                            
+ 15:09:51     0:00       61.0        52.0         0.1        0.1    XCSA     END
+ 15:09:51     0:00       61.0         0.0         0.1        0.0    CGPI     BGN
+ 15:09:51     0:00       61.0         0.0         0.1        0.0    CGPI     END
+ 15:09:51     0:00       61.0         0.0         0.1        0.0    LINKER   BGN
+ 15:09:51     0:00      319.0       258.0         0.1        0.0    LINKER   END
+ 
+     S U M M A R Y   O F   F I L E   A S S I G N M E N T   F O R   T H E   I F P   D A T A B A S E S
+ 
+    ASSIGNED PHYSICAL FILE NAME                                   LOGICAL   DBSNO  STATUS   ACCESS   RECL     FORM    MODE        
+    ------------------------------------------------------------  --------  -----  -------  ------  -------  ------  -----       
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.IFPDAT          IFPDAT        1   NEW      DIRECT    4096   UNFMTD   R/W            
+    c:/program files/.../2024.2/msc20242/win64i8/sss.IFPSDL       IFPSDL      N/A   OLD      DIRECT    1024   UNFMTD   R/O            
+    c:/program files/.../2024.2/msc20242/win64i8/sss.IFPDML       IFPDML      N/A   OLD      SEQ        N/A   FMTD     R/O            
+
+                    S U M M A R Y   O F   P H Y S I C A L   F I L E   I N F O R M A T I O N
+
+    ASSIGNED PHYSICAL FILE NAME                                   RECL (BYTES)  MODE  FLAGS  WSIZE  (WNUM)
+    ------------------------------------------------------------  ------------  ----  -----  -------------
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.SCRATCH               524288   R/W  M           2MB ( 4)
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.OBJSCR                 65536   R/W  M         256KB ( 4)
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.MASTER                524288   R/W  M           2MB ( 4)
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.DBALL                 524288   R/W  M           2MB ( 4)
+    c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.SCR300                524288   R/W  M           2MB ( 4)
+    c:/program files/.../2024.2/msc20242/win64i8/sss.MASTERA             65536   R/O           N/A        
+    c:/program files/.../2024.2/msc20242/win64i8/sss.MSCOBJ              65536   R/O           N/A        
+
+    FLAG VALUES ARE --
+      A   ASYNCHRONOUS I/O USED TO PROCESS FILE
+      B   BUFFERED I/O USED TO PROCESS FILE
+      M   FILE MAPPING USED TO PROCESS FILE
+      R   FILE BEING ACCESSED IN 'RAW' MODE
+ 
+    ASSIGNED PHYSICAL FILE NAME                                   LOGICAL   UNIT  STATUS   ACCESS   RECL  FORM    FLAGS
+    ------------------------------------------------------------  --------  ----  -------  ------  -----  ------  -----
+    ./run_ucrm-9_flutter_coarse.f04                               LOGFL        4  NEW      SEQ      N/A   FMTD         
+    ./run_ucrm-9_flutter_coarse.f06                               PRINT        6  NEW      SEQ      N/A   FMTD         
+    c:/program files/msc.software/.../msc20242/nast/news.txt      INCLD1       9  OLD      SEQ      N/A   FMTD      R N
+    ./run_ucrm-9_flutter_coarse.plt                               PLOT        14  NEW      SEQ      N/A   UNFMTD   Z   
+    ./run_ucrm-9_flutter_coarse.op2                               OP2         12  NEW      SEQ      N/A   LTLEND   Z   
+    ./run_ucrm-9_flutter_coarse                                   OPCASE      22  UNKNOWN  SEQ      N/A   FMTD        N
+    ./run_ucrm-9_flutter_coarse                                   OUTPUT2F    19           SEQ      N/A   LTLEND      P
+    ./run_ucrm-9_flutter_coarse.des                               TOPDES      21  UNKNOWN  SEQ      N/A   FMTD        N
+    ./run_ucrm-9_flutter_coarse.mnf                               MNF             NEW      SEQ      N/A   UNFMTD       
+    ./run_ucrm-9_flutter_coarse.pch                               PUNCH        7  NEW      SEQ      N/A   FMTD     Z   
+    ./run_ucrm-9_flutter_coarse.xdb                               DBC         40  NEW      DIRECT   1024  LTLEND       
+    ./run_ucrm-9_flutter_coarse.asm                               ASM         16  NEW      SEQ      N/A   FMTD     Z   
+    ./run_ucrm-9_flutter_coarse.becho                             BULKECHO    18  NEW      SEQ      N/A   FMTD     Z   
+    ./run_ucrm-9_flutter_coarse.aeso                              AESO        23  NEW      SEQ      N/A   FMTD     Z   
+    ./run_ucrm-9_flutter_coarse.carve                             CARVE       24  NEW      SEQ      N/A   FMTD     Z   
+
+    FLAG VALUES ARE --
+      A   FILE HAS BEEN DEFINED BY AN 'ASSIGN' STATEMENT
+      D   FILE IS TO BE DELETED BEFORE RUN, IF IT EXISTS
+      N   'DEFER' SPECIFIED ON 'ASSIGN' STATEMENT OR FORCED FOR 'CHILD' PROCESSES
+      P   PREFIX FILE NAME FOR OUTPUT2F FILE(S)
+      R   FILE IS READ-ONLY
+      T   FILE IS TEMPORARY AND WILL BE DELETED AT END OF RUN
+      Z   FILE WILL BE DELETED AT END OF RUN IF ZERO-LENGTH
+
+    ** THE NATIVE MODE FOR SEQUENTIAL UNFORMATTED FILES ON THIS PLATFORM IS LITTLE-ENDIAN (64-BIT) (LTLE64)
+ 
+0    ** MASTER DIRECTORIES ARE LOADED IN MEMORY.
+        USER OPENCORE (HICORE)         =       12016  MB
+        EXECUTIVE SYSTEM WORK AREA     =           8  MB
+        MASTER(RAM)                    =           1  MB
+        SCRATCH(MEM) AREA              =          50  MB (     100 BUFFERS)
+        BUFFER POOL AREA (BPOOL4)      =        4026  MB (    8052 BUFFERS)
+        PERSISTENT MEMORY WORK AREA    =           0  MB
+
+        TOTAL MSC NASTRAN MEMORY LIMIT =       16105  MB
+
+
+ Day_Time  Elapsed     I/O_Mb      Del_Mb     CPU_Sec    Del_CPU    SubDMAP Line (S)SubDMAP/Module
+ 
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    XSEMDR   BGN
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    SEFLUTTR34   (S)SUPER1  BEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    PROCESS INPUT DATA STARTED  
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    SUPER1  34   (S)IFPL    BEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    IFPL    8    (S)IFPLIMPLBEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    IFPLIMPL120     IFP1    BEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    IFPLIMPL277  (S)IFPSTAR BEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    IFPSTAR 49      DBDELETEBEGN    
+ 15:09:51     0:00      319.0         0.0         0.1        0.0    IFPSTAR 50      NEWIFP  BEGN    
+ *** USER INFORMATION MESSAGE 200 (SCA.MDSolver.System.MemoryManager:MemoryManager::addPartition)
+A memory pool is provided by the application.
+Information: the application provided memory pool NastranMainPool will be used by the MDSolver service partition MDS00000.
+ *** SYSTEM INFORMATION MESSAGE 108 (SCA.MDSolver.Io.AccessAccess:AccessAccess)
+     The service SCA.MDSolver.Io.AccessAccess:AccessAccess has a partition name MDS00000 of size 1,200,000 bytes
+ *** USER INFORMATION MESSAGE 217 (SCA.MDSolver.Io.AccessAccess:AccessAccess::initPagingPool)
+     Static  working area for sdl : 100,000 INTEGER words, 800,000 bytes.
+ Dynamic working area for dbio: 548,816 INTEGER words, 4,390,528 bytes.
+ *** USER INFORMATION MESSAGE 218 (SCA.MDSolver.Io.AccessAccess:AccessAccess::initPagingPool)
+     AccessAccess service dbio paging pool initialized with maxbuf=4096 and maxddl=127604713
+ *** USER INFORMATION MESSAGE 207 (SCA.MDSolver.Io.AccessAccess:AccessAccess::StreamToBinary)
+     The stream input file: C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\run_ucrm-9_flutter_coarse.bdf 
+with include files path: . 
+was converted to its binary form in: c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.IFPDAT 
+using the schema contained in: c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/sss.IFPSDL for product: NASTRAN, version: 2024.2
+ *** USER INFORMATION MESSAGE 200 (SCA.MDSolver.System.MemoryManager:MemoryManager::addPartition)
+A memory pool is provided by the application.
+Information: the application provided memory pool NastranMainPool will be used by the MDSolver service partition MDS00001.
+ *** SYSTEM INFORMATION MESSAGE 205 (SCA.MDSolver.Util.QueryAccess:QueryAccess)
+The service SCA.MDSolver.Util.QueryAccess:QueryAccess has a partition name MDS00001 of size 65,536 bytes
+ *       COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY   *
+ *           1:AERO               3:CAERO1            74:CONM2            242:CORD2R         25055:CQUADR             1:EIGRL   
+ *           3:FLFACT             1:FLUTTER        23812:GRID             968:MAT2               2:MKAERO1            1:PAERO1  
+ *           9:PARAM            242:PSHELL            12:RBE2              62:RBE3               1:SET1            1400:SPC     
+ *           3:SPLINE1 
+ 15:09:52     0:01      319.0         0.0         0.4        0.3    IFPSTAR 50      NEWIFP  END     
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 66      IFPDR   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 82      IFPEXTRABEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 109     XSORT   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 119     IFP     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFP     
+ *       COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY          COUNT:ENTRY     *
+ *           9:PARAM             62:RBE3    
+ *    PARAM:  AUTOSPC   COUPMASS  GRDPNT    K6ROT     MAXRATIO  OGEOM     POST      PRTMAXIM  WTMASS                              *
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 120     APPEND  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 121     APPEND  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 122     APPEND  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 123     APPEND  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 125     COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 126     COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 127     COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 128     COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 129     SORTBULKBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 130     SORTBULKBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 131     SORTBULKBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 132     SORTBULKBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 171     MATGEN  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 187     NLSFLOW BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 192     IFPEXTRABEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 213     DBEQUIV BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPSTAR 246     SEPR1   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPLIMPL278     DBEQUIV BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPLIMPL388  (S)IFPMODGMBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPMODGM282  (S)IFPS    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    128  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    185     ODSCASE BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    221     IFPLC   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    223     PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    230  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    247     RMRGDROTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.4        0.0    IFPS    393     GP1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    398     GP2     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    601     TA0SP   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    890     SLDSKIN BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    905     EIGNEFF BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    927     MODGM2  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1153    M3DCONT1BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1271    DSGRDM  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1287 (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1288 (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1301    GP1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1395 (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS    1527    DBEQUIV BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM297     SEPR1   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM337     PROJVER BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM342     PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM383     PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM394  (S)IFPS1   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS1   17      SOLVIT  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPS1   52      DSGRDM  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM397  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM503     DTIIN   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM602  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM697     SERECHK BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPMODGM792     MATGEN  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPLIMPL402  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPLIMPL403  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    IFPLIMPL414     MATMOD  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PROPORTION PROGRESS BAR TIMES   
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PREPARING MODEL TOPOLOGY DATA   
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    SUPER1  72   (S)CMBLCHEKBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    SUPER1  86      DTIIN   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    SUPER1  177  (S)PHASE0  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  154  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  157  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  158  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  212  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  217     PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  219     PROJVER BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  221     PROJVER BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  248     DTIIN   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  250  (S)INITPOSTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    INITPOST22      OUTPUT2 BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  251     TRMUTIL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  261  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  262  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  263  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  264  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  265  (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  301     SEPR1   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  496     FMI3DR  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  557     COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  558  (S)PBULK   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  560     SEP1X   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  630     GP1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  636     GP2     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  733     TA1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  735     TASNP2  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  744     SEP1    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  879     TABPRT  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  880     SEP3    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  1093    PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  1182    PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  1184    PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  1847 (S)DMPGROUPBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    DMPGROUP37   (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2080 (S)SETQ    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2088 (S)PHASE0R BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 213     MRGCSTM BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 245     GP2     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 578     GP3     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 583     LCGEN   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 607  (S)BLDSETMTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 608  (S)BLDSETMTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 609  (S)BLDSETMTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 610  (S)BLDSETMTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0R 611  (S)BLDSETMTBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2110 (S)TESTBIT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2134    VECPLOT BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2270    BCDR    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2275    CASE    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2277    PVT     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2481    GP4     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2667    COPY    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2713 (S)CHKNOLINBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2755    BCDR    BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2781    TA1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2818 (S)SELA1   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2820    UPARTN  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    PHASE0  2944 (S)OUT2GEOMBEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    OUT2GEOM27      MAKEOLD BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    OUT2GEOM31      MAKEOLD BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    OUT2GEOM33      MAKEOLD BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    OUT2GEOM86      OUTPUT2 BEGN    
+ 15:09:52     0:01      319.0         0.0         0.5        0.0    OUT2GEOM90      OUTPUT2 BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    OUT2GEOM92      OUTPUT2 BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    OUT2GEOM94      OUTPUT2 BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    PHASE0  3014    AEMODEL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    PHASE0  3138    DBDELETEBEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    PHASE0  3220    GP1     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    PHASE0  3240 (S)AERO0   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   38      AEMODEL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   45      AEMODEL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   47      APD     BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   64      GI      BEGN    
+ *** USER INFORMATION MESSAGE 4157 (DFMSYM)
+     PARAMETERS FOR SPARSE DECOMPOSITION OF DATA BLOCK  SCRATCH ( TYPE=RSP ) FOLLOW
+                      MATRIX SIZE =       363 ROWS             NUMBER OF NONZEROES =      4506 TERMS
+           NUMBER OF ZERO COLUMNS =         0        NUMBER OF ZERO DIAGONAL TERMS =         0
+           ELIMINATION TREE DEPTH =       138
+                CPU TIME ESTIMATE =         0 SEC                I/O TIME ESTIMATE =         0 SEC
+       MINIMUM MEMORY REQUIREMENT =         0 MB                  MEMORY AVAILABLE =     12017 MB
+     MEMORY REQR'D TO AVOID SPILL =         2 MB              MEMORY USED BY BEND  =         0 MB
+    EST. INTEGER MEMORY IN FACTOR =         0 MB                EST. NONZERO TERMS =        12 K TERMS
+     ESTIMATED MAXIMUM FRONT SIZE =        51 TERMS                 RANK OF UPDATE =        64
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =         2 MB                MAXIMUM FRONT SIZE =        51 TERMS  
+         INTEGER MEMORY IN FACTOR =         0 MB           NONZERO TERMS IN FACTOR =        12 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =         2 MB
+ *** SYSTEM INFORMATION MESSAGE 4199 (PREFAC1)
+    THE ENTIRE SPARSE FACTOR HAS BEEN CACHED IN MEMORY FOR THE FBS.
+    ALL 36 FRONTAL MATRICES ARE STORED IN MEMORY.
+    MEMORY AVAILABLE: 12017 MB
+    MEMORY USED TO STORE THE ENTIRE FACTOR: 0 MB
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    FBSI BGN
+ *** USER INFORMATION MESSAGE 4157 (DFMSYM)
+     PARAMETERS FOR SPARSE DECOMPOSITION OF DATA BLOCK  SCRATCH ( TYPE=RSP ) FOLLOW
+                      MATRIX SIZE =       363 ROWS             NUMBER OF NONZEROES =      4506 TERMS
+           NUMBER OF ZERO COLUMNS =         0        NUMBER OF ZERO DIAGONAL TERMS =         0
+           ELIMINATION TREE DEPTH =       138
+                CPU TIME ESTIMATE =         0 SEC                I/O TIME ESTIMATE =         0 SEC
+       MINIMUM MEMORY REQUIREMENT =         0 MB                  MEMORY AVAILABLE =     12017 MB
+     MEMORY REQR'D TO AVOID SPILL =         2 MB              MEMORY USED BY BEND  =         0 MB
+    EST. INTEGER MEMORY IN FACTOR =         0 MB                EST. NONZERO TERMS =        12 K TERMS
+     ESTIMATED MAXIMUM FRONT SIZE =        51 TERMS                 RANK OF UPDATE =        64
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =         2 MB                MAXIMUM FRONT SIZE =        51 TERMS  
+         INTEGER MEMORY IN FACTOR =         0 MB           NONZERO TERMS IN FACTOR =        12 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =         2 MB
+ *** SYSTEM INFORMATION MESSAGE 4199 (PREFAC1)
+    THE ENTIRE SPARSE FACTOR HAS BEEN CACHED IN MEMORY FOR THE FBS.
+    ALL 36 FRONTAL MATRICES ARE STORED IN MEMORY.
+    MEMORY AVAILABLE: 12017 MB
+    MEMORY USED TO STORE THE ENTIRE FACTOR: 0 MB
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    FBSI BGN
+ *** USER INFORMATION MESSAGE 4157 (DFMSYM)
+     PARAMETERS FOR SPARSE DECOMPOSITION OF DATA BLOCK  SCRATCH ( TYPE=RSP ) FOLLOW
+                      MATRIX SIZE =       363 ROWS             NUMBER OF NONZEROES =      4506 TERMS
+           NUMBER OF ZERO COLUMNS =         0        NUMBER OF ZERO DIAGONAL TERMS =         0
+           ELIMINATION TREE DEPTH =       138
+                CPU TIME ESTIMATE =         0 SEC                I/O TIME ESTIMATE =         0 SEC
+       MINIMUM MEMORY REQUIREMENT =         0 MB                  MEMORY AVAILABLE =     12017 MB
+     MEMORY REQR'D TO AVOID SPILL =         2 MB              MEMORY USED BY BEND  =         0 MB
+    EST. INTEGER MEMORY IN FACTOR =         0 MB                EST. NONZERO TERMS =        12 K TERMS
+     ESTIMATED MAXIMUM FRONT SIZE =        51 TERMS                 RANK OF UPDATE =        64
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =         2 MB                MAXIMUM FRONT SIZE =        51 TERMS  
+         INTEGER MEMORY IN FACTOR =         0 MB           NONZERO TERMS IN FACTOR =        12 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =         2 MB
+ *** SYSTEM INFORMATION MESSAGE 4199 (PREFAC1)
+    THE ENTIRE SPARSE FACTOR HAS BEEN CACHED IN MEMORY FOR THE FBS.
+    ALL 36 FRONTAL MATRICES ARE STORED IN MEMORY.
+    MEMORY AVAILABLE: 12017 MB
+    MEMORY USED TO STORE THE ENTIRE FACTOR: 0 MB
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    FBSI BGN
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   94      MKCSTMA BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   98      GETMKL  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   102     MKCSTMA BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   105     AEMODEL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   109     AEMODEL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   113     DMIIN   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   114     MKCNTRL BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   115     MKCSTMA BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   118     MAKAEMONBEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   119     MAKCOMP BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   120     MAKCOMP BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   124     MAKMON  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   125     MRGMON  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   126     MONVEC  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   127     MKSTRP  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   128     MONVEC  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   129     MPYAD   BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   130     MRGMON  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   131     MONVEC  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   160     UPARTN  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   183     UPARTN  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   190     MAKMON  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   191     MRGMON  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   194     MONVEC  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   195     MONVEC  BEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   242     MKSPLINEBEGN    
+ 15:09:52     0:01      319.0         0.0         0.6        0.0    AERO0   249     GI      BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        5.8    AERO0   249     GI      END     
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    AERO0   252  (S)SPLINOUTBEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3241    MRGMON  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3243    MRGMON  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3253    BCDR    BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3338 (S)TESTBIT BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3368    OUTPUT2 BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3386    OUTPUT2 BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3390 (S)MODLOOP BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3391    OUTPUT2 BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3434    MATMOD  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE0  3435    MATMOD  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SUPER1  191  (S)SETQ    BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SUPER1  209  (S)PHASE1DRBEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1DR236     PVT     BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1DR245     PVT     BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1DR347  (S)SETQ    BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1DR382  (S)DBSETOFFBEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1DR385  (S)PHASE1A BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 106     SEPR1   BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 144  (S)XMTRXIN BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 354     TA1     BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 355     FEMCHECKBEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 450     MSGHAN  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    PHASE1A 453  (S)SEMG    BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SEMG    126     ELTPRT  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SEMG    134     MDENZO  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SEMG    136     MDENZO  BEGN    
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    GENERATING MODEL MATRICES   
+ 15:09:58     0:07      319.0         0.0         6.4        0.0    SEMG    155     EMG     BEGN    
+ 15:09:58     0:07      319.0         0.0         7.1        0.7    ASSEMBLING SYSTEM MATRICES  
+ 15:09:58     0:07      319.0         0.0         7.1        0.0    SEMG    434     EMA     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.2        0.1    ASSEMBLING SYSTEM MATRICES  
+ 15:09:59     0:08      319.0         0.0         7.2        0.0    SEMG    481     EMA     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.1    SEMG    481     EMA     END     
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG    547     MDENZO  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG    549  (S)XMTRXIN BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG    715     MGEN    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG    746  (S)SEMG1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG1   23      GPWG    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG1   24      OFP     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG1   49   (S)SEDAMP  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEMG    800     PROJVER BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 473     MSGHAN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 474     MSGHAN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 475  (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PROCESSING EXTERNAL LOADINGS
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 625     VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 687  (S)SELA1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 760  (S)SELA1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 960     AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 988     AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 1007    SEPR1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1A 1008    MKCSTMA BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1DR687     BCDR    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1DR716     PVT     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1DR726  (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1DR848     MATMOD  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1DR878  (S)PHASE1B BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    APPLYING RB CONSTRAINTS 
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    PHASE1B 94   (S)SEKR0   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEKR0   92   (S)XMCE1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    XMCE1   6    (S)AUTOM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    AUTOM   14      MCE1    BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  SCRATCH ( TYPE=RSP ) FOLLOW
+                     MATRIX SIZE =     444 ROWS             NUMBER OF NONZEROES =     224 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       0 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =       3 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       0 MB                EST. NONZERO TERMS =       1 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =       4 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =       3 MB                MAXIMUM FRONT SIZE =       4 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =       1 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =       5 MB
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEKR0   145     UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEKR0   148     UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.3        0.0    SEKR0   153     MCE2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.1    SEKR0   156     VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKR0   169     GPSP    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKR0   189     TABPRT  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    PHASE1B 164  (S)SEKMR   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKMR   25   (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKMR   35      MATMOD  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKMR   42   (S)SEKR    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKR    22   (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    APPLYING BOUNDARY CONSTRAINTS   
+ 15:09:59     0:08      319.0         0.0         7.4        0.0    SEKR    35      UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKR    40      VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKR    174  (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   43   (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   172  (S)SELA1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   173  (S)SELA1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   174  (S)SELA1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   179  (S)SEMRM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMRM   65   (S)SEMR2   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   22      UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   37      MCE2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   43      VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   44      OFP     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   45      VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   46      OFP     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   67      UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   77      VECPLOT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMR2   78      OFP     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEKMR   305  (S)XADD5   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 211  (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 216     UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 227  (S)SEGOA   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 256  (S)SEMRB   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMRB   20      UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMRB   146  (S)XADD5   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 284  (S)SEMRB   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMRB   20      UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    SEMRB   146  (S)XADD5   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 297  (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 1150    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 1151    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 1152    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 1169    AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.5        0.0    PHASE1B 1207    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.6        0.1    PHASE1B 1208    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.1    PHASE1B 1209    UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1230    SEPR1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1279 (S)SEGOA   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1283    MATREDU BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1294    MCE2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1297    TRNSP   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1298    ADD5    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1299    UPARTN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1396 (S)SEGOA   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1B 1397    SSG2    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1DR1238 (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1DR1243 (S)PHASE1C BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 26      MATMOD  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 72   (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 81   (S)SESUM   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 109     AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 113     AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 138     SEPR1   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    PHASE1C 151     TRNSP   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.1    PHASE1DR1269    BCDR    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    SEFLUTTR51      CASE    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    SEFLUTTR59      AEMODEL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    SEFLUTTR60      BCDR    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.7        0.0    SEFLUTTR61   (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    SEFLUTTR69   (S)DPD1    BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    DPD1    20   (S)PMLUSET BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    DPD1    67      DPD     BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    DPD1    147  (S)READAC  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    SEFLUTTR131  (S)MODEFSRSBEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODEFSRS53      TRMUTIL BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODEFSRS105  (S)TESTBIT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODEFSRS108  (S)SEGOA   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODEFSRS331  (S)MODERS  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODERS  26   (S)TESTBIT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODERS  58   (S)AUTOOMITBEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    AUTOOMIT11      MATMOD  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    AUTOOMIT27      MATMOD  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    NORMAL MODES STARTED
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODERS  70      MSGHAN  BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    MODERS  120  (S)XREAD   BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    XREAD   36   (S)TESTBIT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    XREAD   39   (S)TESTBIT BEGN    
+ 15:09:59     0:08      319.0         0.0         7.8        0.0    XREAD   130     READ    BEGN    
+ *** USER INFORMATION MESSAGE 4157 (DFMSYM)
+     PARAMETERS FOR SPARSE DECOMPOSITION OF DATA BLOCK  SCRATCH ( TYPE=RSP ) FOLLOW
+                      MATRIX SIZE =    137218 ROWS             NUMBER OF NONZEROES =   3844260 TERMS
+           NUMBER OF ZERO COLUMNS =         0        NUMBER OF ZERO DIAGONAL TERMS =         0
+           ELIMINATION TREE DEPTH =     18376
+                CPU TIME ESTIMATE =        85 SEC                I/O TIME ESTIMATE =         2 SEC
+       MINIMUM MEMORY REQUIREMENT =        23 MB                  MEMORY AVAILABLE =     12017 MB
+     MEMORY REQR'D TO AVOID SPILL =        51 MB              MEMORY USED BY BEND  =        23 MB
+    EST. INTEGER MEMORY IN FACTOR =       120 MB                EST. NONZERO TERMS =     29830 K TERMS
+     ESTIMATED MAXIMUM FRONT SIZE =      1252 TERMS                 RANK OF UPDATE =        64
+ 15:09:59     0:08      319.0         0.0         8.0        0.2    SPDC BGN TE=85      
+ 15:10:00     0:09      319.0         0.0         8.7        0.7    SPDC END
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =        51 MB                MAXIMUM FRONT SIZE =      1252 TERMS  
+         INTEGER MEMORY IN FACTOR =         8 MB           NONZERO TERMS IN FACTOR =     29830 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =        39 MB
+ *** SYSTEM INFORMATION MESSAGE 4199 (PREFACT)
+    THE ENTIRE SPARSE FACTOR HAS BEEN CACHED IN MEMORY FOR THE FBS.
+    ALL 8026 FRONTAL MATRICES ARE STORED IN MEMORY.
+    MEMORY AVAILABLE: 241 MB
+    MEMORY USED TO STORE THE ENTIRE FACTOR: 455 MB
+ 15:10:00     0:09      319.0         0.0         8.7        0.1    FBSI BGN
+ 15:10:00     0:09      319.0         0.0         8.8        0.1    FBSI BGN
+ 15:10:00     0:09      319.0         0.0         8.9        0.1    FBSI BGN
+ 15:10:00     0:09      319.0         0.0         9.0        0.1    FBSI BGN
+ 15:10:00     0:09      319.0         0.0         9.1        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.2        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.3        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.4        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.6        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.6        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.8        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0         9.9        0.1    FBSI BGN
+ 15:10:01     0:10      319.0         0.0        10.0        0.2    FBSI BGN
+ 15:10:02     0:11      319.0         0.0        10.1        0.1    FBSI BGN
+ 15:10:02     0:11      319.0         0.0        10.3        0.2    FBSI BGN
+ 15:10:02     0:11      319.0         0.0        10.5        0.2    SPDC BGN TE=85      
+ 15:10:02     0:11      319.0         0.0        11.1        0.6    SPDC END
+ *** USER INFORMATION MESSAGE 6439 (DFMSA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE SYM. DECOMPOSITION
+        SPARSE DECOMP MEMORY USED =        51 MB                MAXIMUM FRONT SIZE =      1252 TERMS  
+         INTEGER MEMORY IN FACTOR =         8 MB           NONZERO TERMS IN FACTOR =     29830 K TERMS
+   SPARSE DECOMP SUGGESTED MEMORY =        39 MB
+ *** SYSTEM INFORMATION MESSAGE 4199 (PREFACT)
+    THE ENTIRE SPARSE FACTOR HAS BEEN CACHED IN MEMORY FOR THE FBS.
+    ALL 8026 FRONTAL MATRICES ARE STORED IN MEMORY.
+    MEMORY AVAILABLE: 241 MB
+    MEMORY USED TO STORE THE ENTIRE FACTOR: 455 MB
+*** USER INFORMATION MESSAGE 5403 (LNNRIGL)
+    BREAKDOWN OF CPU TIME (SEC) DURING LANCZOS ITERATIONS:
+    OPERATION               REPETITIONS   AVERAGE      TOTAL
+    FBS (BLOCK SIZE=  7)            15      0.07       1.06
+    MATRIX-VECTOR MULTIPLY          36      0.00       0.06
+    SHIFT AND FACTOR                 2      0.66       1.31
+    LANCZOS RUN                      1      0.66       0.66
+ 15:10:02     0:11      319.0         0.0        11.1        3.3    XREAD   130     READ    END     
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    MODERS  124     MSGHAN  BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    MODERS  183     OFP     BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    MODERS  231  (S)SESUM   BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    MODEFSRS1114    DBEQUIV BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    SEFLUTTR143     VDR     BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    SEFLUTTR167     PVT     BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    SEFLUTTR168  (S)SETQ    BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    SEFLUTTR169  (S)PFAERO  BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  44      DMIIN   BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  57      AEMODEL BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  61      AEMODEL BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  68      MTRXIN  BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  70      DMIIN   BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  93      DMIIN   BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  123     MTRXIN  BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  125     DMIIN   BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  129     ADG     BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  427     AEMODEL BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  431     AEMODEL BEGN    
+ 15:10:02     0:11      319.0         0.0        11.1        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.3        0.2    PFAERO  480     AMG     END     
+ 15:10:03     0:12      319.0         0.0        11.3        0.0    PFAERO  482     ADD     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.3        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:03     0:12      319.0         0.0        11.3        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.5        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.5        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:03     0:12      319.0         0.0        11.5        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.7        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.7        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:03     0:12      319.0         0.0        11.7        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.9        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:03     0:12      319.0         0.0        11.9        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:03     0:12      319.0         0.0        11.9        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.1        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.1        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:04     0:13      319.0         0.0        12.1        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.3        0.2    PFAERO  480     AMG     END     
+ 15:10:04     0:13      319.0         0.0        12.3        0.0    PFAERO  482     ADD     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.3        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:04     0:13      319.0         0.0        12.4        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.5        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.5        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:04     0:13      319.0         0.0        12.6        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.7        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:04     0:13      319.0         0.0        12.7        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:04     0:13      319.0         0.0        12.8        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:04     0:13      319.0         0.0        13.0        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:04     0:13      319.0         0.0        13.0        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:04     0:13      319.0         0.0        13.0        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.2        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.2        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:05     0:14      319.0         0.0        13.2        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.4        0.2    PFAERO  480     AMG     END     
+ 15:10:05     0:14      319.0         0.0        13.4        0.0    PFAERO  482     ADD     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.4        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:05     0:14      319.0         0.0        13.4        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.6        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.6        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:05     0:14      319.0         0.0        13.6        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.8        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:05     0:14      319.0         0.0        13.8        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:05     0:14      319.0         0.0        13.9        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:05     0:14      319.0         0.0        14.1        0.2    PFAERO  482     ADD     BEGN    
+ 15:10:05     0:14      319.0         0.0        14.1        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:05     0:14      319.0         0.0        14.1        0.0    PFAERO  480     AMG     BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.2    PFAERO  480     AMG     END     
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    PFAERO  482     ADD     BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    PFAERO  484     DECOMP  BEGN    
+ *** USER INFORMATION MESSAGE 4216 (UDSFA)
+     PARAMETERS FOR SPARSE UNSYM. DECOMP OF DATA BLOCK  AJJT    ( TYPE=CSP ) FOLLOW
+                     MATRIX SIZE =     528 ROWS             NUMBER OF NONZEROES =  278256 TERMS
+          NUMBER OF ZERO COLUMNS =       0        NUMBER OF ZERO DIAGONAL TERMS =       0
+               CPU TIME ESTIMATE =       1 SEC                I/O TIME ESTIMATE =       0 SEC
+    ESTIMATED MEMORY REQUIREMENT =      10 MB                  MEMORY AVAILABLE =   12017 MB
+   EST. INTEGER MEMORY IN FACTOR =       3 MB                EST. NONZERO TERMS =     140 K TERMS
+    ESTIMATED MAXIMUM FRONT SIZE =     528 TERMS                 RANK OF UPDATE =      64
+ *** USER INFORMATION MESSAGE 6439 (UDSFA)
+     ACTUAL MEMORY AND DISK SPACE REQUIREMENTS FOR SPARSE UNSYM. DECOMPOSITION
+     SPARSE DECOMP MEMORY REQUIRED =      24 MB                MAXIMUM FRONT SIZE =     528 TERMS  
+          INTEGER MEMORY IN FACTOR =       0 MB           NONZERO TERMS IN FACTOR =     140 K TERMS
+    SPARSE DECOMP SUGGESTED MEMORY =      36 MB
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR174     CASE    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR175     PVT     BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR177     AEMODEL BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR179  (S)SETQ    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR228  (S)GMAX    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAX    34   (S)GET2PP  BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GET2PP  30   (S)XMTRXIN BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAX    96   (S)PARTGMA BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAX    98   (S)GMAM    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAM    161     MATGEN  BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAM    162     GKAM    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAM    171  (S)GETBSDMPBEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAM    323  (S)RSDAMP  BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    RSDAMP  117  (S)XADD5   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    GMAM    516  (S)ASSEMGMABEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    ASSEMGMA7    (S)XADD5   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    ASSEMGMA141  (S)XADD5   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    ASSEMGMA162  (S)XADD5   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    ASSEMGMA163  (S)XADD5   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    SEFLUTTR262  (S)FLUTTER BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    FLUTTER 32      MPYAD   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.3        0.0    FLUTTER 33      MPYAD   BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.4        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 56      AMP     BEGN    
+ *** USER INFORMATION MESSAGE 4234 (UDSFB)
+     UFBS METHOD S2 TIME ESTIMATE TO FORM SCRATCH  - CPU=     0, I/O=     0, TOTAL=     0, PASSES=   1
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 76      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 77      SDR1    BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 82      MATMOD  BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 83      MATMOD  BEGN    
+ 15:10:06     0:15      319.0         0.0        14.5        0.0    FLUTTER 89      FA1     BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        4.2    FLUTTER 89      FA1     END     
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    FLUTTER 99      COPY    BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    FLUTTER 100     COPY    BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    FLUTTER 101     COPY    BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    FLUTTER 104     FA2     BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    FLUTTER 129     ADR     BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    SEFLUTTR266     APPEND  BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    SEFLUTTR267     MODTRL  BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    SEFLUTTR275  (S)SESUM   BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    SEFLUTTR283  (S)PRTSUM  BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  31   (S)TESTBIT BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  56   (S)TESTBIT BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  57   (S)TESTBIT BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  58   (S)TESTBIT BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  59   (S)TESTBIT BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  72      OUTPUT2 BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  74      PROJVER BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  75      DBDICT  BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    PRTSUM  76      PRTPARM BEGN    
+ 15:10:10     0:19      319.0         0.0        18.7        0.0    SEFLUTTR284     EXIT    BEGN    
+
+*** SUMMARY OF COMPONENT SERVICES USAGE ACTIVITY ***
+
+           SERVICE                         LOAD  IMPLEMENTATION    GENERIC             COMPONENT  
+            NAME                           COUNT    LANGUAGE     LIBRARY NAME         LIBRARY NAME 
+
+SCA.Framework.ErrorPolicyManager             1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.Logger                         1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.MessageDispatcher              893     C++         SCA/...spatcher_30_0 c:/p...amework/MessageDispatcher_30_0.dll 
+SCA.Framework.ResourceManager                1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.SecurityManager                1       C++         SCAKernel            SCAKernel                                 
+SCA.Framework.ServiceManager                 22      C++         SCAKernel            SCAKernel                                 
+SCA.Framework.SharedLibraryManager           16      C++         SCAKernel            SCAKernel                                 
+SCA.Framework.TextTranslation                3       C++         SCAKernel            SCAKernel                                 
+SCA.MDSolver.Io.AccessAccess                 11      C++         SCA/...ssAccess_30_0 c:/p.../MDSolver/Io/AccessAccess_30_0.dll 
+SCA.MDSolver.Io.UtilAccess                   6       C++         SCA/...ilAccess_30_0 c:/p...CA/MDSolver/Io/UtilAccess_30_0.dll 
+SCA.MDSolver.Obj.DataAccess                  16      C++         SCA/...taAccess_30_0 c:/p...A/MDSolver/Obj/DataAccess_30_0.dll 
+SCA.MDSolver.Obj.FileAccess                  5       C++         SCA/...leAccess_30_0 c:/p...A/MDSolver/Obj/FileAccess_30_0.dll 
+SCA.MDSolver.Obj.InputFile                   1       C++         SCA/...nputFile_30_0 c:/p...CA/MDSolver/Obj/InputFile_30_0.dll 
+SCA.MDSolver.System.MemoryManager            2       C++         SCA/...yManager_30_0 c:/p...lver/System/MemoryManager_30_0.dll 
+SCA.MDSolver.System.PrintServer              14      C++         SCA/...ntServer_30_0 c:/p...Solver/System/PrintServer_30_0.dll 
+SCA.MDSolver.Util.AdsOpt                     2       C++         SCA/...r/Util/AdsOpt c:/p...8/lib/SCA/MDSolver/Util/AdsOpt.dll 
+SCA.MDSolver.Util.DML                        1       C++         SCA/...Util/Dml_30_0 c:/p...lib/SCA/MDSolver/Util/Dml_30_0.dll 
+SCA.MDSolver.Util.QueryAccess                3       C++         SCA/...ryAccess_30_0 c:/p...MDSolver/Util/QueryAccess_30_0.dll 
+SCA.MXP.MXPDOMParser                         7       C++         SCA/MXP_30_0         c:/p...20242/win64i8/lib/SCA/MXP_30_0.dll 
+SCA.Util.SystemUtils                         9       C++         SCA/...temUtils_30_0 c:/p.../lib/SCA/Util/SystemUtils_30_0.dll 
+
+ *** TOTAL DISK USAGE STATISTICS ***
+
+ +------------- MAXIMUM DISK USAGE -------------+
+    HIWATER               SUB_DMAP        DMAP
+       (MB)   DAY_TIME      NAME         MODULE
+      4.250   15:09:51    PREFACE     0  PREFACE 
+
+
+ *** DATABASE USAGE STATISTICS ***
+ 
+ +---------------- LOGICAL DBSETS ----------------+   +------------------------------ DBSET FILES -----------------------------+
+  DBSET     ALLOCATED  BLOCKSIZE       USED   USED     FILE      ALLOCATED  ALLOCATED    HIWATER       HIWATER  I/O TRANSFERRED
+             (BLOCKS)    (WORDS)   (BLOCKS)      %                (BLOCKS)       (GB)   (BLOCKS)          (GB)             (GB)
+ 
+  MASTER        25000      65536         75   0.30     MASTER        25000      12.21         82         0.040            0.002
+  DBALL      20000000      65536         12   0.00     DBALL      20000000    9765.62         12         0.006            0.002
+  OBJSCR        25000       8192        533   2.13     OBJSCR        25000       1.53        533         0.033            0.000
+  SCRATCH    40000100      65536         57   0.00    (MEMFILE         100       0.05        100         0.049            0.000)
+                                                       SCRATCH    20000000    9765.62       1064         0.520            0.000
+                                                       SCR300     20000000    9765.62       1345         0.657            0.000
+                                                                                                                 ==============
+                                                                                                          TOTAL:          0.006
+ 
+ *** BUFFER POOL AND SCRATCH 300 USAGE STATISTICS ***
+ 
+ +----------------- BUFFER POOL -----------------+      +-------------------------- SCRATCH 300 --------------------------+ 
+   OPTION        BLOCKS      BLOCKS      BLOCKS           OPTION    HIWATER               SUB_DMAP        DMAP     OPN/CLS
+  SELECTED     ALLOCATED     REUSED     RELEASED         SELECTED  (BLOCKS)   DAY_TIME      NAME         MODULE    COUNTER
+   BPOOL4          8052       56230           0              2        1345    15:10:02    XREAD     130  READ          2
+
+
+ *** SUMMARY OF PHYSICAL FILE I/O ACTIVITY ***
+
+ ASSIGNED PHYSICAL FILE NAME                                   RECL (BYTES)  READ/WRITE COUNTS   WSIZE  (WNUM)  MAP-I/O CNT
+ ------------------------------------------------------------  -----------  -------------------  -------------  -----------
+ c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.SCRATCH              524288          0/1               2MB ( 4)            1 (M)
+ c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.OBJSCR                65536          2/4             256KB ( 4)            1 (M)
+ c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.MASTER               524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.DBALL                524288          2/3               2MB ( 4)            1 (M)
+ c:/scratch/run_ucrm-9_flutter_coarse.T2284_44.SCR300               524288          0/1               2MB ( 4)            1 (M)
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MASTERA            65536         97/0            N/A            N/A          
+ c:/program files/.../2024.2/msc20242/win64i8/sss.MSCOBJ             65536        523/0            N/A            N/A          
+ 

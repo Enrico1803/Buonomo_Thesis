@@ -1,0 +1,159 @@
+MSC Nastran V2024.2 (Intel Windows 10 Enterprise 6.2 9200) Control File: 
+----------------------------------------------------------------- 
+$ sysfield=SCR*(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[2])
+$ sysfield=DBALL(RAW=YES,BUFFIO=YES,wnum=16,wsize=16mb) $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[3])
+Nastran BUFFSIZE=65537 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[6])
+JID='C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\run_ucrm-9_flutter_coarse.bdf'
+OUT='./run_ucrm-9_flutter_coarse'
+MEM=16105MB      $ 
+PMEM=0+
+MACH='Intel'
+OPER='Windows 10 Enterprise'
+OSV='6.2 9200'
+MODEL='Xeon/7723 (DMSM-BUONOMO)'
+NPROC='20'
+CONFIG=6
+NPROC=20
+symbol=DELDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/del' $(program default)
+symbol=DEMODIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/demo' $(program default)
+symbol=LM_NO_SNMP=1 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[10])
+symbol=MKL_INTERFACE_LAYER=ILP64 $(c:/program files/msc.software/msc_nastran/2024.2/conf/nast20242.rcf[1])
+symbol=SSSALTERDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/sssalter' $(program default)
+symbol=TPLDIR='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/tpl' $(program default)
+SDIR='c:/scratch/run_ucrm-9_flutter_coarse.T2284_44'
+DBS='c:/scratch/run_ucrm-9_flutter_coarse.T2284_44'
+SCR='yes'
+SMEM=100
+BPOOL=4026.2MB
+DMPMEM=estimate
+NEWDEL='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/sss'
+DEL='MSCDEF'
+SPOTWELD=''
+EMENGPU=''
+UDR=''
+DML=MSCDEF
+SDL=MSCDEF
+AUTH='27000@licensec7.isae.fr'
+AUTHQUE=20
+MSGCAT='c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/analysis.msg'
+MSGDEST='f06'
+NEWS='c:/program files/msc.software/msc_nastran/2024.2/msc20242/nast/news.txt'
+----------------------------------------------------------------- 
+MSC_ISHELLPATH=C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\actran\win64\Actran_2024.2\bin;C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\nast; 
+MSC_JIDPATH= 
+PATH=c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\nvidia;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\intel\bin64;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\lib;c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8;C:\Program Files\MSC.Software\Patran_x64\20242\bin;C:\SIMULIA\Commands;C:\Program Files\Microsoft MPI\Bin\;C:\Program Files\Semeru\jre-17.0.14.7-openj9\bin;C:\windows\system32;C:\windows;C:\windows\System32\Wbem;C:\windows\System32\WindowsPowerShell\v1.0\;C:\windows\System32\OpenSSH\;C:\Program Files\7-Zip;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files (x86)\wapt\bin;C:\Users\e.buonomo\.local\bin;C:\Users\e.buonomo\AppData\Local\Microsoft\WindowsApps;C:\Users\e.buonomo\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\e.buonomo\AppData\Local\GitHubCopilotCLI\;C:\Users\e.buonomo\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim 
+SCA_SERVICE_CATALOG=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res\SCAServiceCatalog.xml 
+SCA_RESOURCE_DIR=c:\program files\msc.software\msc_nastran\2024.2\msc20242\res 
+Cmd Line:    C:\Program Files\MSC.Software\MSC_Nastran\2024.2\msc20242\win64i8\nastran.exe run_uCRM-9_flutter_coarse.bdf 
+Current Dir: C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran 
+Time Cmd:    c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\msctime 
+Executable:  c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\analysis.exe 
+Arch= Kywd:  [Not specified]  
+MSC_MSG:     stderr  
+FPE:         yes  
+----------------------------------------------------------------- 
+Current resource limits:
+ Physical memory:                    32210 MB
+ Physical memory available:          16873 MB
+ Paging file size:                   37074 MB
+ Paging file size available:         14370 MB
+ Virtual memory:                 134217727 MB
+ Virtual memory available:       134213505 MB
+----------------------------------------------------------------- 
+System configuration:
+ Hostname:         DMSM-BUONOMO.mshome.net
+ Architecture:     win64i8
+ Platform:         Intel Windows 10 Enterprise 6.2 9200 (Windows Compute Cluster)
+ Model:            Xeon/7723
+ Clock freq.:      7714 MHz
+ Number of CPUs:   20
+ Number of CPUs:   0 ( limited by PBS )
+ Executable:       standard
+ Raw model ID:     6
+ Config number:    6
+ Physical memory:  32210 MB
+ Virtual memory:   37074 MB
+ Numeric format:   64-bit little-endian IEEE.
+ Bytes per word:   8
+ Disk block size:  512 bytes (64 words)
+ Remote shell cmd: "c:/program files/msc.software/msc_nastran/2024.2/msc20242/win64i8/mscrmtcmd.exe" (Windows non-CCS nodes, UNIX)
+                   <ccs_cmd> (Windows CCS nodes)
+----------------------------------------------------------------- 
+MSC Nastran started  Thu Dec 10 15:09:49 PM 2026 
+ 15:09:51  Beginning Analysis
+SCA Kernel 30.0.943723 successfully initialized
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\libimalloc.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_core.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_intel_thread.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\mkl_rt.2.dll" has been loaded.
+BLAS/LAPACK .dll "c:\program files\msc.software\msc_nastran\2024.2\msc20242\win64i8\MSCblas.dll" has been loaded.
+
+ 15:09:51  MSC Authorization Information - System Attributes (1004, 0)
+ 15:09:51  -----------------------------------------------------------
+  Date:          Thu Dec 10 15:09:51 2026
+  MSC Id:        00155de1c810 (ethernet) (Intel)
+  Hostname:      DMSM-BUONOMO (user e.buonomo, display DMSM-BUONOMO)
+  License files: 27000@licensec7.isae.fr
+  CEID:          004FE72D-40CEGGA3
+  User:          e.buonomo
+  Display:       DMSM-BUONOMO
+  LAPI Version:  LAPI 22.4.0 (CL df5c63aa) (FLEXlm 11.16.3.0)
+
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+  * *                                 * *
+  * *   MSC Customer Entitlement ID   * *
+  * *        004FE72D-40CEGGA3        * *
+  * *                                 * *
+  * * * * * * * * * * * * * * * * * * * *
+  * * * * * * * * * * * * * * * * * * * *
+
+ 15:09:51  MSC Authorization Information - License Expiration Warning (1009, 0)
+ 15:09:51  --------------------------------------------------------------------
+ 15:09:51  The license for Group MSCONE (MSC Nastran) expires in 21 days
+
+ 15:09:51  MSC Authorization Information - Checkout Successful (1016, 0)
+ 15:09:51  -------------------------------------------------------------
+ 15:09:51  Acquired 13 licenses for Group MSCONE (MSC Nastran) from license server on host licensec7.isae.fr
+
+
+ 15:09:51  MSC Authorization Information - License Expiration Warning (1009, 0)
+ 15:09:51  --------------------------------------------------------------------
+ 15:09:51  The license for Group MSCONE (MSC Nastran Aero - Basic) expires in 21 days
+
+ 15:09:51  MSC Authorization Information - Checkout Successful (1016, 0)
+ 15:09:51  -------------------------------------------------------------
+ 15:09:51  Acquired 3 licenses for Group MSCONE (MSC Nastran Aero - Basic) from license server on host licensec7.isae.fr
+
+
+Beginning bulk data processing using the IFPStar component.
+For more information on IFPStar, please see KB article KB8019200
+on our support pages, at http://simcompanion.hexagon.com.
+
+ 15:09:51  Reading INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_wingbox_coarse.bdf"
+ 15:09:51  78332 records read from INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_wingbox_coarse.bdf"
+ 15:09:51  Reading INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_LETE_masses_coarse.bdf"
+ 15:09:51  92 records read from INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_LETE_masses_coarse.bdf"
+ 15:09:51  Reading INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_engine_mass_coarse.bdf"
+ 15:09:51  54 records read from INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_engine_mass_coarse.bdf"
+ 15:09:51  Reading INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_fuel_mass_20_percent_coarse.bdf"
+ 15:09:51  217 records read from INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_fuel_mass_20_percent_coarse.bdf"
+ 15:09:51  Reading INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_aero_flutter_coarse.bdf"
+ 15:09:51  265 records read from INCLUDE file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\uCRM-9_aero_flutter_coarse.bdf"
+ 15:09:51  38 records read from JID file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\run_ucrm-9_flutter_coarse.bdf"
+ 15:09:51  A total of 78998 records were read from 6 files.
+
+Processing of bulk data entries is complete.
+
+ 15:09:58  Finite element model generation started.
+ 15:09:59  Finite element model generated 142872 degrees of freedom.
+ 15:09:59  Finite element model generation successfully completed.
+ 15:09:59  Solution of the system equations for normal modes started.
+ 15:10:02  Solution of the system equations for normal modes successfully completed.
+ 15:10:10  16 records read from JID file "C:\Users\e.buonomo\Desktop\uCRMbrutta\Coarse\SIm_Flutter_Nastran\run_ucrm-9_flutter_coarse.bdf"
+ 15:10:10  NSEXIT: EXIT(0)
+ 15:10:10  Analysis complete  0
+Real:       21.180 seconds ( 0:00:21.180)
+User:       18.500 seconds ( 0:00:18.500)
+Sys:         1.484 seconds ( 0:00:01.484)
+MSC Nastran finished Thu Dec 10 15:10:11 PM 2026 

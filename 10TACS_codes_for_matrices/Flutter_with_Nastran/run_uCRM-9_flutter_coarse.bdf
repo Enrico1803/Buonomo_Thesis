@@ -1,0 +1,41 @@
+$ Flutter analysis of the uCRM-9 coarse structural model.
+$ Same structural model as run_uCRM-9_modal_coarse.bdf (wingbox + LE/TE masses + engine + 20% fuel).
+$
+$
+$
+SOL 145
+CEND
+TITLE = uCRM-9 coarse - flutter p-k, Ma 0.85, h 11278 m
+ECHO = NONE
+RESVEC = NO
+SUBCASE 1
+   SUBTITLE = Symmetric flutter, 20 percent fuel, 30 modes
+   SPC = 1
+   METHOD = 10
+   FMETHOD = 100
+$
+BEGIN BULK
+$ Analysis parameters
+$
+$
+PARAM,AUTOSPC,NO
+PARAM,GRDPNT,1
+PARAM,K6ROT,1e5
+PARAM,OGEOM,YES
+PARAM,COUPMASS,-1
+PARAM,MAXRATIO,1.0e7
+PARAM,POST,-1
+PARAM   PRTMAXIM YES
+PARAM,WTMASS,1.0
+$
+$
+$
+INCLUDE 'uCRM-9_wingbox_coarse.bdf'
+INCLUDE 'uCRM-9_LETE_masses_coarse.bdf'
+INCLUDE 'uCRM-9_engine_mass_coarse.bdf'
+INCLUDE 'uCRM-9_fuel_mass_20_percent_coarse.bdf'
+INCLUDE 'uCRM-9_aero_flutter_coarse.bdf'
+$
+$
+$
+ENDDATA
