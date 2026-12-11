@@ -1,0 +1,9 @@
+In this case the Nastran simulation has been performed with a linear interpolation of the GAF matrices between 1 value of reduced frequency and the following one.
+
+
+Careful: even if the PK method varies the Velocity of the flow the aerodynamic matrices in this case are Always computed at Ma = 0.85 . 
+
+
+Moreover the flutter speed computed by Nastran is equal to 356 m/s.
+However at an altitude of 11276 meters this is equal to Ma = 1.21 . 
+Panel methods work only for subsonic cases and, therefore, the legitimacy of the results should be investigated.
