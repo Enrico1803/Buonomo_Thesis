@@ -32,23 +32,30 @@ MACH = [0.85]                                                                   
 K_RED = [0.0, 0.01, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.6]       # values of reduced frequency (k = omega c_ref / 2V ) at which the AIC matrices are computed
 C_REF = 8.30                                                                                    # mean aerodynamic chord
 DLM_KERNEL = "quartic"                                                                          # "quartic" or "parabolic"
-SPLINE = dict(method="rbf", basis="wendland_c2", support_radius=200.0, bias=(1.0, 100.0, 1.0),  # method: "rbf" or "tps2d_rigid_chord"
-              skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIBS", "WING_SPARS"))          # here you can say which is the set of structural nodes that have to be used for the splining
+
+SPLINE = dict(method="rbf", basis="wendland_c2", support_radius=200.0, bias=(1.0, 100.0, 1.0),  
+              skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIBS", "WING_SPARS"))          
+
+# method: "rbf" or "tps2d_rigid_chord"
+# type of basis: "wendland_c2", "tps", "gaussian", "wendland_c0", "wendland_c4"
+
+# set of structural nodes for the splining:
 # both skins, only at the rib and spar nodes: skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIBS", "WING_SPARS")
 # lower skin only, at rib and spar nodes only: skins=("WING_L_SKIN",), frame=("WING_RIBS", "WING_SPARS")
 # all the nodes of the lower skin: skins=("WING_L_SKIN",), frame=None
 # all the nodes of both the skins: skins=("WING_L_SKIN", "WING_U_SKIN"), frame=None
+
 TAG = f"{SPLINE['method']}_{SPLINE['basis']}"
 N_MODES = 30                                                                                    # number of structural modes in GAF
 # -------------------------------------------------------------------
 
 os.makedirs(AERO_RESULTS, exist_ok=True)
 
-# 1) Aerodynamic mesh
-corners, ids = ua.read_caero1(CAERO1_FILE)                                                      # the CAERO1 file is read. output: corners of the panels and IDs of each panel
-ag = ua.build_aerogrid(corners, ids)                                                            # for each panel computes: area, chord, norma, i, k and j points
-ag_full = ua.full_span_aerogrid(corners)                                                        # the full wing is buildt (necessary to compute the AIC matrices)
-np.savez(os.path.join(AERO_RESULTS, "aerogrid.npz"), **{k: v for k, v in ag.items() if k != "n"}) # all these infos are saved in aerogrid.npz
+# 1) Aerodynamic mesh -------------------------------------------------------------------
+corners, ids = ua.read_caero1(CAERO1_FILE)                                                          # the CAERO1 file is read. output: corners of the panels and IDs of each panel
+ag = ua.build_aerogrid(corners, ids)                                                                # for each panel computes: area, chord, norma, i, k and j points
+ag_full = ua.full_span_aerogrid(corners)                                                            # the full wing is buildt (necessary to compute the AIC matrices)
+np.savez(os.path.join(AERO_RESULTS, "aerogrid.npz"), **{k: v for k, v in ag.items() if k != "n"})   # all these infos are saved in aerogrid.npz
 
 print(f"1) {ag['n']} panels on the half wing, total area is {ag['A'].sum():.2f} m^2 + there are also {ag['n']} mirrored panels for the symmetry)")
 

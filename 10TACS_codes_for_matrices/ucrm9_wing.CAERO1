@@ -1,4 +1,4 @@
-$ CAERO1 semiala uCRM-9
+$ CAERO1 halfwing uCRM-9
 $
 $ CAERO1 ; panel ID  ; property ID ; ref system ; span panels       ; chord panels ; ...      ; ...
 $	   x root LE ; y root LE   ; z root LE  ; root chord length ; x tip LE     ; y tip LE ; z tip LE ; tip chord length

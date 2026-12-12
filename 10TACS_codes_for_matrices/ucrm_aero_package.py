@@ -16,11 +16,12 @@ Functions:
   8. modal_translations(...)                    translations of the spline nodes taken from eigenvectors.npy / etichette_f.npy
   9. generalized_aero_forces(...)               generalized aerodynamic forces Qhh(Ma, k) = Phi^T (aero) Phi
 
-Conventions (same as PanelAero / Nastran):
-  - axes: x downstream, y towards the right wing tip, z up
-  - downwash w_j positive = positive angle of attack ; Delta cp = Qjj @ (w_j / V) ; force of a panel = q * Delta cp * A * N
-  - reduced frequency k = omega * c_ref / (2 V)  (Nastran definition). PanelAero instead wants omega / V = 2 k / c_ref:
-    the conversion is done inside aic_symmetric().
+Conventions:
+    axes: x downstream, y towards the right wing tip, z up
+    downwash w_j positive = positive angle of attack ; 
+    Delta Cp = Qjj * w_j / V
+    aerodynamic force acting on a panel = q * Delta cp * A * N
+    reduced frequency k = omega * c_ref / (2 V)  (Nastran definition). PanelAero instead wants omega / V = 2 k / c_ref: conversion done inside aic_symmetric().
 """
 
 import copy
@@ -33,10 +34,12 @@ from scipy.linalg import lu_factor, lu_solve
 # ---------------------------------------------------------------------------
 # 1. CAERO1 READING
 # ---------------------------------------------------------------------------
-
 def _nastran_float(s):
     """
     Converts a Nastran number into a float that can be read by Python.
+
+    Input: nastran number
+    Output: float
     """
     s = s.strip()       # erases the empty spaces at the beginning, and end, of a line
     if s == "":
@@ -63,8 +66,8 @@ def _fields(line):
 
 def read_caero1(path):
     """
-    Input: the path of a file with CAERO1 cards.
-    Output: ID of each panel, its corners and their coordinates (n_panels, 4, 3)
+    Input: the path of a CAERO1 file.
+    Output: ID of each panel, its 4 corners and their coordinates (n_panels, 4, 3)
 
          4 o---------o 3        1 = leading edge of the root
            |         |          2 = trailing edge of the inner side
@@ -73,8 +76,7 @@ def read_caero1(path):
          1 o---------o 2
 
     l is the point where there is the line of vortices or doublets
-    j is the control point: the point where it is required that the flow follow the surface. 
-
+    j is the control point: the point where it is required that the flow follow the surface.
     """
     with open(path) as fid:
         lines = [l for l in fid if l.strip() and not l.lstrip().startswith("$")]    # the CAERO1 file is read. the comments and the empty lines are ignored
@@ -129,19 +131,20 @@ def build_aerogrid(corners, ids=None):
     |               b1 | l.      .k  .j  | b2         3 = TE of the outer side
     |                  |  |              |
     |                  |  .P1_____       |            4 = LE of the outer side (tip)
-    |______x         1 o-----------------o 2
+    |_______x        1 o-----------------o 2
                                 l1
 
     Input: panelization obtained with read_caero1 function (corners and ID of each panel)
-    Output: for each panel: ID, lm (vector where l, k, j lay), area, unit normal, positions of l,k and j,
+    Output: for each panel: ID, lm (vector where the 3 points l, k, j lay), area, unit normal, positions of l,k and j,
             numbers of panels and position of all the corners
     """
     p1, p2, p3, p4 = corners[:, 0], corners[:, 1], corners[:, 2], corners[:, 3]     # the 4 corners are separated
     l1, l2, b1, b2 = p2 - p1, p3 - p4, p4 - p1, p3 - p2                             # computation of the edge vectors
     lm, bm = 0.5 * (l1 + l2), 0.5 * (b1 + b2)                                       # computation of the mean vectors of each panel
     N = np.cross(l1, b1)                                                            # normal to the plane that contains these 2 vectors (cross product between the two)
-    N = N / np.linalg.norm(N, axis=1)[:, None]                                      # each normal is normalized with its own euclidean norm
+    N = N / np.linalg.norm(N, axis=1)[:, None]                                      # each normal vector is normalized with its own euclidean norm
     n = len(corners)                                                                # number of grid nodes
+
     return {"ID": np.arange(n) if ids is None else np.asarray(ids),
             "l": lm[:, 0].copy(),                                   # mean chord of the panel
             "A": np.linalg.norm(np.cross(lm, bm), axis=1),          # area of the panel
@@ -151,8 +154,8 @@ def build_aerogrid(corners, ids=None):
             "offset_j": p1 + 0.75 * lm + 0.5 * b1,                  # 75% chord
             "offset_P1": p1 + 0.25 * l1,                            # P1 is one end of the doublet / vortex line
             "offset_P3": p4 + 0.25 * l2,                            # P3 is the other end of the doublet / vortex line
-            "n": n,
-            "corners": corners}
+            "n": n,                                                 # number of panels
+            "corners": corners}                                     # coordinates of all the corners
 
 
 
@@ -172,6 +175,7 @@ def full_span_aerogrid(corners):
     This function build the aerogrid of the complete wing.
 
     It is necessary to consider the whole wing, and not just half, becuase in a panel method every panel induces a veocity on the others.
+    Due to this the results obtained using only 1 half of the wing would not be realistic.
 
     Even if the full wing is regarded the number of unknown is not incremented.
     That's because the motion is considered either symmetric or antisymmetric.
@@ -187,7 +191,7 @@ def full_span_aerogrid(corners):
 def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", method="quartic", verbose=True):
     """
     Qjj of the half wing for every Mach number and every reduced frequency k = omega c_ref / (2V).
-    Delta cp (n) = Qjj (n x n) * w_j / V (n)
+    Delta cp = Qjj (n x n) * w_j / V
 
     
     w_j is the downwash: velocity of the flow normal to the surface of the panel. Derives from the movement of the structure.
@@ -200,7 +204,12 @@ def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", m
         symmetric motion     : Qjj = Q_RR + Q_RL
         antisymmetric motion : Qjj = Q_RR - Q_RL
 
-    Output: complex array (n_Ma, n_k, n, n).
+
+    Full explanation of the "method" at https://elib.dlr.de/136536/
+    "method" selects how the kernel of the DLM is integrated along the doublet line of each panel. It can be either "quartic" or "parabolic"
+
+    Output: complex array of dimension (n_Ma, n_k, n panels half wing, n panels half wing).
+            For each pair of Mach and K it contains the AIC matrix of the right halfwing
     """
     from panelaero import VLM, DLM
 
@@ -226,15 +235,14 @@ def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", m
 
 
 # ---------------------------------------------------------------------------
-# 4. STRUCTURAL NODES (reading of the wingbox bdf)
+# 4. STRUCTURAL NODES
 # ---------------------------------------------------------------------------
 
 def read_wingbox(path):
     """
-    Reader of uCRM-9_wingbox_coarse.bdf.
-    uCRM-9_wingbox_coarse.bdf is enough because the wingbox is the only component that gets meshed.
+    Reader of uCRM-9_wingbox_coarse.bdf (only this bdf because the wingbox is the only component that gets meshed)
 
-    Output: dictionary with grid ids, coordinates, elements, family of every pid and SPC dofs of every grid.
+    Output: dictionary with structural nodes ids, coordinates, elements, family of every pid and SPC dofs of every grid.
     """
     grids, quads, family, spc = {}, [], {}, {}
     current = None
@@ -277,9 +285,8 @@ def read_wingbox(path):
 def spline_nodes(wingbox, skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIBS", "WING_SPARS")):
     """
     This function decides which structural nodes can be used as center of the spline.
-    It uses as structural nodes the skin nodes that are also on ribs or spars.
 
-    Notice that this function works only if the bdf file has a classificaton of the different families
+    Notice that this function works only if the bdf file has a classificaton of the different families (like in the uCRM9 case)
 
     Output: grid ids and coordinates (n_s, 3).
     """
@@ -357,7 +364,8 @@ BASIS = {"wendland_c2": _wendland_c2, "tps": _thin_plate, "gaussian": _gaussian,
 def _distance(A, B, bias):
     """
     Input: A and B are 2 sets of nodes, bias has a weight for each coordinate
-    
+    Output: biased distance between the 2 points A and B
+
     Biased norm: sqrt(kx dx^2 + ky dy^2 + kz dz^2), bias = (kx, ky, kz).
     The coefficients is a measure of how much a given axis direction is insignificant for building the interpolation.
 
@@ -413,7 +421,7 @@ def rbf_coupling_matrix(xs, xa, basis="wendland_c2", support_radius=200.0, bias=
 
 def box_edges(wingbox, front="WING_SPARS/LE_SPAR", rear="WING_SPARS/TE_SPAR", band=0.4):
     """
-    This function identifies the average position of the spar nodes along x in function of their position along y.
+    This function identifies the average position of the spar nodes. Booth x and y coordinates.
     Its like if we were drawing 2 lines that allow to understand where the front and rear spar are positioned.
 
     Input: dictionary with the infos regarding the structural mesh, family name of front and rear spar
@@ -455,15 +463,14 @@ def _rigid_chord_rows(H_of, P, edges, margin):
 def aero_spline(wingbox, aerogrid, method="rbf", basis="wendland_c2", support_radius=200.0, bias=(1.0, 100.0, 1.0),
                 margin=0.02, skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIBS", "WING_SPARS")):
     """
-    This function actuallu builds the H matrix for the splining.
-
-    Input: structural mesh, aerodynamic mesh, method, rbf type, support radius, bias for the distance, margin (used only by tps2d_rigid_chord)
-
+    This function actually builds the H matrix for the splining.
     It gives H at the 25% points (l, where the force acts) and at the 75% points (j, where the downwash is imposed).
 
-    method = "rbf"
-    method = "tps2d_rigid_chord"
-    Comparing the two methods on the real modes gives an estimate of the influence of the spline on Qhh and on the flutter speed
+    Input: structural mesh, aerodynamic mesh, method, rbf type, support radius, bias for the distance, margin (used only by tps2d_rigid_chord) and which sets of structural nodes should be used for the splining
+
+    method = "rbf": rbf approach explaind in Rendall and Allen paper
+    
+    method = "tps2d_rigid_chord": tps in the xy plane, only structural nodes of the bottom skin, no biased norm. This is Nastran approach
     """
     n = aerogrid["n"]                                                                               # panels number       
     pts = np.vstack([aerogrid["offset_l"], aerogrid["offset_j"]])                                   # array with all the l and j points of the aerodynamic mesh
@@ -476,11 +483,11 @@ def aero_spline(wingbox, aerogrid, method="rbf", basis="wendland_c2", support_ra
     elif method == "tps2d_rigid_chord":
         ids, xs = spline_nodes(wingbox, skins=("WING_L_SKIN",))
         edges = box_edges(wingbox)
-        H = _rigid_chord_rows(lambda P: rbf_coupling_matrix(xs[:, :2], P[:, :2], basis="tps", bias=(1.0, 1.0)),
-                              pts, edges, margin)
+        H = _rigid_chord_rows(lambda P: rbf_coupling_matrix(xs[:, :2], P[:, :2], basis="tps", bias=(1.0, 1.0)), pts, edges, margin)
         options = {"margin": margin}
     else:
         raise ValueError(method)
+    
     return {"grid_ids": ids, "xyz": xs, "H_l": H[:n], "H_j": H[n:], "method": method, "options": options,
             "dx_lj": aerogrid["offset_j"][:, 0] - aerogrid["offset_l"][:, 0]}
 
@@ -491,7 +498,7 @@ def aero_spline(wingbox, aerogrid, method="rbf", basis="wendland_c2", support_ra
 
 def modal_translations(Phi_f, labels_f, grid_ids, spc):
     """
-    This function, starting from the modal eigenvectors computed by TACS, identifies the structural displacement u_s that are necessary to find the aerodynamic ones: u_a = H u_s
+    This function, using TACS eigenvectors, identifies the structural displacement u_s necessary to find the aerodynamic ones: u_a = H u_s
 
     Input:
         Phi_f:      eigenvector matrix (n_f, m). Every column is a mode. Every row is a dof of the set f
@@ -499,9 +506,8 @@ def modal_translations(Phi_f, labels_f, grid_ids, spc):
         grid_ids:   IDs of the center of each spline
         spc:        dictionary with the set of all the constrained dofs
     Output   : U (3, n_s, m) = translations u_x, u_y, u_z of the spline nodes.
-    A dof that is not in the f set must be constrained by an SPC (displacement = 0). No wingbox node is RBE-dependent in
-    the uCRM-9 coarse (the RBE2/RBE3 dependent nodes are the mass nodes); if this changes, an error is raised.
     """
+
     row = {(int(g), int(c)): r for r, (g, c) in enumerate(labels_f)}        # dictionary that states every node dof to which row of labels_f is related
     U = np.zeros((3, len(grid_ids), Phi_f.shape[1]))                        # array for the final result
     missing = []
@@ -515,8 +521,7 @@ def modal_translations(Phi_f, labels_f, grid_ids, spc):
                 missing.append((int(g), c))
     
     if missing:
-        raise ValueError(f"{len(missing)} dofs are neither in the f set nor constrained by SPC, e.g. {missing[:5]}: "
-                         "they are probably RBE-dependent, use DOF.expand() of ucrm_tacs_package to get them")
+        raise ValueError(f"{len(missing)} dofs are neither in the f set nor constrained by SPC.")
     return U
 
 

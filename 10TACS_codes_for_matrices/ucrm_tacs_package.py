@@ -9,7 +9,6 @@ Functions:
   3. DOF                            erases the RBE and the SPC
   4. natural_modes(...)             eigenvalues and eigenvectors of Kff and Mff
   5. set_thicknesses(...)           chenges the thickness (project variables)
-  6. prodotto_dK / prodotto_dM      analitical derivatives analitiche  psi^T (dK/dx) phi
 """
 
 import io                           # Necessary to write text
