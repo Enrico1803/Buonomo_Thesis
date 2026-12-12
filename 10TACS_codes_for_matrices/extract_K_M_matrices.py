@@ -2,8 +2,14 @@
 This python file extracts M and K matrices of the structural model.
 
   K, M      : complete set of TACS (equal to the G set + the nodes related to the multipliers that represent the RBE)
-  Kff, Mff  : F set (without multipliers, no RBE and no SPC). These are the "normal" matrices that we use.
+  Kff, Mff  : F set (without multipliers, no RBE and no SPC). These are the "normal" matrices.
 
+Type of sets:
+    G = all  the dofs of the structure
+    M = dofs that depend on the RB constraints (RBE2 and RBE3)
+    N = G-M
+    S = dofs that depend on the SPC
+    F = what remains = G - M - S
 """
 
 import os
@@ -16,20 +22,20 @@ import ucrm_tacs_package as ut
 os.makedirs(ut.RESULTS, exist_ok=True)
 # ----------------------------------------
 
-MODEL = "exact"       # "exact" is the model with 3 layers; "automatic" is the standard one of TACS
+MODEL = "automatic"       # "exact" is the model with 3 layers; "automatic" is the standard one of TACS
 
-# 1) Model creation
+# 1) Model creation ---------------------------------------------------------------------------------
 t0 = time.time()
 fea = ut.model_creation(ut.MODEL_BDF, model=MODEL)
 print(f"The {MODEL} model has been buildt in {time.time() - t0:.1f} s")
 
-# 2) K and M assembly
+# 2) K and M assembly ---------------------------------------------------------------------------------
 t0 = time.time()
 K, M = ut.KM_ASSEMBLY(fea)
 print(f"K and M assembled in {time.time() - t0:.1f} s")
 print("The matrices dimension is:", K.shape, ". There are ", K.nnz, " non null terms of K.")
 
-# 3) From g set to f set (RBE and SPC removed)
+# 3) From g set to f set (RBE and SPC removed) --------------------------------------------------------
 t0 = time.time()
 Kff, Mff = ut.DOF(fea, K).reduce(K, M)
 print(f"The reduction from g to f set happens in {time.time() - t0:.1f} s")
@@ -38,14 +44,14 @@ print("The dofs related to RBE constraints are:", len(ut.DOF(fea, K).dependant_d
 print("The constrained dofs (related to SPC constraints) are:", len(ut.DOF(fea, K).dof_spc))
 print("The f set matrix is of dimension:", Kff.shape)
 
-# 4) Eigenvalue problem - first 30 modes
+# 4) Eigenvalue problem - first N_MODES modes ----------------------------------------------------------
 N_MODES = 30
 t0 = time.time()
 lam, Phi = ut.natural_modes(Kff, Mff, n_modes=N_MODES)
 freq = ut.hz_frequencies(lam)
 print(f"{N_MODES} modes computed in {time.time() - t0:.1f} s")
 
-# 5) Save in .npz
+# 5) Save in .npz --------------------------------------------------------------------------------------
 sp.save_npz(os.path.join(ut.RESULTS, "Kff.npz"), Kff)
 sp.save_npz(os.path.join(ut.RESULTS, "Mff.npz"), Mff)
 np.save(os.path.join(ut.RESULTS, "etichette_f.npy"), ut.DOF(fea, K).etichette_f)               
