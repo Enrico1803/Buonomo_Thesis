@@ -1,8 +1,8 @@
 """
 This python file extracts M and K matrices of the structural model.
 
-  K, M      : complete set of TACS (equal to the G set + the nodes related to the multipliers that represent the RBE)
-  Kff, Mff  : F set (without multipliers, no RBE and no SPC). These are the "normal" matrices.
+  K, M      : complete set of TACS (= to G set + the nodes related to the multipliers that represent the RBE)
+  Kff, Mff  : F set matrices. These are the "normal" matrices.
 
 Type of sets:
     G = all  the dofs of the structure
@@ -22,7 +22,7 @@ import ucrm_tacs_package as ut
 os.makedirs(ut.RESULTS, exist_ok=True)
 # ----------------------------------------
 
-MODEL = "automatic"       # "exact" is the model with 3 layers; "automatic" is the standard one of TACS
+MODEL = "automatic"       # "exact" is the model with 3 layers; "automatic" is TACS standard 
 
 # 1) Model creation ---------------------------------------------------------------------------------
 t0 = time.time()

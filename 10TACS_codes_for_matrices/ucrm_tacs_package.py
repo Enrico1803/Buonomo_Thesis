@@ -1,5 +1,5 @@
 """
-ucrm_tacs.py is composed by instruments that are ncessary to obtain M and K matrices and to compute the derivatives with respect to the thicknesses.
+ucrm_tacs.py is composed by instruments that are necessary to obtain M and K matrices.
 
 This file should NOT be run on its own. It is imported by the other scripts.
 
@@ -22,18 +22,18 @@ import pyNastran.bdf.bdf as pnb
 from tacs import pyTACS, TACS, constitutive, elements
 
 
-# CHOLMOD (in scikit-sparse) makes the factorization faster. If it isnt present it is possible to use SuperLU from scipy (slower)
+# CHOLMOD (in scikit-sparse: library to deal with sparse matrices) makes the factorization faster.
 try:                                    
-    from sksparse.cholmod import cho_factor as _cho_factor
+    from sksparse.cholmod import cho_factor 
 
     def _cholmod(A):
-        return _cho_factor(A).solve
+        return cho_factor(A).solve
 except ImportError:
-    try:                                # versioni precedenti
-        from sksparse.cholmod import cholesky as _cholesky
+    try:                                        # try with previous version
+        from sksparse.cholmod import cholesky
 
         def _cholmod(A):
-            return _cholesky(A)
+            return cholesky(A)
     except ImportError:
         _cholmod = None
 
@@ -303,51 +303,55 @@ class DOF:
 class Factorization:
     """
     After the reduction to the f set the eigenvalue problem consists in solving:
-    K phi = lambda M phi where lambda = omega^2
 
-    The idea consists in solving:
-    (K - sigma M) x = b.
+    K phi = lambda M phi    where   lambda = omega^2
 
-    Lanczos, the algorithm inside eigsh, finds before the modes with a high frequency and only later the ones with a low frequency value.
-    The shift - invert technique inverts the spectre and allows to find before the eigenvalues with a small frequency.
+    The objective consists in identifying the first n_modes eigenvalues and eigenvectors
+
+    The problem is that solving the eigenvalue problem is very heavy and complicated. 
+    For this reason the shift-invert algorithm is implemented.
+    This algorithm allows to identify the closest eigenvalues to a certain value sigma. Therefore setting sigma = 0 allows to find the first eigenvalues and eigenvectors of the wing.
+
+
+    Procedure:
+        K phi = lambda M phi
+        => (K - sigma M) phi = (lambda - sigma) M phi
+        => (K - sigma M)^-1 M phi = 1 / (lambda - sigma) phi
+
+        The eigenvectors are the same (phi) while the eigenvalues now are: mu_i = 1 / (lambda_i - sigma)
+    
+
+    The smallest eigenvalues of the original problem become those with the largest modulus in the transformed problem.
+
+    Lanczos (the algorithm inside eigsh) finds before the modes with a high frequency (which="LM") and only later the ones with a low frequency value.
 
     The problem is that (K - sigma M)^-1 is very heavy to compute (necessary to solve the linear system written above).
-    
-    The idea consist in factorizing just once: (K - sigma M) = L L^T
-    
+    The idea consist in factorizing just once: (K - sigma M) = L L^T since this matrix (in the underlying code expressed as A) is always the same if K and M matrices do not change.
     self.solve contains the factorization, which has already been performed.
     """
 
     def __init__(self, Kff, Mff, sigma):
         A = (Kff - sigma * Mff).tocsc()                                 # tocsc converts A matrix in Compressed Sparse Column format
         if _cholmod is not None:
-            self.solve = _cholmod(A)
+            self.solve = _cholmod(A)                                    # A = L L^T
         else:
             self.solve = sla.splu(A, permc_spec="MMD_AT_PLUS_A").solve
 
 
 def natural_modes(Kff, Mff, n_modes=10, sigma=-1.0, fatt=None):
-    """
-    First n_modes eigenvalues and eigenmodes.
-
-    K phi = lambda M phi    ,   lambda = omega^2    ,   Phi^T M Phi = I ,   Phi^T K Phi = omega^2
-
-    The shift-invert technique is used.
-    This allows to identify the closest eigenvalues to a certain value sigma. Setting sigma = 0 this allows to find the first eigenvalues and eigenvectors.
-    
-    K phi = lambda M phi --> (K - sigma M) phi = (lambda - sigma) M phi --> (K - sigma M)^-1 M phi = 1 / (lambda - sigma) phi --> v_i = 1 / (lambda_i - sigma)
-    """
     if fatt is None:
         fatt = Factorization(Kff, Mff, sigma)
     n = Kff.shape[0]
-    # LinearOperator is an operator that behaves like a matrix without the need of computing this matrix (can be expensive)
-    # In this case it behaves as (K − σM)⁻¹ whithout computing this matrix
+    
+    # LinearOperator is an operator that behaves like a matrix without the need of computing this matrix (procedure that can be expensive)
+    # In this case it behaves as (K − sigma M)^-1 whithout computing this matrix
     OPinv = sla.LinearOperator((n, n), matvec=fatt.solve, dtype=float)      
-    lam, Phi = sla.eigsh(Kff, k=n_modes, M=Mff, sigma=sigma, OPinv=OPinv,
-                         which="LM", tol=1e-12)
+    
+    lam, Phi = sla.eigsh(Kff, k=n_modes, M=Mff, sigma=sigma, OPinv=OPinv, which="LM", tol=1e-12)        # resolution of the eigenvalue problem
     
     order = np.argsort(lam)
     lam, Phi = lam[order], Phi[:, order]
+    
     Phi = Phi / np.sqrt(np.einsum("ij,ij->j", Phi, Mff @ Phi))              # normalization of the eigenvectors wrt the mass
     return lam, Phi
 
@@ -363,7 +367,6 @@ def hz_frequencies(lam):
 # ---------------------------------------------------------------------------
 # 5. DESIGN VARIABLES
 # ---------------------------------------------------------------------------
-
 def set_thickness(fea, x):
     """
     Assign the vector of x-thicknesses to TACS (one per PSHELL).

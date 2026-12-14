@@ -6,10 +6,10 @@ This file should NOT be run on its own. It is imported by extract_AIC_Qhh.py.
 
 Functions:
   1. read_caero1(...)                           reads the CAERO1 cards and identifies the 4 corner points of every aerodynamic panel
-  2. build_aerogrid(...)                        builds the "aerogrid" dictionary used by PanelAero (points l, k, j, P1, P3, normals...)
-  3. mirror_left(...)                           creates the left half wing, defined from left to right (normals pointing up)
-  4. aic_symmetric(...)                         symmetric AIC matrices Qjj(Ma, k) of the half wing
-  5. read_wingbox(...) / spline_nodes(...)      structural nodes used as centres of the spline
+  2. build_aerogrid(...)                        builds the "aerogrid" dictionary used by PanelAero
+  3. mirror_left(...)                           creates the left half wing
+  4. aic_symmetric(...)                         AIC matrices Qjj(Ma, k) of the half wing
+  5. read_wingbox(...) / spline_nodes(...)      structural nodes used as centres of the spline for splining
   6. rbf_coupling_matrix(...)                   coupling matrix H of Rendall & Allen
   7. aero_spline(...)                           H at the 25% points (l) and at the 75% points (j) of every panel
                                                 (method "rbf" = Rendall & Allen, or "tps2d_rigid_chord" = IPS + rigid chord)
@@ -17,11 +17,11 @@ Functions:
   9. generalized_aero_forces(...)               generalized aerodynamic forces Qhh(Ma, k) = Phi^T (aero) Phi
 
 Conventions:
-    axes: x downstream, y towards the right wing tip, z up
-    downwash w_j positive = positive angle of attack ; 
-    Delta Cp = Qjj * w_j / V
-    aerodynamic force acting on a panel = q * Delta cp * A * N
-    reduced frequency k = omega * c_ref / (2 V)  (Nastran definition). PanelAero instead wants omega / V = 2 k / c_ref: conversion done inside aic_symmetric().
+    -axes: x downstream, y towards the right wing tip, z up
+    -downwash w_j positive = positive angle of attack ; 
+    -Delta Cp = Qjj * w_j / V
+    -aerodynamic force acting on a panel = q * Delta cp * A * N
+    -reduced frequency k = omega * c_ref / (2 V)  (Nastran definition). PanelAero instead wants omega / V = 2 k / c_ref: conversion done inside aic_symmetric().
 """
 
 import copy
@@ -56,6 +56,9 @@ def _fields(line):
     This function splits a Nastran card in its fields.
     If there are commas these are used to split the card in the different fields.
     Otherwise it uses the fact that Nastran card have a standard length of 80 characters divided in 10 fields by 8 characters each.
+
+    Input: Nastran card
+    Output: the fieds
     """
     line = line.rstrip("\n\r")          # erases \n or \r from the end of each row
     if "," in line:
@@ -197,7 +200,7 @@ def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", m
     w_j is the downwash: velocity of the flow normal to the surface of the panel. Derives from the movement of the structure.
     l is the point where there is the line of vortices or doublets
     j is the control point: the point where it is required that the flow follow the surface.     
-    A_ij is the downwash that a unit pressure jump on panel j induces at the control point of panel i.
+    Q_ij is the downwash that a unit pressure jump on panel j induces at the control point of panel i.
 
 
     The complete wing is built (all panels left -> right) and the symmetry is applied afterwards:
@@ -216,7 +219,7 @@ def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", m
     n2 = aerogrid_full["n"]                                                 # number of panels on both the halfwings
     n = n2 // 2
     sign = {"symmetric": 1.0, "antisymmetric": -1.0}[symmetry]              # positive sign for a symmetric motion; negative sign for an antisymmetric motion
-    rhs = np.vstack([np.eye(n), sign * np.eye(n)])                          # the downwash of each panel happens also on the correspective on the other half wing. positive or negative depending on the fact that the motion is symmetric or antisymmetric
+    rhs = np.vstack([np.eye(n), sign * np.eye(n)])                          # the downwash of each panel happens also on the correspective on the other half wing. positive / negative depending on symmetric / antisymmetric motion
     out = np.zeros((len(Ma_list), len(k_list), n, n), dtype=complex)        # array vector for the output 
 
     for im, Ma in enumerate(Ma_list):
@@ -308,12 +311,12 @@ def spline_nodes(wingbox, skins=("WING_L_SKIN", "WING_U_SKIN"), frame=("WING_RIB
 # ---------------------------------------------------------------------------
 """"
 For every displacement componenet the spline looks for a function of the type:
-s(x) = Σᵢ gamma_i · phi (‖x - xi‖) + a₀ + a_x·x + a_y·y + a_z·z
+s(x) = Σᵢ gamma_i · phi (‖x - x_i‖) + a_0 + a_x·x + a_y·y + a_z·z
 
 Where:  xi are the structural nodes (not all, just those used for the splining)
         phi the RBF
         gamma_i the weights of the RBF
-        a₀ + aₓ·x + a_y·y + a_z·z is a linear polynomial
+        a_0 + a_x·x + a_y·y + a_z·z is a linear polynomial
 
 There are n structural nodes (those used for the splining only) + 4 unknowns
 """
@@ -355,7 +358,7 @@ def _thin_plate(r, R=None):
     The difference wrt wendland is that it doesnt use a support radius and therefore its value is not null over a certain distance.
     """
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(r > 0.0, r ** 2 * np.log(r), 0.0)   # TPS: φ(r) = r² ln r with φ(0) = 0
+        return np.where(r > 0.0, r ** 2 * np.log(r), 0.0)   # TPS: phi(r) = r² ln r with φ(0) = 0
 
 
 BASIS = {"wendland_c2": _wendland_c2, "tps": _thin_plate, "gaussian": _gaussian, "wendland_c0": _wendland_c0, "wendland_c4": _wendland_c4}
@@ -370,8 +373,8 @@ def _distance(A, B, bias):
     The coefficients is a measure of how much a given axis direction is insignificant for building the interpolation.
 
     If, for example, bias=(1.0, 100.0, 1.0) the distance along y is sqrt(100) times more important than the distance along x or z.
-    But remember that a big distance implies that the RBF has a small influence. Therefore a big y coefficient implies that the interpolation is 
-    strongly influenced by the points in the xz (chordwise) plane.
+    But remember that a big distance implies that the RBF has a small influence. 
+    Therefore a big y coefficient implies that the interpolation is strongly influenced by the points in the xz (chordwise) plane.
 
     """
     d2 = np.zeros((len(A), len(B)))                                     # matrix with the square of the distance
@@ -448,15 +451,20 @@ def box_edges(wingbox, front="WING_SPARS/LE_SPAR", rear="WING_SPARS/TE_SPAR", ba
 def _rigid_chord_rows(H_of, P, edges, margin):
     """
     This function allows to connect the structural nodes displacements to the aerodynamic nodes that are outside the wingbox.
-    The solution is a linear variation of the displacements along the chord using as reference 2 points that are in proximity of the spars. 
+    The solution is that outside the wingbox, the displacement varies linearly along the chord.
     """
     y = P[:, 1]                                                                 # this function computes the y coordinate of all the aerodynamic points
-    a, b = np.interp(y, edges[0], edges[1]), np.interp(y, edges[0], edges[2])
-    xF, xR = a + margin * (b - a), b - margin * (b - a)                         # a and b are the coordinates of front and rear spar; xF and xR the coordinates of 2 structural point close to the spars but slightly inside the wingbox
-    H, HF, HR = H_of(P), H_of(np.c_[xF, y]), H_of(np.c_[xR, y])
-    out = (P[:, 0] < xF) | (P[:, 0] > xR)
-    t = ((P[:, 0] - xF) / (xR - xF))[:, None]                                   # t is the non dimensionalized coordinate that states where the point is wrt to front and rear spar
-    H[out] = (HF + t * (HR - HF))[out]                                          # H(x) = H_F + t*(H_R - H_F)
+
+    a, b = np.interp(y, edges[0], edges[1]), np.interp(y, edges[0], edges[2])   # a and b are the coordinates of front and rear spar
+    xF, xR = a + margin * (b - a), b - margin * (b - a)                         # xF and xR are the coordinates of 2 structural point close to the spars but slightly inside the wingbox
+    
+    H = H_of(P)                         # TPS interpolation at the actual position of the aerodynamic point
+    HF = H_of(np.c_[xF, y])             # TPS interpolation near the front spar
+    HR = H_of(np.c_[xR, y])             # TPS interpolation near the rear spar
+    
+    out = (P[:, 0] < xF) | (P[:, 0] > xR)                       # identifies the points outside the wingbox
+    t = ((P[:, 0] - xF) / (xR - xF))[:, None]                   # t is the non dimensionalized coordinate that states where the point is wrt to front and rear spar
+    H[out] = (HF + t * (HR - HF))[out]                          # H(x,y) = H_F(y) + t*(H_R(y) - H_F(y))
     return H
 
 
@@ -468,9 +476,8 @@ def aero_spline(wingbox, aerogrid, method="rbf", basis="wendland_c2", support_ra
 
     Input: structural mesh, aerodynamic mesh, method, rbf type, support radius, bias for the distance, margin (used only by tps2d_rigid_chord) and which sets of structural nodes should be used for the splining
 
-    method = "rbf": rbf approach explaind in Rendall and Allen paper
-    
-    method = "tps2d_rigid_chord": tps in the xy plane, only structural nodes of the bottom skin, no biased norm. This is Nastran approach
+    method = "rbf"              : rbf approach explaind in Rendall and Allen paper (3D field)
+    method = "tps2d_rigid_chord": tps only in the xy plane, only structural nodes of the bottom skin, no biased norm. Outside the wingbox, linear variation of the displacement along the chord.
     """
     n = aerogrid["n"]                                                                               # panels number       
     pts = np.vstack([aerogrid["offset_l"], aerogrid["offset_j"]])                                   # array with all the l and j points of the aerodynamic mesh
@@ -505,7 +512,7 @@ def modal_translations(Phi_f, labels_f, grid_ids, spc):
         labels_f:   matrix that states to which node every row of Phi_f is related
         grid_ids:   IDs of the center of each spline
         spc:        dictionary with the set of all the constrained dofs
-    Output   : U (3, n_s, m) = translations u_x, u_y, u_z of the spline nodes.
+    Output   : U = translations u_x, u_y, u_z of the spline nodes.
     """
 
     row = {(int(g), int(c)): r for r, (g, c) in enumerate(labels_f)}        # dictionary that states every node dof to which row of labels_f is related
