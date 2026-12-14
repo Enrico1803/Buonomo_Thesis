@@ -19,7 +19,10 @@ import scipy.sparse as sp
 import ucrm_tacs_package as ut
 
 # ----------------------------------------
-os.makedirs(ut.RESULTS, exist_ok=True)
+FOLDER = os.path.dirname(os.path.abspath(__file__))                     # this line identifies the path where this code is saved
+RESULTS = os.path.join(FOLDER, "results")                               # eigenvectors.npy, etichette_f.npy
+TACS_RESULTS = os.path.join(RESULTS, "tacs")                      # results of this file
+os.makedirs(TACS_RESULTS, exist_ok=True)
 # ----------------------------------------
 
 MODEL = "automatic"       # "exact" is the model with 3 layers; "automatic" is TACS standard 
