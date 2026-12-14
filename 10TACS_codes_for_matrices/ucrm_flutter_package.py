@@ -16,24 +16,20 @@ Functions:
   9. flutter_study(...)             speed sweep + flutter points (Re(p) from - to +) refined with brentq
  10. divergence(...)                static divergence from Qhh(k = 0)
  11. participation(...)             weight of every structural mode in the flutter mode
- 12. nodal_displacements(...)       one translation of the structural modes at some grids (for the plots)
- 13. plots(...)                     V-f, V-g, root locus, participation, flutter mode on the aerodynamic panels
+ 13. plots(...)                     V-f, V-g, root locus, participation
+
+ 
 
 Flutter equation (dimensional), modal coordinates eta ~ e^{s t}, q = rho V^2 / 2:
     [ s^2 Mhh + s Bhh + Khh - q Qhh(Ma, k) ] eta = 0
-    (Qhh as in extract_AIC_Qhh.py: the generalized aerodynamic force is q Qhh eta)
 
-Non-dimensional form, as for the Goland wing:  b = c_ref / 2 ,  p = s b / V ,  k = Im(p) = omega b / V
-(multiplying by (b/V)^2 the aerodynamic term becomes q (b/V)^2 Qhh = (rho b^2 / 2) Qhh)
+Non-dimensional form:  b = c_ref / 2 ,  p = s b / V ,  k = Im(p) = omega b / V
+    [ p^2 Mhh + pb/V Bhh + (b/V)^2 Khh - (rho b*2 /2) Qhh(Ma, k) ] eta = 0
+
+that can be written as:
     [ p^2 A2 + p A1(k) + A0(k) ] eta = 0
-    variant = "rodden" (p-k of MSC Nastran). Qhh = QR + i QI and, since p = i k for harmonic motion, i QI = (p/k) QI:
-        A2 = Mhh
-        A1 = (b/V) Bhh - (rho b^2 / 2) QI(k) / k          aerodynamic damping
-        A0 = (b/V)^2 Khh - (rho b^2 / 2) QR(k)            aerodynamic stiffness (the apparent mass is inside QR)
-    variant = "hassig" (classical p-k): the complex Qhh stays in the stiffness term
-        A2 = Mhh ,   A1 = (b/V) Bhh ,   A0 = (b/V)^2 Khh - (rho b^2 / 2) Qhh(k)
-At the flutter point (p = i k) the two variants are the same equation: same U_F and omega_F. They give a different
-damping g only far from g = 0 (with "rodden" the aerodynamic damping acts as a viscous damping, as in Nastran).
+
+where: A2 = Mhh ,   A1 = (b/V) Bhh ,   A0 = (b/V)^2 Khh - (rho b^2 / 2) Qhh(k)
 """
 
 from functools import partial
@@ -42,7 +38,6 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 import matplotlib.pyplot as plt
-from matplotlib.collections import PolyCollection   # necessary to draw colored polygons (the aerodynamic panels)
 from scipy.interpolate import CubicSpline           # Cubic spline, used to interpolate Qhh in k.
 from scipy.optimize import brentq                   # Method to identify the 0 of a function in a certain range
 
@@ -87,7 +82,7 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
     """
     This function builds the reduced (modal) model used by all the other functions.
 
-    Input:  Mhh, Khh   modal mass and stiffness matrices (n x n). Modes normalized wrt the mass: Mhh = phi^T M phi = I, Khh = phi^T K phi = diag(omega^2)
+    Input:  Mhh, Khh   modal mass and stiffness matrices. Modes normalized wrt the mass: Mhh = phi^T M phi = I, Khh = phi^T K phi = diag(omega^2)
             Qhh        generalized aerodynamic forces (GAF) at ONE Mach number
             k_red      reduced frequencies: k = omega c_ref / (2 V)
             c_ref      reference chord (b = c_ref / 2)
@@ -97,7 +92,7 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
 
     Output: dictionary with the modal model
 
-    The GAF Qhh are split in QR = Re(Qhh) and QD = Im(Qhh) / k. 
+    The GAF are split in QR = Re(Qhh) and QD = Im(Qhh) / k. 
     QR and QD are interpolated in k with a cubic spline.
     For k > k_max the spline is not used and Qhh is extended:
         QR(k) = QR(k_max) + (k^2 - k_max^2) D2
@@ -127,7 +122,7 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
     spline_R = CubicSpline(k, QR, axis=0)
     spline_D = CubicSpline(k, QD, axis=0)
     
-    D2 = (QR[-1] - QR[-2]) / (k[-1] ** 2 - k[-2] ** 2)                      # slope of Re(Q) (wrt k² rather than k) between the last two points in the table
+    D2 = (QR[-1] - QR[-2]) / (k[-1] ** 2 - k[-2] ** 2)                      # slope of Re(Q) (wrt k² rather than k) between the 2 biggest values of reduced frequency
 
     return {"Mhh": jnp.asarray(Mhh), 
             "Khh": jnp.asarray(Khh),
@@ -135,10 +130,9 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
             "omega": jnp.asarray(omega),
             "b": 0.5 * float(c_ref),                                        # reference half chord
             "rho": float(rho),
-            "k_tab": jnp.asarray(k),                                        # reduced frequencies of the table
-            "cR": jnp.asarray(spline_R.c),                                  # spline coefficients (4, n_k - 1, n, n)
-            "cD": jnp.asarray(spline_D.c),
-            "D2": jnp.asarray(D2)}
+            "k_tab": jnp.asarray(k),                                        # values of reduced frequency used
+            "cR": jnp.asarray(spline_R.c), "cD": jnp.asarray(spline_D.c),   # the cubic spline is not saved. only its coefficients            
+            "D2": jnp.asarray(D2)}                                          # slope
 
 
 def load_modal_model(path, Ma, rho, n_modes=None, zeta=0.0):
@@ -147,7 +141,7 @@ def load_modal_model(path, Ma, rho, n_modes=None, zeta=0.0):
     
     The Mach number in input must be one of those used in extract_AIC_Qhh.py
 
-    If n_modes=None all the modes are considered
+    If n_modes = None all the modes are considered
 
     Input: path of Qhh_*.npz, Mach number, air density, number of modes, modal damping
     Output: dictionary with the modal model
@@ -169,16 +163,19 @@ def load_modal_model(path, Ma, rho, n_modes=None, zeta=0.0):
 # ---------------------------------------------------------------------------
 def aero_matrices(k, mod):
     """
-    This function computes the cubic spline function that has been buildt at the value of k requested in input.
+    This function computes the cubic spline function value at the value of k requested in input.
 
     Input: reduced frequency k and modal model
     Output: QR(k) = Re(Qhh) and QD(k) = Im(Qhh) / k
 
     Notice. If:
         k_min <= k <= k_max : the GAF are computed interpolating the GAF at the known values of k
-        k > k_max           : if the k requested is bigger than the max value of k used to compute the GAF matrices the growth of apparent mass is added.
-                              At high k, the apparent mass dominates the real part of Qhh. This force is proportional to the acceleration and thus to ω²·h. 
-                              Since Qhh is normalized by q = 0.5ρV², this component grows as (ω/V)², or as k².
+        k > k_max           : the problem is more complex. Explaination below
+    
+    During the pk method it is possible that the k requested is bigger than the max value of k used to compute the GAF matrices.
+    The GAF matrices can be written in function of 3 terms: displacements, speeds and accelerations
+    For small values of k the real part is the most important.
+    At high k, instead, the apparent mass dominates.
     """
     kt = mod["k_tab"]
     i = jnp.clip(jnp.searchsorted(kt, k, side="right") - 1, 0, kt.shape[0] - 2)     # this line identifies the interval of the table that contains the k requested
@@ -198,27 +195,21 @@ def aero_matrices(k, mod):
 # ---------------------------------------------------------------------------
 # 4. Flutter matrices
 # ---------------------------------------------------------------------------
-def flutter_matrices(U, k, mod, variant="rodden"):
+def flutter_matrices(U, k, mod):
     """
     This function computes A2, A1, A0 of [p^2 A2 + p A1 + A0] eta = 0
 
-    Input: Speed of the air, reduced frequency, modal model, variant of the p-k ("rodden" or "hassig")
+    Input: Speed of the air, reduced frequency, modal model
     Output: Matrices A2, A1(k), A0(k)
     """
     b = mod["b"]                                                            # reference half chord: b = c/2
-    c = 0.5 * mod["rho"] * b ** 2                                           # q (b/U)^2 = rho b^2 / 2
+    c = 0.5 * mod["rho"] * b ** 2                                           # q (b/U)^2 = 1/2 rho b^2
 
-    QR, QD = aero_matrices(k, mod)
+    QR, QD = aero_matrices(k, mod)                                          # GAF matrices at the value of k given in input
+    
     A2 = mod["Mhh"]
-
-    if variant == "rodden":
-        A1 = (b / U) * mod["Bhh"] - c * QD
-        A0 = (b / U) ** 2 * mod["Khh"] - c * QR
-    elif variant == "hassig":
-        A1 = (b / U) * mod["Bhh"]
-        A0 = (b / U) ** 2 * mod["Khh"] - c * (QR + 1j * k * QD)
-    else:
-        raise ValueError(f"Unknown variant '{variant}': use 'rodden' or 'hassig'")
+    A1 = (b / U) * mod["Bhh"]
+    A0 = (b / U) ** 2 * mod["Khh"] - c * (QR + 1j * k * QD)
     
     return A2, A1, A0
 
@@ -226,7 +217,7 @@ def flutter_matrices(U, k, mod, variant="rodden"):
 # ---------------------------------------------------------------------------
 # 5. Eigenvalue problem and MAC
 # ---------------------------------------------------------------------------
-def eigenvalues(U, k, mod, variant="rodden"):
+def eigenvalues(U, k, mod):
     """
     This function solves the eigenvalue problem for the value of reduced frequency k given in input.
 
@@ -237,10 +228,10 @@ def eigenvalues(U, k, mod, variant="rodden"):
     This is a 2n x 2n matrix and it has 2n eigenvalues. 
     Only the n eigenvalues with the biggest imaginary part are kept.
 
-    Input: flow speed, reduced frequency, dictionary of the reduced model, variant of the p-k
+    Input: flow speed, reduced frequency, dictionary of the reduced model
     Output: eigenvalues and modal shapes
     """
-    A2, A1, A0 = flutter_matrices(U, k, mod, variant)
+    A2, A1, A0 = flutter_matrices(U, k, mod)
     n = A2.shape[0]
     A = jnp.block([[jnp.zeros((n, n)), jnp.eye(n)],
                    [-jnp.linalg.solve(A2, A0), -jnp.linalg.solve(A2, A1)]])     # A is the state matrix
@@ -259,7 +250,7 @@ def mac_pairing(phi_rif, phi_corr):
     Each row is a reference mode. The current modes are on the columns
 
     Input: reference eigenvectors and current eigenvectors
-    Output: MAC of the paired modes (N,) and index idx (N,) of the current mode paired with every reference mode
+    Output: MAC of the paired modes and index of the current mode paired with every reference mode
     """
     # definition of mac matrix:
     mac = jnp.abs(phi_rif.conj().T @ phi_corr) ** 2 / (jnp.sum(jnp.abs(phi_rif) ** 2, axis=0)[:, None] * jnp.sum(jnp.abs(phi_corr) ** 2, axis=0)[None, :])
@@ -279,14 +270,14 @@ def mac_pairing(phi_rif, phi_corr):
 # ---------------------------------------------------------------------------
 # 6. PK method
 # ---------------------------------------------------------------------------
-@partial(jax.jit, static_argnames=("variant", "tol", "max_iter"))
-def pk(U, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
+@partial(jax.jit, static_argnames=( "tol", "max_iter"))
+def pk(U, k_iniz, eta_rif, mod, tol=1e-10, max_iter=100):
     """
     This function performs the PK method. 
     The procedure is done separately for every mode j at the speed U given in input.
     At a given speed U, for each mode j, one seeks for a value k such that, when the flutter equation is solved using aerodynamic matrices calculated for that k, the eigenvalue p of mode j is such that Im(p) = k.
 
-    Input: flow speed U, initial guess of k, reference modes, reduced modal model, variant
+    Input: flow speed U, initial guess of k, reference modes, reduced modal model
     Output: p (n,), eta (n x n, columns = modes), k (n,), MAC (n,), iterations (n,), convergence (n,)
     """
 
@@ -299,12 +290,12 @@ def pk(U, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
 
         def step(state):
             it, k = state[0], state[1]                                          # iteration counter and current k value
-            p, eta = eigenvalues(U, k, mod, variant)                        
-            # the previous equation builds A0, A1, A2 and computes all the eigenvalues and eigenvectors of the structure for the current value of k. N.B: even if the pk analysis regards 1 mode at the time, all the modes are computed in case of mode crossing or veering 
+            p, eta = eigenvalues(U, k, mod)                                     # builds A0, A1, A2 and computes all the eigenvalues and eigenvectors of the structure for the current value of k. 
+            # N.B: even if the pk analysis regards 1 mode at the time, all the modes are computed in case of mode crossing or veering 
             
-            mac, idx = mac_pairing(eta_rif, eta)                                # Pairing of each reference form with a current form
-            c = idx[j]                                                          # c is the eigenvalue paired with the mode j at the current iteration of pk (j is the mode considered in this "cycle" of the PK method)
-            k_new = jnp.maximum(p[c].imag, 1e-8)                                # new k (the Im part of the eigenvalue c)
+            mac, idx = mac_pairing(eta_rif, eta)                                # Pairing of the modes
+            c = idx[j]                                                          # c is the eigenvector paired with the mode j at the current iteration of pk (j is the mode considered in this "cycle" of the PK method)
+            k_new = jnp.maximum(p[c].imag, 1e-8)                                # new k (the Im part of c)
             return it + 1, k_new, jnp.abs(k_new - k), p[c], eta[:, c], mac[j]
 
         state0 = (jnp.array(0), k_iniz[j], jnp.array(jnp.inf), jnp.array(0j),
@@ -318,10 +309,10 @@ def pk(U, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
     return p, eta.T, k, mac, it, conv
 
 
-@partial(jax.jit, static_argnames=("variant", "tol", "max_iter"))
-def speed_sweep(U_vec, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_iter=100):
+@partial(jax.jit, static_argnames=("tol", "max_iter"))
+def speed_sweep(U_vec, k_iniz, eta_rif, mod, tol=1e-10, max_iter=100):
     """
-    The PK procedure is done for all the velocities. In input in fact there is a vector of velocities rather than only 1 value.
+    The PK procedure is done for all the velocities. In input there is a vector of velocities rather than only 1 value.
 
     The shapes computed at the speed U_i are the reference of the speed U_i+1. 
     The starting k at U_i+1 is: k_i * U_i / U_i+1.
@@ -329,7 +320,7 @@ def speed_sweep(U_vec, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_it
     def step(state, U):
         k, eta, U_prev = state                                                      # previous velocity, k at the previous velocity, shapes at the previous velocity
 
-        p, eta_n, k_n, mac, it, conv = pk(U, k * U_prev / U, eta, mod, variant=variant, tol=tol, max_iter=max_iter)     # pk at the velocity U. The starting k is k * U_prev / U
+        p, eta_n, k_n, mac, it, conv = pk(U, k * U_prev / U, eta, mod, tol=tol, max_iter=max_iter)     # pk at the velocity U. The starting k is k * U_prev / U
         
         return (k_n, eta_n, U), (p, eta_n, k_n, mac, it, conv)                      # returns two tuples: The first is the new state (given in input to the next speed). The second is the result of this speed.
 
@@ -341,27 +332,28 @@ def speed_sweep(U_vec, k_iniz, eta_rif, mod, variant="rodden", tol=1e-10, max_it
 # ---------------------------------------------------------------------------
 # 7. Speed sweep and flutter points
 # ---------------------------------------------------------------------------
-def flutter_study(mod, U_vec, variant="rodden", mac_min=0.9, verbose=True):
+def flutter_study(mod, U_vec, mac_min=0.9, verbose=True):
     """
     This is the function that uses flutter_analysis.py. It performs a sweep, calculates dimensional quantities and identifies the points where Re(p) moves from negative to positive.
     
-    1. At the first speed: k_j = omega_j b / U_0 and the starting shapes are the structural modes (eta = I)
+    1. At the first speed: k_j = omega_j b / U_0 and the starting shapes are the structural modes
     2. PK procedure at every speed
     3. omega = k U / b [rad/s],     sigma = Re(p) U / b [1/s],      g = 2 Re(p) / Im(p)
     4. Flutter is obtained when Re(p_j) goes from negative to positive values. U_F is refined with brentq.
 
-    Input: modal model, speed range, variant of the p-k, min MAC accepted between 2 paired modes (previously called j and c) (if MAC_cj < 0.9 there is a warning)
+    Input: modal model, speed range, min MAC accepted between 2 paired modes (previously called j and c) (if MAC_cj < 0.9 there is a warning)
     Output: dictionary with the results for every speed and mode and the list of the flutter points, sorted by speed
             (ris["flutter"][0] is the critical one)
     """
     U_vec = np.asarray(U_vec, dtype=float)                                          # vector of velocities
-    b, rho = mod["b"], mod["rho"]                                                   # half reference chord and density
+    b  = mod["b"]                                                                   # half reference chord
+    rho = mod["rho"]                                                                # density
     n = mod["omega"].shape[0]                                                       # number of modes
     k_max = float(mod["k_tab"][-1])                                                 # biggest value of reduced frequency
     k0 = jnp.asarray(mod["omega"] * b / U_vec[0], dtype=jnp.float64)                # initial k of each mode at the fist velocity
     eta0 = jnp.eye(n, dtype=jnp.complex128)                                         # initial modal shapes
 
-    P, ETA, Kred, MAC, IT, CONV = map(np.asarray, speed_sweep(jnp.asarray(U_vec), k0, eta0, mod, variant=variant))
+    P, ETA, Kred, MAC, IT, CONV = map(np.asarray, speed_sweep(jnp.asarray(U_vec), k0, eta0, mod))
 
     unstable_at_start = [int(j) for j in np.where(P.real[0] > 0.0)[0]]              # looks if there is any unstable mode already at the initial velocity
 
@@ -381,13 +373,13 @@ def flutter_study(mod, U_vec, variant="rodden", mac_min=0.9, verbose=True):
 
     omega = Kred * U_vec[:, None] / b
     sigma = P.real * U_vec[:, None] / b                                             # sigma = Re(p) U / b. sigma < 0 means that the oscillation is damped
-    g = P.real / np.maximum(P.imag, 1e-12)
+    g = 2*P.real / np.maximum(P.imag, 1e-12)
 
     flutter = []                                                                    # empty list for all the instability points
     for j in range(n):                                                              # one mode at the time
         for i in np.where((P.real[:-1, j] < 0) & (P.real[1:, j] >= 0))[0]:          # this condition identifies the i such that Re(p) is negative at U_vec[i] and NON-negative at U_vec[i+1]
             def re_p(U, i=i, j=j):
-                return float(pk(U, Kred[i] * U_vec[i] / U, ETA[i], mod, variant=variant)[0][j].real)
+                return float(pk(U, Kred[i] * U_vec[i] / U, ETA[i], mod)[0][j].real)
 
             try:
                 U_F = brentq(re_p, U_vec[i], U_vec[i + 1], xtol=1e-10)              # the flutter point is identified using brentq function
@@ -396,7 +388,7 @@ def flutter_study(mod, U_vec, variant="rodden", mac_min=0.9, verbose=True):
                 U_F = U_vec[i] - r0 * (U_vec[i + 1] - U_vec[i]) / (r1 - r0)
                 print(f"  Warning: brentq failed for mode {j + 1} near U = {U_vec[i]:.2f} m/s, U_F interpolated linearly.")
 
-            _, eta, k, _, _, _ = pk(U_F, Kred[i] * U_vec[i] / U_F, ETA[i], mod, variant=variant)                    # pk at the flutter point to know shapes and k in that point
+            _, eta, k, _, _, _ = pk(U_F, Kred[i] * U_vec[i] / U_F, ETA[i], mod)                                     # pk at the flutter point to know shapes and k in that point
             k_F = float(k[j])                                                                                       # reduced frequency k of the mode that encounters flutter
             flutter.append({"U_F": U_F, "k_F": k_F, "omega_F": k_F * U_F / b, "f_F": k_F * U_F / (2.0 * np.pi * b),
                             "q_F": 0.5 * rho * U_F ** 2, "mode": j, "eta_F": np.asarray(eta[:, j]), "k_modes": np.asarray(k),
@@ -409,7 +401,7 @@ def flutter_study(mod, U_vec, variant="rodden", mac_min=0.9, verbose=True):
 
     return {"U": U_vec, "p": P, "eta": ETA, "k": Kred, "omega": omega, "sigma": sigma, "g": g,
             "mac": MAC, "iter": IT, "conv": CONV, "omega0": np.asarray(mod["omega"]), "k_max": k_max,
-            "variant": variant, "unstable_at_start": unstable_at_start, "flutter": flutter}
+            "unstable_at_start": unstable_at_start, "flutter": flutter}
     # Dictionary with all the results per each velocity and mode
 
 
@@ -421,19 +413,21 @@ def divergence(mod):
     When p -> 0 (k = 0) the flutter equation becomes the static aeroelastic problem:
         Khh eta = q QR(0) eta   -->   QR(0) eta = lambda Khh eta    where    lambda = 1 / q
     
-    Divergence occurs at the smallest positive q, i.e. at the biggest real positive lambda.
+    Divergence occurs at the smallest positive q. Therefore at the biggest real positive lambda.
 
     Output: dictionary with q_D, U_D (TAS at the density of mod), EAS_D and the shape eta_D. None if there's no divergence
     """
-    QR0, _ = aero_matrices(0.0, mod)                                                        # only real part
-    lam, shapes = np.linalg.eig(np.linalg.solve(np.asarray(mod["Khh"]), np.asarray(QR0)))   # eigenvalues and eigenvectors
-    valids = np.where(np.isfinite(lam.real) & (lam.real > 1e-12) & (np.abs(lam.imag) < 1e-9 * np.abs(lam.real)))[0]
+    QR0, _ = aero_matrices(0.0, mod)                                                                                    # only real part
+    lam, shapes = np.linalg.eig(np.linalg.solve(np.asarray(mod["Khh"]), np.asarray(QR0)))                               # eigenvalues and eigenvectors
+    valids = np.where(np.isfinite(lam.real) & (lam.real > 1e-12) & (np.abs(lam.imag) < 1e-9 * np.abs(lam.real)))[0]     # only real and positive eigenvalues are kept
     
-    if len(valids) == 0:
+    if len(valids) == 0:                                                                    # if not even 1 eigenvalue is valid there is no divergence
         return None                                                                         # No divergence
-    i = valids[np.argmax(lam.real[valids])]
-    q_D = 1.0 / lam.real[i]
-    U_D = np.sqrt(2.0 * q_D / mod["rho"])
+    
+    i = valids[np.argmax(lam.real[valids])]                                                 # if 2 eigenvalues are real the first one (critic) is kept and the other discarded
+
+    q_D = 1.0 / lam.real[i]                                                                 # divergence dynamic pressure
+    U_D = np.sqrt(2.0 * q_D / mod["rho"])                                                   # TAS airspeed
     return {"q_D": float(q_D), "U_D": float(U_D), "eta_D": shapes[:, i].real}
 
 
@@ -448,31 +442,15 @@ def participation(eta):
     e = np.abs(np.asarray(eta)) ** 2
     return e / e.sum()
 
-
-def nodal_displacements(Phi, labels, grid_ids, component=3):
-    """
-    Input: eigenvectors, labels of the f set (etichette_f.npy), IDs of the grids, component (1, 2, 3 = x, y, z)
-    Output: displacement of the chosen component at the grids. Missing dofs (SPC) are 0.
-    """
-    row = {(int(g), int(c)): r for r, (g, c) in enumerate(labels)}
-    out = np.zeros((len(grid_ids), Phi.shape[1]))                   # matrix of only 0
-    for i, g in enumerate(grid_ids):                                # for each node
-        r = row.get((int(g), int(component)))
-        if r is not None:
-            out[i] = Phi[r]
-    return out
-
-
 # ---------------------------------------------------------------------------
 # 10. Plots
 # ---------------------------------------------------------------------------
-def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title="", file=None):
+def plots(ris, mod, div=None, n_plot=None, highlight=None, title="", file=None):
     """
     Figures:    1. V-f diagram     
                 2. V-g diagram     
                 3. root locus (s = p U / b)
                 4. participation of the structural modes in the critical flutter mode
-                5. (only if panels is given) flutter mode on the aerodynamic panels: Re and Im of the vertical displacement
 
     Input:
       ris        output of flutter_study
@@ -481,8 +459,6 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
       n_plot     how many modes are drawn (None = all)
       highlight  modes drawn with colors (max 6), all the others are thin grey lines.
                  None = flutter mode + the modes that participate the most in it
-      panels     (corners, W): corners (n_panels, 4, 3) of the aerodynamic panels (aerogrid.npz) and W (n_panels, n_modes)
-                 vertical displacement of every structural mode on the panels
       title      title of the figures;  file: name used to save the figures (None = not saved)
     Output: list of figures
     """
@@ -504,7 +480,7 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
 
     def draw(ax, x, y, markers=False):
         """
-        grey modes first, colored modes on top
+        This function draws each mode. 
         """
         for j in others:                                                                                # grey modes
             ax.plot(x[:, j], y[:, j], color=GREY, lw=0.8, zorder=1)
@@ -599,39 +575,6 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, panels=None, title=""
         ax4.grid(False, axis="x")
         figures.append(fig4)
         names.append("participation")
-
-        # Figure 5: flutter mode on the aerodynamic panels, normalized with the point of max displacement
-        if panels is not None:
-            corners, W = panels
-            wF = np.asarray(W)[:, :len(f["eta_F"])] @ f["eta_F"]
-            wF = wF / wF[np.argmax(np.abs(wF))]
-            verts = np.asarray(corners)[:, :, [1, 0]]                       # planform: y horizontal, x vertical
-            span = np.ptp(verts[:, :, 0]) / np.ptp(verts[:, :, 1])          # elongated planform -> one panel above the other
-            if span > 2.0:
-                fig5, ax5 = plt.subplots(2, 1, figsize=(11, 9), layout="constrained", sharex=True)
-            else:
-                fig5, ax5 = plt.subplots(1, 2, figsize=(15, 6.5), layout="constrained", sharey=True)
-            for a, part, name in zip(ax5, (wF.real, wF.imag), ("Re", "Im")):
-                pc = PolyCollection(verts, array=part, cmap="RdBu_r", edgecolors="face", linewidths=0.2)
-                pc.set_clim(-1.0, 1.0)
-                a.add_collection(pc)
-                a.autoscale_view()
-                a.set_aspect("equal")
-                a.set_title(f"{name}(w) of the flutter mode")
-                a.set_xlabel("y [m]")
-                a.grid(False)
-                fig5.colorbar(pc, ax=a, shrink=0.8, label="w / w_max")
-            ax5[0].set_ylabel("x [m]")
-            ax5[-1].set_ylabel("x [m]")
-            if span > 2.0:
-                ax5[0].set_xlabel("")
-            if not ax5[0].yaxis_inverted():
-                ax5[0].invert_yaxis()                                       # leading edge on top, flow downwards
-            if not ax5[-1].yaxis_inverted():
-                ax5[-1].invert_yaxis()
-            fig5.suptitle(f"Flutter mode: U_F = {f['U_F']:.1f} m/s, f_F = {f['f_F']:.2f} Hz")
-            figures.append(fig5)
-            names.append("flutter_mode")
 
     if title:
         for fig in figures[:3]:
