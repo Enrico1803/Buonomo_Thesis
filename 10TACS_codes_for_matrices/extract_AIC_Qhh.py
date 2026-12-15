@@ -4,11 +4,19 @@ structural modes computed with TACS.
 
 In order to work extract_K_M_matrices.py must have been run before.
 
-  1. Aerodynamic mesh : CAERO1 cards (left half wing mirrored)
-  2. AIC              : Qjj(Ma, k) = VLM (steady part) + DLM (unsteady part) of PanelAero.   Delta cp = Qjj w/V
-  3. Spline           : u_a = H u_s     and    f_s = H^T f_a
-  4. Modes            : 
-  5. GAF              : Qhh(Ma, k) = generalized aerodynamic forces
+This python files does the following things:
+    1. Read the CAERO1 cards. Then, mirror the semi-span to obtain the complete wing.
+    2. For each Mach number: calculate the steady-state component using the VLM (once per Mach number);
+       for each $k > 0$, add the unsteady component using the DLM;
+       apply symmetry to obtain a complex matrix for each $k$.
+       With 11 Mach numbers and 15 values of k, this results in 165 DLM calculations.
+
+    3. Construct the matrix $H$ that maps structural node displacements onto the panels. Calculate $H$ at two points on each panel:
+            at 25% of the chord (point $l$), where the force acts;
+            at 75% of the chord (point $j$), where the downwash is prescribed.
+    4. Extract the (x, y, z) translations of the nodes used by the spline from the TACS eigenvectors.
+    5. For each mode, calculate the displacement, slope, and downwash. Perform this for every Mach number and every k.
+
 
 The files are saved in the folder results/aero. The AIC depend only on the external geometry: if Qjj has already been
 saved with the same Mach, k and c_ref it is read instead of being recomputed.
@@ -28,7 +36,7 @@ RESULTS = os.path.join(FOLDER, "results")                                   # pa
 AERO_RESULTS = os.path.join(RESULTS, "aero")                                # creates in results folder another folder called aero_results
 
 # Settings -------------------------------------------------------------------
-MACH = [0.85]                                                                                   # Ma at which the AIC matrices are computed (cruise of the uCRM9 at 0.85)
+MACH = [0.15, 0.25, 0.35, 0.45, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85]                       # Ma at which the AIC matrices are computed
 K_RED = [0.0, 0.01, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 1.3, 1.6]       # values of reduced frequency (k = omega c_ref / 2V ) at which the AIC matrices are computed
 C_REF = 8.30                                                                                    # mean aerodynamic chord
 DLM_KERNEL = "quartic"                                                                          # "quartic" or "parabolic"

@@ -78,7 +78,19 @@ def isa(h):
 # ---------------------------------------------------------------------------
 # 2. Modal model
 # ---------------------------------------------------------------------------
-def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
+def _mach_weight_coeffs(Mach):
+    """
+    A cubic spline is LINEAR in the data: s(Ma) = sum_m w_m(Ma) y_m. The weights w_m(Ma) depend only on the Mach table,
+    so they are the cubic spline of the identity matrix.
+    Output: Mach table and coefficients of the weights, shape (4, n_Mach - 1, n_Mach)
+    """
+    if len(Mach) == 1:                                                      # only one Mach: weight = 1 for any Ma (the 2nd node is a dummy)
+        c = np.zeros((4, 1, 1))
+        c[3] = 1.0
+        return np.array([Mach[0], Mach[0] + 1.0]), c
+    return Mach, CubicSpline(Mach, np.eye(len(Mach)), axis=0).c
+
+def modal_model(Mhh, Khh, Qhh, k_red, Mach, c_ref, rho, a, zeta=0.0, Bhh=None, Ma_fixed=None):
     """
     This function builds the reduced (modal) model used by all the other functions.
 
@@ -100,10 +112,26 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
     """
     Mhh = np.asarray(Mhh, dtype=float)                                      # modal mass matrix
     Khh = np.asarray(Khh, dtype=float)                                      # modal stiffness matrix
-    Qhh = np.asarray(Qhh, dtype=complex)                                    # GAF
+    Qhh = np.asarray(Qhh, dtype=complex)                                    # GAF, shape (n_Mach, n_k, n, n)
+    
+    if Qhh.ndim == 3:                                                       # GAF at only one Mach
+        Qhh = Qhh[None]
+    Mach = np.atleast_1d(np.asarray(Mach, dtype=float))                     # Mach numbers of the GAF
     k = np.asarray(k_red, dtype=float)                                      # reduced frequency
     order = np.argsort(k)                                                   # output: the indices that would put k in ascending order
-    k, Qhh = k[order], Qhh[order]                                           # rearrange k and Qhh in the same way
+    k, Qhh = k[order], Qhh[:, order]                                        # rearrange k and Qhh in the same way (k is the 2nd axis of Qhh)
+    order = np.argsort(Mach)                                                # same for the Mach numbers (1st axis of Qhh)
+    Mach, Qhh = Mach[order], Qhh[order]
+    Ma_min, Ma_max = float(Mach[0]), float(Mach[-1])
+
+    if Ma_fixed is None:                                                    # MATCHED: Ma = U / a
+        if len(Mach) < 2:
+            raise ValueError(f"The matched analysis needs Qhh at 2 or more Mach numbers, the file has only Ma = {Mach}")
+        inv_a, Ma_fix = 1.0 / float(a), 0.0
+    else:                                                                   # NON MATCHED: Ma = Ma_fixed
+        if not (Ma_min - 1e-6 <= Ma_fixed <= Ma_max + 1e-6):
+            raise ValueError(f"Ma_fixed = {Ma_fixed} is outside the Mach range of Qhh [{Ma_min}, {Ma_max}]")
+        inv_a, Ma_fix = 0.0, float(Ma_fixed)
 
     omega = np.sqrt(np.diag(Khh) / np.diag(Mhh))                            # angular frequencies of the modes [rad/s]
 
@@ -114,15 +142,17 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
     QR = Qhh.real                                                           # real part of the GAF
     QD = np.empty_like(QR)                                                  # creation of an empty array with the same shape. has to be filled
     pos = k > 0.0
-    QD[pos] = Qhh.imag[pos] / k[pos, None, None]                            # computes Im(Q)/k for all k > 0
-    QD[~pos] = QD[pos][0]                                                   # for k = 0, where Im(Q)/k = 0/0, the first value of k is used
-
+    
+    QD[:, pos] = Qhh.imag[:, pos] / k[None, pos, None, None]                # computes Im(Q)/k for all k > 0 (at every Mach)
+    QD[:, ~pos] = QD[:, pos][:, :1]                                         # for k = 0, where Im(Q)/k = 0/0, the first value of k is used
+    
     # the 2 following lines, for each element (i,j) of the matrix, take the N values ​​Q_ij(k_1), …, Q_ij(k_N) and build a cubic spline that passes exactly through those points. 
     # Each element has its own spline, independent on the others.
-    spline_R = CubicSpline(k, QR, axis=0)
-    spline_D = CubicSpline(k, QD, axis=0)
+    spline_R = CubicSpline(k, np.moveaxis(QR, 1, 0), axis=0)                # k on the 1st axis: (n_k, n_Mach, n, n) -> coeff. (4, n_k - 1, n_Mach, n, n)
+    spline_D = CubicSpline(k, np.moveaxis(QD, 1, 0), axis=0)
     
-    D2 = (QR[-1] - QR[-2]) / (k[-1] ** 2 - k[-2] ** 2)                      # slope of Re(Q) (wrt k² rather than k) between the 2 biggest values of reduced frequency
+    D2 = (QR[:, -1] - QR[:, -2]) / (k[-1] ** 2 - k[-2] ** 2)                # slope of Re(Q) wrt k², one for every Mach
+    Mach_tab, cM = _mach_weight_coeffs(Mach)                                # cubic spline in Mach (as weights)
 
     return {"Mhh": jnp.asarray(Mhh), 
             "Khh": jnp.asarray(Khh),
@@ -132,36 +162,51 @@ def modal_model(Mhh, Khh, Qhh, k_red, c_ref, rho, zeta=0.0, Bhh=None):
             "rho": float(rho),
             "k_tab": jnp.asarray(k),                                        # values of reduced frequency used
             "cR": jnp.asarray(spline_R.c), "cD": jnp.asarray(spline_D.c),   # the cubic spline is not saved. only its coefficients            
-            "D2": jnp.asarray(D2)}                                          # slope
+            "D2": jnp.asarray(D2),                                          # slope
+            "a": float(a),                                                  # speed of sound
+            "Mach_tab": jnp.asarray(Mach_tab), "cM": jnp.asarray(cM),       # spline in Mach
+            "inv_a": inv_a, "Ma_fix": Ma_fix,                               # Ma = U * inv_a + Ma_fix
+            "Ma_min": Ma_min, "Ma_max": Ma_max}                             # Mach range of the GAF (no extrapolation)
 
 
-def load_modal_model(path, Ma, rho, n_modes=None, zeta=0.0):
+def load_modal_model(path, rho, a, n_modes=None, zeta=0.0, Ma_fixed=None):
     """
-    This function reads the file saved by extract_AIC_Qhh.py and builds the modal model with the first n_modes modes, at a certain Ma number
-    
-    The Mach number in input must be one of those used in extract_AIC_Qhh.py
+    This function reads the file saved by extract_AIC_Qhh.py and builds the modal model with the first n_modes modes.
 
-    If n_modes = None all the modes are considered
+    Ma_fixed = None   -> matched analysis (the file must contain 2 or more Mach numbers)
+    Ma_fixed = number -> non matched analysis at that Mach (inside the Mach range of the file)
 
-    Input: path of Qhh_*.npz, Mach number, air density, number of modes, modal damping
+    Input: path of Qhh_*.npz, air density, speed of sound, number of modes, modal damping, Mach (only non matched)
     Output: dictionary with the modal model
     """
     d = np.load(path)
-    Mach = np.atleast_1d(d["Mach"]).astype(float)
-    im = int(np.argmin(np.abs(Mach - Ma)))                                  # index of the closest mach value to the one requested (makes sense if the GAF are computed for more Mach values)
-    if abs(Mach[im] - Ma) > 1e-6:
-        raise ValueError(f"Qhh is not computed for Ma = {Ma}. If you want it check the Ma requested in extract_AIC_Qhh.py .")
-    
     n = d["Mhh"].shape[0] if n_modes is None else int(n_modes)              # states if all the modes (or just the first n_modes) are considered
 
-    return modal_model(d["Mhh"][:n, :n], d["Khh"][:n, :n], d["Qhh"][im, :, :n, :n], d["k_red"], float(d["c_ref"]),
-                       rho, zeta)
-
+    return modal_model(d["Mhh"][:n, :n], d["Khh"][:n, :n], d["Qhh"][:, :, :n, :n], d["k_red"], d["Mach"],
+                       float(d["c_ref"]), rho, a, zeta, Ma_fixed=Ma_fixed)
 
 # ---------------------------------------------------------------------------
 # 3. Aerodynamic matrices at any reduced frequency
 # ---------------------------------------------------------------------------
-def aero_matrices(k, mod):
+def mach_of_speed(U, mod):
+    """
+    Mach used for the GAF at the speed U.  matched: Ma = U / a ;  non matched: Ma = Ma_fixed
+    """
+    return U * mod["inv_a"] + mod["Ma_fix"]
+
+
+def mach_weights(Ma, mod):
+    """
+    Weights of the cubic spline in Mach:  Q(Ma) = sum_m w_m(Ma) Q(Ma_m). At a tabulated Mach the exact Qhh is used.
+    Ma is clipped to [Ma_min, Ma_max] (no extrapolation).
+    """
+    Mt = mod["Mach_tab"]
+    j = jnp.clip(jnp.searchsorted(Mt, Ma, side="right") - 1, 0, Mt.shape[0] - 2)     # interval of the Mach table that contains Ma
+    s = jnp.clip(Ma, Mt[0], Mt[-1]) - Mt[j]                                         # distance from the start of the interval
+    c = mod["cM"][:, j]
+    return c[0]*(s**3) + c[1]*(s**2) + c[2]*s + c[3]
+
+def aero_matrices(k, Ma, mod):
     """
     This function computes the cubic spline function value at the value of k requested in input.
 
@@ -189,7 +234,8 @@ def aero_matrices(k, mod):
     QD = cD[0]*(t**3) + cD[1]*(t**2) + cD[2]*t + cD[3]
 
     QR = QR + jnp.maximum(k ** 2 - kt[-1] ** 2, 0.0) * mod["D2"]                    # only for k > k_max
-    return QR, QD
+    w = mach_weights(Ma, mod)                                                       # QR, QD have shape (n_Mach, n, n): combination in Mach
+    return jnp.tensordot(w, QR, axes=1), jnp.tensordot(w, QD, axes=1)
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +251,8 @@ def flutter_matrices(U, k, mod):
     b = mod["b"]                                                            # reference half chord: b = c/2
     c = 0.5 * mod["rho"] * b ** 2                                           # q (b/U)^2 = 1/2 rho b^2
 
-    QR, QD = aero_matrices(k, mod)                                          # GAF matrices at the value of k given in input
+    Ma = mach_of_speed(U, mod)                                              # matched: Ma = U / a
+    QR, QD = aero_matrices(k, Ma, mod)                                      # GAF matrices at the values of Ma and k
     
     A2 = mod["Mhh"]
     A1 = (b / U) * mod["Bhh"]
@@ -348,6 +395,13 @@ def flutter_study(mod, U_vec, mac_min=0.9, verbose=True):
     U_vec = np.asarray(U_vec, dtype=float)                                          # vector of velocities
     b  = mod["b"]                                                                   # half reference chord
     rho = mod["rho"]                                                                # density
+    
+    Ma_vec = U_vec * mod["inv_a"] + mod["Ma_fix"]                                   # Mach at every speed
+    if Ma_vec.min() < mod["Ma_min"] - 1e-9 or Ma_vec.max() > mod["Ma_max"] + 1e-9:  # no extrapolation in Mach
+        raise ValueError(f"The sweep goes from Ma = {Ma_vec.min():.3f} to {Ma_vec.max():.3f}, Qhh is known only for "
+                         f"Ma in [{mod['Ma_min']:.3f}, {mod['Ma_max']:.3f}]: use U between "
+                         f"{mod['Ma_min'] * mod['a']:.2f} and {mod['Ma_max'] * mod['a']:.2f} m/s")
+    
     n = mod["omega"].shape[0]                                                       # number of modes
     k_max = float(mod["k_tab"][-1])                                                 # biggest value of reduced frequency
     k0 = jnp.asarray(mod["omega"] * b / U_vec[0], dtype=jnp.float64)                # initial k of each mode at the fist velocity
@@ -391,7 +445,7 @@ def flutter_study(mod, U_vec, mac_min=0.9, verbose=True):
             _, eta, k, _, _, _ = pk(U_F, Kred[i] * U_vec[i] / U_F, ETA[i], mod)                                     # pk at the flutter point to know shapes and k in that point
             k_F = float(k[j])                                                                                       # reduced frequency k of the mode that encounters flutter
             flutter.append({"U_F": U_F, "k_F": k_F, "omega_F": k_F * U_F / b, "f_F": k_F * U_F / (2.0 * np.pi * b),
-                            "q_F": 0.5 * rho * U_F ** 2, "mode": j, "eta_F": np.asarray(eta[:, j]), "k_modes": np.asarray(k),
+                            "q_F": 0.5 * rho * U_F ** 2, "Ma_F": U_F * mod["inv_a"] + mod["Ma_fix"], "mode": j, "eta_F": np.asarray(eta[:, j]), "k_modes": np.asarray(k),
                             "kind": "flutter" if k_F > 1e-3 else "divergence (k -> 0)",
                             })
             # Output: velocity, reduced frequency, omega and dynamic pressure of flutter, index of the mode that encounters flutter, modal shape of flutter,
@@ -399,7 +453,7 @@ def flutter_study(mod, U_vec, mac_min=0.9, verbose=True):
             
     flutter.sort(key=lambda f: f["U_F"])                                            # allos to identify the flutter critical point
 
-    return {"U": U_vec, "p": P, "eta": ETA, "k": Kred, "omega": omega, "sigma": sigma, "g": g,
+    return {"U": U_vec, "Mach": Ma_vec, "p": P, "eta": ETA, "k": Kred, "omega": omega, "sigma": sigma, "g": g,
             "mac": MAC, "iter": IT, "conv": CONV, "omega0": np.asarray(mod["omega"]), "k_max": k_max,
             "unstable_at_start": unstable_at_start, "flutter": flutter}
     # Dictionary with all the results per each velocity and mode
@@ -408,28 +462,54 @@ def flutter_study(mod, U_vec, mac_min=0.9, verbose=True):
 # ---------------------------------------------------------------------------
 # 8. Divergence
 # ---------------------------------------------------------------------------
-def divergence(mod):
+def _divergence_eig(Ma, mod):
     """
-    When p -> 0 (k = 0) the flutter equation becomes the static aeroelastic problem:
-        Khh eta = q QR(0) eta   -->   QR(0) eta = lambda Khh eta    where    lambda = 1 / q
-    
-    Divergence occurs at the smallest positive q. Therefore at the biggest real positive lambda.
-
-    Output: dictionary with q_D, U_D (TAS at the density of mod), EAS_D and the shape eta_D. None if there's no divergence
+    Biggest real positive lambda of  QR(Ma, 0) eta = lambda Khh eta  (lambda = 1 / q_D) and its shape. (0, None) if there is none.
     """
-    QR0, _ = aero_matrices(0.0, mod)                                                                                    # only real part
+    QR0, _ = aero_matrices(0.0, Ma, mod)                                                                                # only real part
     lam, shapes = np.linalg.eig(np.linalg.solve(np.asarray(mod["Khh"]), np.asarray(QR0)))                               # eigenvalues and eigenvectors
     valids = np.where(np.isfinite(lam.real) & (lam.real > 1e-12) & (np.abs(lam.imag) < 1e-9 * np.abs(lam.real)))[0]     # only real and positive eigenvalues are kept
-    
-    if len(valids) == 0:                                                                    # if not even 1 eigenvalue is valid there is no divergence
-        return None                                                                         # No divergence
-    
-    i = valids[np.argmax(lam.real[valids])]                                                 # if 2 eigenvalues are real the first one (critic) is kept and the other discarded
+    if len(valids) == 0:
+        return 0.0, None
+    i = valids[np.argmax(lam.real[valids])]                                                 # the biggest lambda is the critical one
+    return float(lam.real[i]), shapes[:, i].real
 
-    q_D = 1.0 / lam.real[i]                                                                 # divergence dynamic pressure
-    U_D = np.sqrt(2.0 * q_D / mod["rho"])                                                   # TAS airspeed
-    return {"q_D": float(q_D), "U_D": float(U_D), "eta_D": shapes[:, i].real}
 
+def divergence(mod, n_grid=200):
+    """
+    When p -> 0 (k = 0) the flutter equation becomes the static aeroelastic problem:
+        Khh eta = q QR(Ma, 0) eta   -->   QR(Ma, 0) eta = lambda Khh eta    where    lambda = 1 / q
+
+    non matched : q_D = 1 / lambda_max(Ma_fixed)
+    matched     : q = 1/2 rho (Ma a)^2 and lambda depends on Ma: divergence at the first Ma where
+                  g(Ma) = 1/2 rho (Ma a)^2 lambda_max(Ma) - 1  goes from - to +  (grid of n_grid Mach + brentq)
+
+    Output: dictionary with q_D, U_D (TAS), Ma_D and the shape eta_D. None if there's no divergence (matched: up to Ma_max)
+    """
+    rho = mod["rho"]
+    if mod["inv_a"] == 0.0:                                                                 # non matched
+        lam, shape = _divergence_eig(mod["Ma_fix"], mod)
+        if shape is None:
+            return None
+        q_D = 1.0 / lam
+        return {"q_D": q_D, "U_D": float(np.sqrt(2.0 * q_D / rho)), "Ma_D": mod["Ma_fix"], "eta_D": shape}
+
+    a = mod["a"]                                                                            # matched
+    def g(Ma):
+        return 0.5 * rho * (Ma * a) ** 2 * _divergence_eig(Ma, mod)[0] - 1.0
+
+    Ma_grid = np.linspace(mod["Ma_min"], mod["Ma_max"], n_grid)
+    g_grid = np.array([g(Ma) for Ma in Ma_grid])
+    if g_grid[0] >= 0.0:
+        print(f"  WARNING: divergence already at the lowest Mach of the table (Ma = {Ma_grid[0]:.3f})")
+        Ma_D = Ma_grid[0]
+    else:
+        cross = np.where((g_grid[:-1] < 0.0) & (g_grid[1:] >= 0.0))[0]
+        if len(cross) == 0:
+            return None                                                                     # no divergence up to Ma_max
+        Ma_D = brentq(g, Ma_grid[cross[0]], Ma_grid[cross[0] + 1], xtol=1e-12)
+    U_D = Ma_D * a
+    return {"q_D": 0.5 * rho * U_D ** 2, "U_D": float(U_D), "Ma_D": float(Ma_D), "eta_D": _divergence_eig(Ma_D, mod)[1]}
 
 # ---------------------------------------------------------------------------
 # 9. Participation of the structural modes and physical shape
@@ -497,6 +577,10 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, title="", file=None):
     UU = np.repeat(U[:, None], ris["omega"].shape[1], axis=1)
     w_top = 1.15 * ris["omega"][:, highlight].max()                         # the axes show the highlighted modes
 
+    def mach_axis(ax):                                                      # matched: second x axis on top with Ma = U / a
+        if mod["inv_a"] > 0.0:
+            ax.secondary_xaxis("top", functions=(lambda u: u * mod["inv_a"], lambda m: m / mod["inv_a"])).set_xlabel("Ma = U / a")
+
     # Figure 1: V-f ----------------------------------------------------------------------------------------------
     fig1, ax1 = plt.subplots(figsize=(10, 6), layout="constrained")
     draw(ax1, UU, ris["omega"] / (2.0 * np.pi))
@@ -508,7 +592,8 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, title="", file=None):
                      xytext=(8, 8), textcoords="offset points")
     if div_in_range:                                                                                    # vertical line if divergence occurs
         ax1.axvline(div["U_D"], color="k", ls="--", lw=1.2, label=f"divergence U_D = {div['U_D']:.1f} m/s")
-    
+        
+    mach_axis(ax1)
     ax1.set_xlabel("U [m/s]")
     ax1.set_ylabel("f [Hz]")
     ax1.set_title("Diagram V-f")
@@ -531,6 +616,7 @@ def plots(ris, mod, div=None, n_plot=None, highlight=None, title="", file=None):
 
     g = g_all[:, :n]
     ax2.set_ylim(max(np.nanmin(g), -0.5), min(max(np.nanmax(g), 0.0), 0.5) + 0.1)
+    mach_axis(ax2)
     ax2.set_xlabel("U [m/s]")
     ax2.set_ylabel("g = 2 Re(p)/Im(p)")
     ax2.set_title("Diagram V-g   (g < 0 -> stable mode)")
