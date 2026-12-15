@@ -4,10 +4,10 @@ structural modes computed with TACS.
 
 In order to work extract_K_M_matrices.py must have been run before.
 
-  1. Aerodynamic mesh : CAERO1 cards (528 panels) + left half wing mirrored explicitly (symmetric flutter)
+  1. Aerodynamic mesh : CAERO1 cards (left half wing mirrored)
   2. AIC              : Qjj(Ma, k) = VLM (steady part) + DLM (unsteady part) of PanelAero.   Delta cp = Qjj w/V
   3. Spline           : u_a = H u_s     and    f_s = H^T f_a
-  4. Modes            : translations of the spline nodes from eigenvectors.npy / etichette_f.npy
+  4. Modes            : 
   5. GAF              : Qhh(Ma, k) = generalized aerodynamic forces
 
 The files are saved in the folder results/aero. The AIC depend only on the external geometry: if Qjj has already been
