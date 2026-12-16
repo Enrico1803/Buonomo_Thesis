@@ -1,30 +1,13 @@
 """
 ucrm_flutter_package.py contains the tools to compute the flutter speed of the uCRM-9 wing.
 
-This file should NOT be run on its own. It is imported by flutter_analysis.py.
+Flutter equation:
+    [ s^2 Mhh + s Bhh + Khh - q Qhh(Ma, k) ] eta = 0        where   eta are the modal coordinates and  q = rho V^2 / 2
 
-Functions:
-  1. isa(...)                       given a certain altitude, identifies the density of the air and the speed of sound.
-  2. modal_model(...)               builds the reduced (modal) model used by all the other functions
-     load_modal_model(...)          the same, reading the file Qhh_*.npz saved by extract_AIC_Qhh.py
-  3. aero_matrices(...)             real part QR(k) and "damping part" QI(k)/k of Qhh at any k
-  4. flutter_matrices(...)          A2, A1(k), A0(k) of the flutter equation
-  5. eigenvalues(...)               eigenvalues and eigenvectors of the flutter equation (state space)
-  6. mac_pairing(...)               pairing of the modes with the MAC
-  7. pk(...)                        p-k iterations at one speed
-  8. speed_sweep(...)               p-k at all the speeds
-  9. flutter_study(...)             speed sweep + flutter points (Re(p) from - to +) refined with brentq
- 10. divergence(...)                static divergence from Qhh(k = 0)
- 11. participation(...)             weight of every structural mode in the flutter mode
- 13. plots(...)                     V-f, V-g, root locus, participation
+Defining p = s b / V the non dimensional form can be derived multypling the previous equation with (b/V)^2
 
- 
-
-Flutter equation (dimensional), modal coordinates eta ~ e^{s t}, q = rho V^2 / 2:
-    [ s^2 Mhh + s Bhh + Khh - q Qhh(Ma, k) ] eta = 0
-
-Non-dimensional form:  b = c_ref / 2 ,  p = s b / V ,  k = Im(p) = omega b / V
-    [ p^2 Mhh + pb/V Bhh + (b/V)^2 Khh - (rho b*2 /2) Qhh(Ma, k) ] eta = 0
+One obtains:
+    [ p^2 Mhh + pb/V Bhh + (b/V)^2 Khh - (rho b2 /2) Qhh(Ma, k) ] eta = 0      where       k = Im(p) = omega b / V and b = c_ref / 2 
 
 that can be written as:
     [ p^2 A2 + p A1(k) + A0(k) ] eta = 0
@@ -80,9 +63,10 @@ def isa(h):
 # ---------------------------------------------------------------------------
 def _mach_weight_coeffs(Mach):
     """
-    A cubic spline is LINEAR in the data: s(Ma) = sum_m w_m(Ma) y_m. The weights w_m(Ma) depend only on the Mach table,
-    so they are the cubic spline of the identity matrix.
-    Output: Mach table and coefficients of the weights, shape (4, n_Mach - 1, n_Mach)
+    A cubic spline is linear in the data: the interpolated value at a certain Mach is a weighted average of the tabulated values,
+    The weights w_m(Ma) depend only on the Mach table, so they are the cubic spline of the identity matrix.
+    
+    Output: Mach table and coefficients of the weights
     """
     if len(Mach) == 1:                                                      # only one Mach: weight = 1 for any Ma (the 2nd node is a dummy)
         c = np.zeros((4, 1, 1))
@@ -114,24 +98,28 @@ def modal_model(Mhh, Khh, Qhh, k_red, Mach, c_ref, rho, a, zeta=0.0, Bhh=None, M
     Khh = np.asarray(Khh, dtype=float)                                      # modal stiffness matrix
     Qhh = np.asarray(Qhh, dtype=complex)                                    # GAF, shape (n_Mach, n_k, n, n)
     
-    if Qhh.ndim == 3:                                                       # GAF at only one Mach
+    if Qhh.ndim == 3:                                                       # if the GAF is computed at only one Mach
         Qhh = Qhh[None]
-    Mach = np.atleast_1d(np.asarray(Mach, dtype=float))                     # Mach numbers of the GAF
+    Mach = np.atleast_1d(np.asarray(Mach, dtype=float))                     # Mach numbers of the GAF matrix 
+    
     k = np.asarray(k_red, dtype=float)                                      # reduced frequency
     order = np.argsort(k)                                                   # output: the indices that would put k in ascending order
     k, Qhh = k[order], Qhh[:, order]                                        # rearrange k and Qhh in the same way (k is the 2nd axis of Qhh)
-    order = np.argsort(Mach)                                                # same for the Mach numbers (1st axis of Qhh)
+    order = np.argsort(Mach)                                                # same for the Mach numbers
     Mach, Qhh = Mach[order], Qhh[order]
-    Ma_min, Ma_max = float(Mach[0]), float(Mach[-1])
+    
+    Ma_min, Ma_max = float(Mach[0]), float(Mach[-1])                        # min and max value of Mach numbers
 
-    if Ma_fixed is None:                                                    # MATCHED: Ma = U / a
+    if Ma_fixed is None:                                                    # MATCHED ANALYSIS
         if len(Mach) < 2:
             raise ValueError(f"The matched analysis needs Qhh at 2 or more Mach numbers, the file has only Ma = {Mach}")
         inv_a, Ma_fix = 1.0 / float(a), 0.0
-    else:                                                                   # NON MATCHED: Ma = Ma_fixed
+    else:                                                                   # NON MATCHED ANALYSIS
         if not (Ma_min - 1e-6 <= Ma_fixed <= Ma_max + 1e-6):
             raise ValueError(f"Ma_fixed = {Ma_fixed} is outside the Mach range of Qhh [{Ma_min}, {Ma_max}]")
         inv_a, Ma_fix = 0.0, float(Ma_fixed)
+
+    # Ma = U·inv_a + Ma_fix.    Matched: inv_a = 1/a and Ma_fix = 0     Non-matched: inv_a = 0 and Ma_fix = 0.85
 
     omega = np.sqrt(np.diag(Khh) / np.diag(Mhh))                            # angular frequencies of the modes [rad/s]
 
@@ -152,7 +140,7 @@ def modal_model(Mhh, Khh, Qhh, k_red, Mach, c_ref, rho, a, zeta=0.0, Bhh=None, M
     spline_D = CubicSpline(k, np.moveaxis(QD, 1, 0), axis=0)
     
     D2 = (QR[:, -1] - QR[:, -2]) / (k[-1] ** 2 - k[-2] ** 2)                # slope of Re(Q) wrt k², one for every Mach
-    Mach_tab, cM = _mach_weight_coeffs(Mach)                                # cubic spline in Mach (as weights)
+    Mach_tab, cM = _mach_weight_coeffs(Mach)                                # computes the weights of the cubic spline for the interpolation wrt Mach
 
     return {"Mhh": jnp.asarray(Mhh), 
             "Khh": jnp.asarray(Khh),
@@ -190,7 +178,9 @@ def load_modal_model(path, rho, a, n_modes=None, zeta=0.0, Ma_fixed=None):
 # ---------------------------------------------------------------------------
 def mach_of_speed(U, mod):
     """
-    Mach used for the GAF at the speed U.  matched: Ma = U / a ;  non matched: Ma = Ma_fixed
+    Mach used for the GAF at the speed U. 
+    
+    Ma = U·inv_a + Ma_fix.    Matched: inv_a = 1/a and Ma_fix = 0     Non-matched: inv_a = 0 and Ma_fix = 0.85
     """
     return U * mod["inv_a"] + mod["Ma_fix"]
 

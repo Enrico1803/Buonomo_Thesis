@@ -2,8 +2,6 @@
 ucrm_aero_package.py contains the tools to obtain the unsteady aerodynamic matrices (AIC) of the uCRM-9 wing with
 PanelAero and to connect them to the structural modes computed with TACS.
 
-This file should NOT be run on its own. It is imported by extract_AIC_Qhh.py.
-
 Functions:
   1. read_caero1(...)                           reads the CAERO1 cards and identifies the 4 corner points of every aerodynamic panel
   2. build_aerogrid(...)                        builds the "aerogrid" dictionary used by PanelAero
@@ -128,12 +126,12 @@ def read_caero1(path):
 def build_aerogrid(corners, ids=None):
     """
                                 l2
-                     4 o-----------------o 3          1 = LE of the inner side (root)
+                     4 o-----------------o 3          1 = LE of the inner side
                        |  .P3______      |
     y                  |  |              |            2 = TE of the inner side
     |               b1 | l.      .k  .j  | b2         3 = TE of the outer side
     |                  |  |              |
-    |                  |  .P1_____       |            4 = LE of the outer side (tip)
+    |                  |  .P1_____       |            4 = LE of the tip side
     |_______x        1 o-----------------o 2
                                 l1
 
@@ -194,9 +192,9 @@ def full_span_aerogrid(corners):
 def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", method="quartic", verbose=True):
     """
     Qjj of the half wing for every Mach number and every reduced frequency k = omega c_ref / (2V).
+    
     Delta cp = Qjj (n x n) * w_j / V
 
-    
     w_j is the downwash: velocity of the flow normal to the surface of the panel. Derives from the movement of the structure.
     l is the point where there is the line of vortices or doublets
     j is the control point: the point where it is required that the flow follow the surface.     
@@ -209,7 +207,7 @@ def aic_symmetric(aerogrid_full, Ma_list, k_list, c_ref, symmetry="symmetric", m
 
 
     Full explanation of the "method" at https://elib.dlr.de/136536/
-    "method" selects how the kernel of the DLM is integrated along the doublet line of each panel. It can be either "quartic" or "parabolic"
+    "method" selects how the DLM is integrated along the doublet line of each panel: It can be either "quartic" or "parabolic"
 
     Output: complex array of dimension (n_Ma, n_k, n panels half wing, n panels half wing).
             For each pair of Mach and K it contains the AIC matrix of the right halfwing

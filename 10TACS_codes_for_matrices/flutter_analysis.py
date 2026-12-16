@@ -6,11 +6,10 @@ This python file computes the flutter speed of the uCRM-9 wing with the p-k meth
   3. Flutter     : 
   4. Divergence  : static instability from Qhh(k = 0)
   5. Plots       : V-f, V-g, root locus, participation of the structural modes
-  6. (optional)  : convergence wrt the number of modes, as for the Goland wing
+  6. (optional)  : convergence wrt the number of modes
 
-Note: the AIC are computed at one Mach number (0.85) while the speed changes at constant density. 
-The flutter point is then "non-matched".
 """
+
 
 import os
 import time
@@ -21,7 +20,7 @@ import ucrm_flutter_package as uf
 
 # Paths -------------------------------------------------------------------
 FOLDER = os.path.dirname(os.path.abspath(__file__))                     # this line identifies the path where this code is saved
-RESULTS = os.path.join(FOLDER, "results")                               # eigenvectors.npy, etichette_f.npy
+RESULTS = os.path.join(FOLDER, "results")                               # folder where the results are stored
 AERO_RESULTS = os.path.join(RESULTS, "aero")                            # Qhh, spline and aerogrid
 FLUTTER_RESULTS = os.path.join(RESULTS, "flutter")                      # results of this file
 
@@ -48,8 +47,8 @@ os.makedirs(FLUTTER_RESULTS, exist_ok=True)
 rho, a = uf.isa(ALTITUDE)                                               # density and speed of sound at the altitude
 
 # 1) Modal model -------------------------------------------------------------------
-mod = uf.load_modal_model(QHH_FILE, rho, a, n_modes=N_MODES, zeta=ZETA, Ma_fixed=None if MATCHED else MACH)
-f0 = np.asarray(mod["omega"]) / (2.0 * np.pi)                                                   # frequency on Hz
+mod = uf.load_modal_model(QHH_FILE, rho, a, n_modes=N_MODES, zeta=ZETA, Ma_fixed=None if MATCHED else MACH)     # mod contains: Mhh, Khh, Bhh, pulsations ω, b = c_ref/2, ρ, table of k values, spline coefficients of both k and Mach, and the Mach range.
+f0 = np.asarray(mod["omega"]) / (2.0 * np.pi)                                                   # Hz frequencies
 k_tab = np.asarray(mod["k_tab"])                                                                # reduced frequencies used to compute the GAF matrices
 
 
@@ -61,9 +60,9 @@ else:
 
 print(f"1) The modal model has been buildt with {len(f0)} modes. The frequencies in [Hz] are:", np.round(f0, 3))
 print(f"   Qhh from Ma = {mod['Ma_min']:g} to {mod['Ma_max']:g}, {len(k_tab)} reduced frequencies from {k_tab[0]:g} to {k_tab[-1]:g}")
-print(f"   Altitude {ALTITUDE:.0f} m: rho = {rho:.4f} kg/m^3, a = {a:.2f} m/s  ->  speed at Ma = {MACH}: {MACH * a:.1f} m/s")
+print(f"   Altitude {ALTITUDE:.0f} m: rho = {rho:.4f} kg/m^3, a = {a:.2f} m/s.")
 
-# 2) PK speed sweep -------------------------------------------------------------------
+# 2) PK -------------------------------------------------------------------------------
 t0 = time.time()
 ris = uf.flutter_study(mod, U_VEC)
 print(f"2) p-k from {U_VEC[0]:.0f} to {U_VEC[-1]:.0f} m/s ({len(U_VEC)} speeds) in {time.time() - t0:.1f} s. "
