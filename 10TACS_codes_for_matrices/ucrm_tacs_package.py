@@ -39,9 +39,9 @@ except ImportError:
 
 
 # Paths
-FOLDER = os.path.dirname(os.path.abspath(__file__))                             # this line identifies the folder in which this code is stored
-MODEL_BDF = os.path.join(FOLDER, "FEM", "run_uCRM-9_modal_coarse.bdf")          # this line identifies the folder where run_uCRM-9_modal_coarse.bdf is stored
-RESULTS = os.path.join(FOLDER, "results")                                       # this is the folder where M and K matrices are saved
+FOLDER = os.path.dirname(os.path.abspath(__file__))                                         # this line identifies the folder in which this code is stored
+MODEL_BDF = os.path.join(FOLDER, "scaled_model_1_5", "run_uCRM-9_modal_coarse_reduced.bdf")          # this line identifies the folder where run_uCRM-9_modal_coarse.bdf is stored
+RESULTS = os.path.join(FOLDER, "results/reduced")                                                   # this is the folder where M and K matrices are saved
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+SOL 103
+CEND
+ECHO = NONE
+RESVEC = NO
+SUBCASE 1
+   SUBTITLE=Default
+   SPC = 1
+   METHOD = 1
+   VECTOR(SORT1,REAL)=ALL
+$
+BEGIN BULK
+$ Analysis parameters
+PARAM,AUTOSPC,NO
+PARAM,GRDPNT,1
+PARAM,K6ROT,1e5
+PARAM,OGEOM,YES
+PARAM,COUPMASS,-1
+PARAM,MAXRATIO,1.0e7
+PARAM,POST,-1
+PARAM   PRTMAXIM YES
+PARAM,WTMASS,1.0
+$PARAM,AUTOMSET,YES
+$
+EIGRL    1                       20      0
+$ Include wingbox model
+INCLUDE 'uCRM-9_wingbox_coarse_scale_1_5.bdf'
+
+$ Include external masses
+INCLUDE 'uCRM-9_LETE_masses_coarse_scale_1_5.bdf'
+INCLUDE 'uCRM-9_engine_mass_coarse_scale_1_5.bdf'
+
+$ Include internal fuel mass (either 20 or 100 percent)
+INCLUDE 'uCRM-9_fuel_mass_20_percent_coarse_scale_1_5.bdf'
+
+ENDDATA

@@ -18,13 +18,13 @@ import numpy as np
 import scipy.sparse as sp
 import ucrm_tacs_package as ut
 
-MODEL = "automatic"       # "exact" is the model with 3 layers; "automatic" is TACS standard 
-N_MODES = 30
+MODEL = "exact"       # "exact" is the model with 3 layers; "automatic" is TACS standard 
+N_MODES = 100
 
 # ----------------------------------------
-FOLDER = os.path.dirname(os.path.abspath(__file__))                     # this line identifies the path where this code is saved
-RESULTS = os.path.join(FOLDER, "results")                               # eigenvectors.npy, etichette_f.npy
-TACS_RESULTS = os.path.join(RESULTS, f"tacs_{MODEL}_{N_MODES}modes")    # results of this file
+FOLDER = os.path.dirname(os.path.abspath(__file__))                             # this line identifies the path where this code is saved
+RESULTS = os.path.join(FOLDER, "results/reduced")                               # eigenvectors.npy, etichette_f.npy
+TACS_RESULTS = os.path.join(RESULTS, f"tacs_{MODEL}_{N_MODES}modes")            # results of this file
 os.makedirs(TACS_RESULTS, exist_ok=True)
 print("Results will be saved in:", TACS_RESULTS)
 # ----------------------------------------
